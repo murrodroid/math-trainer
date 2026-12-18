@@ -19,7 +19,8 @@ Skill = Literal["linear-algebra", "matrix-calculus", "probability",
 def plain_text(value: str) -> str:
     if not value.strip():
         raise ValueError("empty text")
-    if re.search(r"<(?:/?[a-zA-Z][^>]*>|!|\?)|javascript:|\\(?:href|url|html|style|class|include|input|def|require)", value, re.I):
+    if re.search(r"<(?:/?[a-z][^<>$]*>|!|\?)|javascript:|"
+                 r"\\(?:href|url|html|style|class|include|input|def|require)", value, re.I):
         raise ValueError("HTML and executable content are forbidden")
     if "$" in value:
         render_math(value)

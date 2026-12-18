@@ -1,6 +1,7 @@
 import math
 import re
 from decimal import Decimal
+from fractions import Fraction
 from typing import Literal
 
 Check = Literal["blank", "invalid", "wrong", "correct"]
@@ -15,5 +16,5 @@ def check_number(raw: str, expected: float, atol: float) -> Check:
     if not math.isfinite(float(text)):
         return "invalid"
     # Preserve the inclusive decimal boundary, e.g. 1.1 - 1 = 0.1.
-    error = abs(Decimal(text) - Decimal(str(expected)))
-    return "correct" if error <= Decimal(str(atol)) else "wrong"
+    error = abs(Fraction(Decimal(text)) - Fraction(str(expected)))
+    return "correct" if error <= Fraction(str(atol)) else "wrong"

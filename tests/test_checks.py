@@ -20,3 +20,7 @@ def test_blank_and_boundary():
     assert check_number(" -1,1 ", -1, 0.1) == "correct"
     assert check_number("+.9", 1, 0.1) == "correct"
     assert check_number("-1.10001", -1, 0.1) == "wrong"
+
+
+def test_just_beyond_tolerance():
+    assert check_number("1.10000000000000000000000000000001", 1, 0.1) == "wrong"

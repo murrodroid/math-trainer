@@ -80,3 +80,8 @@ def test_disclosure(record, tmp_path):
     assert result.returncode != 0
     assert "filter-fit/case.json" in result.stderr
     assert "hints" in result.stderr and "ask" in result.stderr
+
+
+def test_inequalities_in_separate_formulas(record):
+    record["scenario"] = "Suppose $0<x$ and $y>0$."
+    assert Item.model_validate(record).scenario == record["scenario"]

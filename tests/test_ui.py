@@ -169,3 +169,17 @@ def test_revisit_after_hint(page):
     assert "Expansion gives" not in page.locator("body").inner_text()
     assert "Removing it raises" not in page.locator("body").inner_text()
     expect(button(page, "Met the criteria")).to_have_count(0)
+
+
+def test_reveal_after_failed_retry(page):
+    decisions(page)
+    number = page.get_by_role("textbox", name=re.compile("Minimum average cost"))
+    for value, message in [("0.1", "Outside tolerance"), ("", "Enter a number"), ("n/a", "decimal")]:
+        number.fill(value)
+        button(page, "Check number").click()
+        status = page.get_by_role("status")
+        expect(status).to_contain_text(message)
+        assert "I have an answer" not in status.inner_text()
+        assert "Compare" in status.inner_text() and "missed" in status.inner_text()
+    button(page, "Compare").click()
+    expect(page.get_by_text("This stage counts as missed.")).to_be_visible()

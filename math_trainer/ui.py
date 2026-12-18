@@ -6,9 +6,9 @@ from .maths import render_math
 from .practice import Event
 
 FEEDBACK = {
-    "blank": "Enter a number or compare on paper with “I have an answer”.",
+    "blank": "Enter a number to check it.",
     "invalid": "Use a decimal point or comma, without units or expressions.",
-    "wrong": "Outside tolerance. Try again or compare to see the solution.",
+    "wrong": "Outside tolerance.",
     "correct": "Within tolerance. Compare your reasoning next.",
 }
 
@@ -60,15 +60,18 @@ def render_attempt(view: dict, dispatch: Callable[[Event], None]) -> None:
                 return
             if "hint" in view:
                 ui.html(render_math(view["hint"])).classes("hint").props("role=note")
-            if "numeric" in view and screen == "prompt":
-                ui.label("Optional number check. Choose “I have an answer” to skip it.").classes("note")
             if "numeric" in view:
+                if screen == "prompt":
+                    ui.label("Optional number check. Choose “I have an answer” to skip it.").classes("note")
                 with ui.row().classes("number"):
                     field = ui.input(view["numeric"]).props('outlined inputmode=decimal autocomplete=off')
                     ui.button("Check number", on_click=lambda: dispatch(Event("submit", field.value))
                               ).props("outline no-caps")
             if "feedback" in view:
-                ui.label(FEEDBACK[view["feedback"]]).classes("hint").props("role=status")
+                message = FEEDBACK[view["feedback"]]
+                if screen == "ready" and "numeric" in view:
+                    message += " Try again for assisted credit. Choose Compare now to mark Work as missed."
+                ui.label(message).classes("hint").props("role=status")
 
             with ui.row().classes("actions"):
                 if screen == "ready":
