@@ -63,9 +63,9 @@
 
 **Interface** — `start(item: Item) -> Attempt`, `advance(item: Item, attempt: Attempt, event: Event) -> Attempt` and `learner_view(item: Item, attempt: Attempt) -> dict`. `check_number(raw: str, expected: float, atol: float) -> Check` returns `blank`, `invalid`, `wrong` or `correct`.
 
-- [ ] Write `test_hidden_until_both_commit`. After goal commitment and each possible early hint, assert the serialized view lacks the method reference, ID, sources, later answers and numeric target. Test a drill starting at work and a rejected out-of-order reveal.
-- [ ] Write `test_help_stays_local`. Commit goal and method unaided, miss the numeric check, retry correctly and self-rate all stages correct. Expect independent goal and method, assisted work. Cover a pass, guessing and a paper comparison without a numeric entry.
-- [ ] Check the example boundary with this test and cover blank, malformed separators, NaN and infinity. Run `uv run pytest -q tests/test_practice.py tests/test_checks.py` and confirm the new tests fail on missing functionality.
+- [x] Write `test_hidden_until_both_commit`. After goal commitment and each possible early hint, assert the serialized view lacks the method reference, ID, sources, later answers and numeric target. Test a drill starting at work and a rejected out-of-order reveal.
+- [x] Write `test_help_stays_local`. Commit goal and method unaided, miss the numeric check, retry correctly and self-rate all stages correct. Expect independent goal and method, assisted work. Cover a pass, guessing and a paper comparison without a numeric entry.
+- [x] Check the example boundary with this test and cover blank, malformed separators, NaN and infinity. Run `uv run pytest -q tests/test_practice.py tests/test_checks.py` and confirm the new tests fail on missing functionality.
 
 ```python
 def test_rounded_minimum():
@@ -74,9 +74,9 @@ def test_rounded_minimum():
     assert check_number("0.334", 1 / 3, 0.0005) == "wrong"
 ```
 
-- [ ] Implement the [stage rules](../../learning-design.md#paper-and-browser). Use explicit events for hint, commit, pass, numeric submission, comparison and self-rating. Keep attempt metadata, phase, commitments, hint counts, first check, retries, evidence and results. Return a new state on valid actions. Reject impossible actions without changing state.
-- [ ] Build the learner view by allowlisting only currently permitted fields. Repeat the test command until all cases pass.
-- [ ] Commit as `feat: track reasoning by practice stage`.
+- [x] Implement the [stage rules](../../learning-design.md#paper-and-browser). Use explicit events for hint, commit, pass, numeric submission, comparison and self-rating. Keep attempt metadata, phase, commitments, hint counts, first check, retries, evidence and results. Return a new state on valid actions. Reject impossible actions without changing state.
+- [x] Build the learner view by allowlisting only currently permitted fields. Repeat the test command until all cases pass.
+- [x] Commit as `feat: track reasoning by practice stage`.
 
 ### Task 3 · Complete a paper or browser exercise
 
