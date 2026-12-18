@@ -1,6 +1,6 @@
 # Working on Math Trainer
 
-Start with the [documentation guide](docs/README.md) and [learning design](docs/learning-design.md). Read the relevant files below before changing behaviour or content. Inspect the checkout and preserve existing work. This repository starts with documentation only. A path in the plan describes future code until the file exists.
+Start with the [documentation guide](docs/README.md) and [learning design](docs/learning-design.md). Read the relevant files below before changing behaviour or content. Inspect the checkout and preserve existing work. Check the plan checkboxes and existing files before assuming a feature is available.
 
 | Task | Read next | Keep in sync |
 | --- | --- | --- |

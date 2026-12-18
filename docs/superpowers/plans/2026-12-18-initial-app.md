@@ -8,7 +8,7 @@
 
 **Tech stack** — Python 3.11+, uv, NiceGUI, Pydantic, latex2mathml, SQLite, NumPy, pytest and Playwright for browser checks. Use a committed lockfile. NiceGUI and local maths rendering follow the existing DLCV trainer. The separate package keeps practice independent of the course checkout.
 
-**Spec** — Read the [learning design](../../learning-design.md), [exercise format](../../exercise-format.md) and [curriculum](../../curriculum.md) together. The repository currently contains documentation. All code paths below are relative to the project root and describe future work.
+**Spec** — Read the [learning design](../../learning-design.md), [exercise format](../../exercise-format.md) and [curriculum](../../curriculum.md) together. All code paths below are relative to the project root.
 
 ## Global constraints
 
@@ -50,12 +50,12 @@
 
 **Interface** — `load_bank(root: Path) -> dict[str, Item]` produces strictly validated `Item` and `Step` models. `validate_bank(bank: dict[str, Item], *, release: bool = False) -> list[str]` returns all coverage and disclosure errors.
 
-- [ ] Configure uv with a `math_trainer` package, an `app` entry point targeting `math_trainer.app:main` and a test dependency group. Ignore virtual environments, caches, local database files and sidecars. Run `uv sync` and retain `uv.lock`.
-- [ ] Copy the [example JSON](../../examples/filter-fit.md#proposed-record) into its indicated bank path. Create `test_example` asserting ID `filter-fit.case`, revision 1, all four ordered phases and work target approximately $1/3$. Add parameterised failures for a wrong filename, duplicate ID, missing phase, non-finite target, raw HTML and an early hint containing “Wiener”.
-- [ ] Run `uv run pytest -q tests/test_items.py`. Confirm missing loader behaviour causes the failure.
-- [ ] Implement the [v1 contract](../../exercise-format.md) with strict types. Add `python -m math_trainer.validate content`, reporting path and field with nonzero exit on invalid data. `--release` adds full coverage checks. Development mode permits incomplete families.
-- [ ] Run the test file and `uv run python -m math_trainer.validate content`. Both pass for the example. Confirm `--release` reports missing slots.
-- [ ] Commit this local checkpoint as `feat: validate exercises with typed records`.
+- [x] Configure uv with a `math_trainer` package, an `app` entry point targeting `math_trainer.app:main` and a test dependency group. Ignore virtual environments, caches, local database files and sidecars. Run `uv sync` and retain `uv.lock`.
+- [x] Copy the [example JSON](../../examples/filter-fit.md#proposed-record) into its indicated bank path. Create `test_example` asserting ID `filter-fit.case`, revision 1, all four ordered phases and work target approximately $1/3$. Add parameterised failures for a wrong filename, duplicate ID, missing phase, non-finite target, raw HTML and an early hint containing “Wiener”.
+- [x] Run `uv run pytest -q tests/test_items.py`. Confirm missing loader behaviour causes the failure.
+- [x] Implement the [v1 contract](../../exercise-format.md) with strict types. Add `python -m math_trainer.validate content`, reporting path and field with nonzero exit on invalid data. `--release` adds full coverage checks. Development mode permits incomplete families.
+- [x] Run the test file and `uv run python -m math_trainer.validate content`. Both pass for the example. Confirm `--release` reports missing slots.
+- [x] Commit this local checkpoint as `feat: validate exercises with typed records`.
 
 ### Task 2 · Keep decisions separate from feedback
 

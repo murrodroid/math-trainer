@@ -1,6 +1,6 @@
 # Exercise format v1
 
-This is the proposed contract for the initial implementation. See [the full example](examples/filter-fit.md) for a valid record and [learning design](learning-design.md) for how it is shown.
+This is the contract for the initial implementation. See [the full example](examples/filter-fit.md) for a valid record and [learning design](learning-design.md) for how it is shown.
 
 ## Files and identity
 

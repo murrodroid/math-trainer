@@ -1,6 +1,6 @@
 # Initial curriculum
 
-**Target** — 30 original exercises, six families and three small experiments. This is a coverage plan. The bank does not exist yet.
+**Target** — 30 original exercises, six families and three small experiments. The bank currently contains the filter-fit case. The other 29 slots are planned.
 
 An **area** is where the problem arises. A **skill** is the maths used. A **family** groups problems that practise the same decision. A **mode** describes the main action. A **role** determines when an exercise appears.
 
