@@ -1,5 +1,22 @@
 # Documentation guide
 
+## Development tools
+
+- **Superpowers** guides implementation from the [plan](superpowers/plans/2026-12-18-initial-app.md). Write a failing test, implement the behaviour and verify each checkpoint.
+- **Ponytail** keeps changes small. Reuse existing code and dependencies, cover the affected paths and record any limitations.
+- **Playwright** runs the browser tests in Chromium. They cover paper practice, draft handling, keyboard access, disclosure and numerical retries.
+
+Superpowers and Ponytail are optional coding skills. Only the browser tests require Playwright and its Chromium installation. From the project root, run these commands to set up and check the app.
+
+```sh
+uv sync --locked
+uv run python -m playwright install chromium
+uv run python -m math_trainer.validate content
+uv run pytest -q
+```
+
+Use `uv run python -m math_trainer.validate content --release` to check the full curriculum. The one-case milestone intentionally fails that check until the remaining slots and modes are present.
+
 ## Building the trainer
 
 1. [Learning design](learning-design.md) defines the session, what counts as an independent attempt and when to revisit a skill.

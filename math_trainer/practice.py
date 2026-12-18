@@ -4,7 +4,7 @@ from dataclasses import dataclass, replace
 from typing import Literal
 
 from .checks import Check, check_number
-from .items import Item, Phase
+from .items import Item, Phase, Step
 
 Result = Literal["independent", "assisted", "missed"]
 
@@ -44,7 +44,7 @@ def start(item: Item) -> Attempt:
                    {step.phase: Stage() for step in item.steps})
 
 
-def _current_step(item: Item, attempt: Attempt):
+def _current_step(item: Item, attempt: Attempt) -> Step:
     if (item.id, item.revision) != (attempt.item_id, attempt.revision):
         raise ValueError("This exercise has changed. Start a new attempt.")
     return next(s for s in item.steps if s.phase == attempt.phase)
@@ -104,6 +104,10 @@ def advance(item: Item, attempt: Attempt, event: Event) -> Attempt:
                    stages={**attempt.stages, phase: stage})
 
 
+def _comparison(step: Step) -> dict:
+    return dict(reference=step.reference, criteria=step.criteria.copy(), pitfall=step.pitfall)
+
+
 def learner_view(item: Item, attempt: Attempt) -> dict:
     step = _current_step(item, attempt)
     if attempt.screen == "finished":
@@ -119,9 +123,12 @@ def learner_view(item: Item, attempt: Attempt) -> dict:
 
     stage = attempt.stages[step.phase]
     view = dict(screen=attempt.screen, scenario=item.scenario, phase=step.phase, ask=step.ask)
+    view["earlier"] = [
+        dict(phase=s.phase, result=attempt.stages[s.phase].result, **_comparison(s))
+        for s in item.steps if attempt.stages[s.phase].result
+    ]
     if attempt.screen == "review":
-        view.update(reference=step.reference, criteria=step.criteria.copy(), pitfall=step.pitfall,
-                    passed=stage.commitment == "pass", check=stage.last_check)
+        view.update(_comparison(step), passed=stage.commitment == "pass", check=stage.last_check)
         if step.phase == "meaning" and item.lab:
             view["lab"] = item.lab
     else:

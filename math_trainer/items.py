@@ -7,6 +7,8 @@ from typing import Annotated, Literal
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validator
 
+from .maths import render_math
+
 Role = Literal["case", "drill", "bridge", "contrast", "transfer"]
 Mode = Literal["model", "derive", "calculate", "prove", "explore"]
 Phase = Literal["goal", "method", "work", "meaning"]
@@ -19,9 +21,8 @@ def plain_text(value: str) -> str:
         raise ValueError("empty text")
     if re.search(r"<(?:/?[a-zA-Z][^>]*>|!|\?)|javascript:|\\(?:href|url|html|style|class|include|input|def|require)", value, re.I):
         raise ValueError("HTML and executable content are forbidden")
-    parts = value.split("$")
-    if len(parts) % 2 == 0 or any(not part.strip() for part in parts[1::2]):
-        raise ValueError("use paired single dollars for inline maths")
+    if "$" in value:
+        render_math(value)
     return value
 
 

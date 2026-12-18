@@ -1,0 +1,44 @@
+body {
+  background: #faf9f5;
+  color: #1c302b;
+  font: 17px/1.65 system-ui, sans-serif;
+}
+.nicegui-content { display: block; padding: 0 22px 50px }
+.sheet { max-width: 800px; margin: auto }
+.masthead, .brand, .actions, .number, .result { align-items: center; gap: 12px }
+.masthead { justify-content: space-between; padding: 26px 0; border-bottom: 1px solid #d6ddd4 }
+.brand { font: bold 24px Georgia, serif; letter-spacing: -.6px }
+.brand i { background: #136348; color: white; border-radius: 10px; padding: 5px }
+.sheet .q-btn { font: 600 15px system-ui, sans-serif; min-height: 46px; border-radius: 9px; padding: 10px 20px }
+.sheet .q-btn:focus-visible { outline: 3px solid #a85808; outline-offset: 3px }
+.sheet .q-btn-toggle { background: #e9ede7; padding: 4px; border-radius: 11px }
+.sheet .q-btn-toggle .q-btn { min-height: 35px; padding: 6px 15px; font-size: 14px }
+.scenario { margin: 36px 0; color: #364641; line-height: 1.8 }
+.eyebrow { color: #136348; text-transform: uppercase; letter-spacing: .14em; font-weight: 700; font-size: 12px; margin-bottom: 10px }
+.question { background: white; border: 1px solid #dae1d9; border-radius: 18px; padding: clamp(20px,4vw,36px); box-shadow: 0 4px 12px #253c3310 }
+h1 { margin: 0 0 26px; font: 400 clamp(25px,4vw,34px)/1.27 Georgia, serif; letter-spacing: -.02em }
+.sheet > h1 { margin-top: 40px }
+math { font: 1.12em math; max-width: 100%; overflow-x: auto; vertical-align: middle }
+.draft, .number, .hint, .actions, .rating { margin-top: 22px }
+.draft { gap: 6px }
+.draft .q-field { width: 100% }
+.number .q-field { flex: 1 1 290px }
+.hint { background: #f7f3e7; color: #5e4d25; padding: 14px 18px; border-radius: 8px; font-size: 16px }
+.note { color: #576862; font-size: 14px }
+.rating { font-weight: 650 }
+ul { padding-left: 22px }
+li { margin: 8px 0 }
+li::marker, .independent { color: #136348 }
+.result { display: grid; grid-template-columns: 1fr 1fr 1.5fr; padding: 16px 0; border-bottom: 1px solid #dae1d9 }
+.result > :first-child { font-weight: 650 }
+.assisted, .missed { color: #96480b }
+.sheet > .eyebrow, .sheet > .q-btn { margin-top: 28px }
+@media (max-width: 540px) {
+  .masthead { padding: 18px 0 }
+  .scenario { margin: 22px 0; font-size: 16px }
+  .sheet .actions .q-btn { flex: 1 1 auto }
+  .result { grid-template-columns: 1fr 1fr; gap: 3px }
+  .result .note { grid-column: span 2 }
+}
+summary { color: #136348; font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 16px }
+.draft + .eyebrow, .draft + .note { margin-top: 20px }

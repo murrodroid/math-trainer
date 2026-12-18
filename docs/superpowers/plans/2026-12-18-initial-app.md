@@ -84,12 +84,12 @@ def test_rounded_minimum():
 
 **Interface** — `main() -> None` launches on loopback. `render_attempt(view: dict, dispatch: Callable[[Event], None]) -> None` consumes only the learner view. `render_math(text: str) -> str` escapes prose and converts delimited authored maths to MathML.
 
-- [ ] Write `test_paper_round` to open `/practice`, leave all drafts empty, commit twice, compare, complete work and meaning and see the separate stage results. Assert no early method terms in the page, accessible labels, title or URL. Check keyboard navigation.
-- [ ] Write `test_switch_mode` to keep a draft across paper and typed views, then discard it on leaving. Test that literal markup in a draft cannot execute. Check that the signed mixed term of the example renders in MathML.
-- [ ] Install the development browser once with `uv run python -m playwright install chromium`. Run `uv run pytest -q tests/test_ui.py tests/test_maths.py` and confirm the missing screens fail the tests.
-- [ ] Wire an in-memory single case to `/practice`. Show the scenario, one focused prompt, the two modes, hint, commitment, pass, comparison and rating controls. Give numeric error messages without disclosing the answer. Display the stage breakdown and earliest difficulty.
-- [ ] Repeat the tests. Run `uv run --offline app --no-browser` after sync and complete the sensor case without external requests. Confirm the paper path does not require the scratchpad. Document this milestone accurately.
-- [ ] Commit as `feat: support paper practice with staged feedback`.
+- [x] Write `test_paper_round` to open `/practice`, leave all drafts empty, commit twice, compare, complete work and meaning and see the separate stage results. Assert no early method terms in the page, accessible labels, title or URL. Check keyboard navigation.
+- [x] Write `test_switch_mode` to keep a draft across paper and typed views, then discard it on leaving. Test that literal markup in a draft cannot execute. Check that the signed mixed term of the example renders in MathML.
+- [x] Install the development browser once with `uv run python -m playwright install chromium`. Run `uv run pytest -q tests/test_ui.py tests/test_maths.py` and confirm the missing screens fail the tests.
+- [x] Wire an in-memory single case to `/practice`. Show the scenario, one focused prompt, the two modes, hint, commitment, pass, comparison and rating controls. Give numeric error messages without disclosing the answer. Display the stage breakdown and earliest difficulty.
+- [x] Repeat the tests. Run `uv run --offline app --no-browser` after sync and complete the sensor case without external requests. Confirm the paper path does not require the scratchpad. Document this milestone accurately.
+- [x] Commit as `feat: support paper practice with staged feedback`.
 
 ### Task 4 · Resume without changing the evidence
 
