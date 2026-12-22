@@ -1,6 +1,6 @@
 # Roadmap
 
-The [initial plan](superpowers/plans/2026-12-18-initial-app.md) covers a single local learner, paper or typed working, explicit self-review, numeric checks, short sessions, three experiments and 30 original exercises. Complete one family end to end before scaling the bank. The items below are proposals for later work.
+The [initial plan](superpowers/plans/2026-12-18-initial-app.md) covers a single local learner, explicit self-review, numerical checks, short sessions, three experiments and 30 scheduled exercises. The [study hub](superpowers/plans/2026-12-22-study-hub.md) adds topic-first navigation, 18 guided exercises, lessons, demonstrations and short quizzes. Compare the [playable curriculum](curriculum.md) with the broader [knowledge map](knowledge-map.md) when choosing the next set of independent problems. The following two-week pilot and longer-term ideas remain open.
 
 ## First decision after the pilot
 
@@ -20,7 +20,7 @@ Compare those observations with the [delayed checks](learning-design.md#how-to-m
 
 1. **More mathematical connections.** Link PCA, covariance-weighted errors, quadratic optimisation and linear flow through shared skill tags. After attempting a case, offer a new one in another area. Keep method names hidden during the next attempt.
 2. **More MLSP decisions.** Add partial observation and tracking, state estimation, RLS versus fixed-step updates, sparse recovery, kernel choice and time-frequency analysis. Include cases where the right response is to ask for a missing measurement.
-3. **More Machine Learning and Dynamical Systems.** Add generalisation and validation, probabilistic classification, likelihood versus prior assumptions, linearisation, equilibria and nonlinear stability. Include proofs, counterexamples and qualitative predictions.
+3. **More Machine Learning and Dynamical Systems.** Turn guided work on validation, probabilistic classification and linearisation into unlabelled transfer families. Extend equilibria and nonlinear stability with proofs, counterexamples and qualitative predictions.
 4. **Procedural variation.** Use seeded generators with domain restrictions and independent checks. Validate singular cases, repeated eigenvalues and contradictory evidence deliberately. Keep fresh transfer examples separate from numeric rerolls.
 5. **Personal practice history.** Show trends by stage and skill, uncertainty flags and time since an independent success. Add local export, import and deletion before account sync.
 

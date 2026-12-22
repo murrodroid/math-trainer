@@ -1,6 +1,6 @@
 # Creating synthetic training exercises
 
-Use this procedure for a single item or a batch. For the planned bank, one exercise is one reviewed, fixed example. Generate variants while authoring. The learner should never depend on a live model producing a correct solution.
+Use this procedure for a single item or a batch. For the staged bank, one exercise is one reviewed, fixed example. Generate variants while authoring. The learner should never depend on a live model producing a correct solution.
 
 ## 1. Choose a decision worth practising
 
@@ -72,5 +72,11 @@ In this example sequence for an online filter, the method names guide the author
 - [ ] An independent calculation, derivation or counterexample checks the reference. Add a regression test for new numerical or visual behaviour.
 - [ ] Each hint advances one step. The reference explains why the chosen method works and how to recognise alternatives.
 - [ ] The transfer changes the setting or representation, and no earlier feedback spoils it. The item is original and safe for public release.
-- [ ] Once implemented, run `uv run python -m math_trainer.validate content` and `uv run pytest -q`. Check the paper and typed paths, hint use, an incorrect answer and a correct alternative in the app. Until those commands exist, check the Markdown example and maths manually and report that scope.
+- [ ] Run `uv run python -m math_trainer.validate content --release` and `uv run pytest -q`. Check the paper and typed paths, hint use, an incorrect answer and a correct alternative in the app.
 - [ ] Update the coverage table for new families, document any new source locations and report item IDs, verification performed and remaining ambiguities. Keep the whole implementation together for publication.
+
+## 8. Add shorter guided quizzes
+
+Start with the [knowledge map](knowledge-map.md). Select a specific skill, explain the idea and work a different example from each question. Follow the [quiz format](exercise-format.md#guided-quizzes). Write a hint for the particular error behind each distractor. Keep the correct answer out of the hint. State assumptions and units in the question, even when the example uses the same convention.
+
+Give a separate reviewer the questions and source locators. Have them recompute the example and all three answers, check alternate interpretations and try the displayed rounding rule. Add a numerical regression test, update the quiz path and [curriculum](curriculum.md), and check whether opening the unit rehearses a pending transfer.

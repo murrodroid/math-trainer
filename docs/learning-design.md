@@ -6,9 +6,11 @@ A good outcome is being able to explain, days later, why an unfamiliar problem c
 
 ## The first minute
 
-The home screen offers **Start 10 minutes**, alternatives of 5 and 20 minutes, and an optional area filter. The default mixes all three [application areas](curriculum.md). Show one situation immediately after starting. No mandatory lecture, sign-in or topic selection.
+Start from a topic on **Home**. Choose **Learn** for a worked example with a question, **Concepts** for a scenario, **Paper trainer** for a calculation or **Quiz** for three shorter questions. A lesson explains why a method works and how to use it. A concept scenario asks what would change in a new situation. Paper and an optional scratchpad both work.
 
-**Quick practice** opens a single drill, guided exercise or experiment by choice. This lets a learner play with a phase portrait or do a calculation even when no review is due. Only drills and bridges appear here. Keep cases, contrasts and transfers in the scheduled path.
+Choose **Mixed session** for unlabelled challenges. It offers **Start 10 minutes**, alternatives of 5 and 20 minutes, and an optional area filter. The default mixes all three [application areas](curriculum.md). Show one situation immediately after starting. No mandatory lecture, sign-in or topic selection.
+
+On-demand practice opens a single drill or bridge even when no review is due. Some bridges include an experiment such as a phase portrait. Keep cases, contrasts and transfers in the scheduled path.
 
 For instance, an engineer needs to correct a sensor reading. They know some averages about the input and target. They have lost the original samples. Can they still build a predictor? The information available gives the mathematics a purpose.
 
@@ -35,6 +37,12 @@ A method name alone is insufficient. A justified derivation without the standard
 
 No model grades free text in the first release. Only the current prompt and permitted feedback reach the browser. Hide future steps and method-bearing metadata from titles, URLs, navigation, accessible labels, source links and charts. A learner can always inspect this open project. The purpose is to avoid accidental hints during practice.
 
+## Guided learning
+
+Reveal a lesson’s feedback after a choice and let the learner try again. A demonstration appears after the learner has made a prediction. In the quiz library, read the idea and optionally open a worked example. Write a reason before revealing the choices. Each wrong option has its own hint. Each calculation uses an exact decimal check or the displayed rounding instruction. Explain the solution after success or an explicit comparison. The learner can retry a quiz or follow a related skill.
+
+Report first-try accuracy among questions with a valid submission. Separate corrected answers, misses and paper-only comparisons. Blank and malformed values count as no submission. Comparing on paper after a wrong submission preserves the miss. Save each accepted action immediately. Keep quiz outcomes, the current question and whether a previous try failed. Save the outcome before showing its explanation. Retrying preserves the previous completed result. Track whether a lesson check has been attempted and passed. Always require a fresh prediction before revealing a lesson demonstration. Discard typed answers, selected options and scratchpad text when leaving. These checks are guided practice and provide no delayed credit.
+
 ## Evidence and feedback
 
 Record the result of each applicable stage. Keep the original result across retries.
@@ -55,7 +63,7 @@ Use the [five roles](curriculum.md) per family. These intervals are initial prod
 
 - Begin a new family with `case`. Cycle through `case → contrast → transfer → case`. Schedule the next one after 1, 3 and 7 days respectively, measured from the preceding completion in UTC. One day means 24 hours.
 - If any stage of a case, contrast or transfer needed help, schedule a short repair for the next session. Pick `drill` for a first difficulty in work and `bridge` for goal, method or meaning. After one completed repair, keep the next scheduled challenge and allow at least 24 hours after the repair. A repair never advances the cycle or earns transfer credit.
-- A completed quick practice task can satisfy the matching pending repair. Otherwise it leaves the cycle untouched. Allow at least 24 hours between any guided practice in that family and a reserved transfer. Record voluntary practice separately.
+- An on-demand drill or bridge can satisfy a matching repair. Keep at least 24 hours between a reserved transfer and the latest drill, bridge, lesson or directly related quiz in that family. The [topic mapping](../math_trainer/topics.py) declares related quizzes and additional overlaps. The app stores only the latest time a mapped lesson or quiz was opened while a transfer was pending. Reading during the transfer rules out credit. Other study outside these links is unobserved.
 - At each selection, restrict to the chosen area, remaining minutes and families unused in this session. Prefer outstanding repairs, then due challenges, then unseen families. Break ties by oldest due time, then stable family ID. Never show a transfer early. If nothing fits, offer a clean finish and the next due time when known.
 - Minutes are estimates. Deduct an item’s planned minutes once, on completion. Never cut off a proof on a timer. Resume an unfinished attempt before choosing a new one, or let the learner abandon it and end the session. Keep revealed material and hint use recorded on resume.
 
@@ -64,3 +72,8 @@ Use the [five roles](curriculum.md) per family. These intervals are initial prod
 Show raw counts with denominators. For each family, reserve its first `transfer` for a delayed check. Count the first completed attempt only if the exercise had no earlier exposure and it was due. A resumed attempt is the same exposure. A prior abandoned attempt disqualifies that item from this measure. Keep ordinary practice available afterwards.
 
 Report **independent method choices** on those checks, and separately how many had both independent goal and method. Count assisted and missed checks in the denominator. No eligible attempts means **No delayed checks yet**. With six families, display the individual cases alongside counts. This small pilot can reveal patterns, but cannot establish long-term mastery.
+
+
+## Closing and returning
+
+Press Ctrl+C once in the launching terminal. The local server shuts down normally. An interrupt leaves the active exercise resumable. Choosing End session explicitly ends it. The [launch and backup instructions](../README.md#progress-and-privacy) explain the database location and how to keep learners separate.

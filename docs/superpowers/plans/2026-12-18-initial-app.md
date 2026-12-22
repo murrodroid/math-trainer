@@ -10,6 +10,8 @@
 
 **Spec** — Read the [learning design](../../learning-design.md), [exercise format](../../exercise-format.md) and [curriculum](../../curriculum.md) together. All code paths below are relative to the project root.
 
+The [study hub extension](2026-12-22-study-hub.md) adds topic-first navigation and reviewed practice. Its separate Mixed session screen keeps the original unlabelled challenges. Tasks 4–7 shared one checkout. Authors worked on disjoint families in parallel, so exercises landed before some of their interface checks. The two-week learner pilot remains a separate evaluation.
+
 ## Global constraints
 
 - Local single-user practice with a mixed default and optional Machine Learning, MLSP or Dynamical Systems filter. Target 5, 10 or 20 minutes. Default to 10.
@@ -95,29 +97,29 @@ def test_rounded_minimum():
 
 **Files** — Create `math_trainer/store.py` and `tests/test_store.py`. Integrate with `math_trainer/app.py` and `math_trainer/ui.py`.
 
-**Interface** — `Store(path: Path)` exposes `begin(area: str | None, minutes: int, now: datetime) -> Session`, `resume() -> Session | None`, `save(session: Session, expected_version: int) -> Session` and `history() -> list[Attempt]`. A session carries its current attempt and remaining minutes.
+**Interface** — `Store(path: Path)` exposes `begin(area, minutes, now, *, item, quick=False) -> Session`, `resume() -> Session | None`, `save(session, expected_version, now) -> Session` and `history() -> list[Entry]`. A session carries its current attempt and remaining minutes.
 
-- [ ] Write `test_resume_after_hint` to reopen a temporary database and recover the same item, revision, step and help count. Write `test_stale_finish` to submit the same version twice and assert one completion and one deduction. Cover abandonment, unavailable content revision and an empty database.
-- [ ] Run `uv run pytest -q tests/test_store.py` and observe failure before the store exists.
-- [ ] Implement SQLite sessions, attempts and per-stage results. Key attempts by unique attempt ID and stage rows by attempt ID plus phase. Store item ID, revision, exposure and finish times, status, hints, commitment state and check outcomes. Persist a versioned state transition and minute deduction in one transaction. Reload on stale writes.
-- [ ] Use a local per-user data directory with `--db PATH` for isolation. Resume or abandon the open attempt. Handle revised content as specified in the [exercise format](../../exercise-format.md#checking-answers). Keep drafts and raw answers out of SQLite and logs.
-- [ ] Repeat the tests and restart the app mid-case with a temporary database. Verify hints survive, typed drafts do not, and no database files enter Git.
-- [ ] Commit as `feat: resume practice with SQLite`.
+- [x] Write `test_resume_after_hint` to reopen a temporary database and recover the same item, revision, step and help count. Write `test_stale_finish` to submit the same version twice and assert one completion and one deduction. Cover abandonment, unavailable content revision and an empty database.
+- [x] Run `uv run pytest -q tests/test_store.py` and observe failure before the store exists.
+- [x] Implement SQLite sessions, attempts and per-stage results. Key attempts by unique attempt ID and stage rows by attempt ID plus phase. Store item ID, revision, exposure and finish times, status, hints, commitment state and check outcomes. Persist a versioned state transition and minute deduction in one transaction. Reload on stale writes.
+- [x] Use a local per-user data directory with `--db PATH` for isolation. Resume or abandon the open attempt. Handle revised content as specified in the [exercise format](../../exercise-format.md#checking-answers). Keep drafts and raw answers out of SQLite and logs.
+- [x] Repeat the tests and restart the app mid-case with a temporary database. Verify hints survive, typed drafts do not, and no database files enter Git.
+- [x] Commit as `feat: resume practice with SQLite`.
 
 ### Task 5 · Choose the next exercise and measure transfer
 
 **Files** — Create `math_trainer/review.py`, `tests/test_review.py`, `tests/test_sessions.py` and the remaining four `content/filter-fit/` items. Update `app.py` and `ui.py` in `math_trainer/`.
 
-**Interface** — `choose(bank: dict[str, Item], history: list[Attempt], session: Session, now: datetime) -> Item | None` and `summary(history: list[Attempt]) -> Summary`. Use the same functions on the home screen and after an attempt.
+**Interface** — `choose(bank: dict[str, Item], history: list[Entry], session: Session, now: datetime) -> Item | None` and `summary(history: list[Entry]) -> Summary`. Use the same functions on the home screen and after an attempt.
 
-- [ ] Create the drill, bridge, contrast and transfer using the [authoring procedure](../../authoring.md). Check each solution independently. Use fabricated test families to exercise filters and tie breaks without showing real reserved content in a development profile.
-- [ ] Write `test_cycle` with a fixed UTC clock. After completing a case at day 0, contrast is unavailable just before day 1 and available at day 1. Completing that contrast then makes transfer due on day 4. After transfer, the next case is due seven days later.
-- [ ] Write `test_repair` to expect drill for work difficulty, bridge for method difficulty, no second family appearance in the same session and at least 24 hours after repair before another challenge. Write `test_transfer_counts` to exclude named drills, repeats and previously abandoned items. Include an assisted first transfer in the denominator.
-- [ ] Write `test_budget` to check all three durations, area isolation, incomplete banks, no early transfers and clean exhaustion. Run `uv run pytest -q tests/test_review.py tests/test_sessions.py` and confirm failures.
-- [ ] Implement the [selection and scoring rules](../../learning-design.md#review-and-session-selection). Skip unavailable roles in incomplete development banks without moving the family forward. Treat a missing item as unavailable. Provide a clear empty state if no candidate qualifies.
-- [ ] Add `test_quick_practice` to verify that only drills and bridges are selectable, the matching repair can be completed and a fresh transfer remains reserved for at least 24 hours afterwards. Verify that a learner who made no mistakes can still open each experiment.
-- [ ] Connect `/` to start, resume and Quick practice. Show the area filter and session length, next review and separate delayed counts. Repeat both test files and walk the five-item family using a test clock.
-- [ ] Commit as `feat: schedule practice by missed step`.
+- [x] Create the drill, bridge, contrast and transfer using the [authoring procedure](../../authoring.md). Check each solution independently. Use fabricated test families to exercise filters and tie breaks without showing real reserved content in a development profile.
+- [x] Write `test_cycle` with a fixed UTC clock. After completing a case at day 0, contrast is unavailable just before day 1 and available at day 1. Completing that contrast then makes transfer due on day 4. After transfer, the next case is due seven days later.
+- [x] Write `test_repair` to expect drill for work difficulty, bridge for method difficulty, no second family appearance in the same session and at least 24 hours after repair before another challenge. Write `test_transfer_counts` to exclude named drills, repeats and previously abandoned items. Include an assisted first transfer in the denominator.
+- [x] Write `test_budget` to check all three durations, area isolation, incomplete banks, no early transfers and clean exhaustion. Run `uv run pytest -q tests/test_review.py tests/test_sessions.py` and confirm failures.
+- [x] Implement the [selection and scoring rules](../../learning-design.md#review-and-session-selection). Skip unavailable roles in incomplete development banks without moving the family forward. Treat a missing item as unavailable. Provide a clear empty state if no candidate qualifies.
+- [x] Add `test_quick_practice` to verify that only drills and bridges are selectable, the matching repair can be completed and a fresh transfer remains reserved for at least 24 hours afterwards. Verify that a learner who made no mistakes can still open each experiment.
+- [x] Connect `/` to topic practice and resume. Show the area filter, session length, next review and separate delayed counts under Mixed session. Repeat both test files and walk the five-item family using a test clock.
+- [x] Commit as `feat: schedule practice by missed step and offer topic lessons`.
 
 ### Task 6 · Predict before exploring
 
@@ -125,23 +127,23 @@ def test_rounded_minimum():
 
 **Interface** — `variance(c: float, angle: float) -> float` for a unit vector at an angle in radians, `flow(b: float, initial: tuple[float, float], t: float) -> tuple[float, float]`, `descent(eta: float, initial: tuple[float, float], steps: int) -> list[tuple[float, float]]` and `render_lab(lab: str) -> None`.
 
-- [ ] Test the [lab formulas](../../curriculum.md#experiments-embedded-in-the-bank). At covariance 0 the variances at angles $\pm\pi/4$ both equal 2. At 1 they are 3 and 1, and reversing the sign swaps them. For flow with `b=0` the second coordinate stays fixed. With step size `0.5` in descent, the second coordinate changes sign at constant magnitude.
-- [ ] Assert the browser has no lab payload before the prediction or explicit pass. Check that a keyboard change to a parameter changes the numerical description and does not change the recorded prediction. Run `uv run pytest -q tests/test_labs.py tests/test_lab_ui.py` and confirm failures.
-- [ ] Implement the numerical functions and three local interactive diagrams. Use labelled controls, text equivalents and a stable scale. Show eigenvector direction, trajectory or loss contours as appropriate. Limit parameter ranges to those supported by the model.
-- [ ] Repeat tests and inspect one interior value and both ends of each control. Confirm the display matches the numerical functions.
-- [ ] Commit as `feat: connect predictions to interactive maths`.
+- [x] Test the [lab formulas](../../curriculum.md#experiments-embedded-in-the-bank). At covariance 0 the variances at angles $\pm\pi/4$ both equal 2. At 1 they are 3 and 1, and reversing the sign swaps them. For flow with `b=0` the second coordinate stays fixed. With step size `0.5` in descent, the second coordinate changes sign at constant magnitude.
+- [x] Assert the browser has no lab payload before the prediction or explicit pass. Check that a keyboard change to a parameter changes the numerical description and does not change the recorded prediction. Run `uv run pytest -q tests/test_labs.py tests/test_lab_ui.py` and confirm failures.
+- [x] Implement the numerical functions and three local interactive diagrams. Use labelled controls, text equivalents and a stable scale. Show eigenvector direction, trajectory or loss contours as appropriate. Limit parameter ranges to those supported by the model.
+- [x] Repeat tests and inspect one interior value and both ends of each control. Confirm the display matches the numerical functions.
+- [x] Commit as `feat: connect predictions to interactive maths`.
 
-### Task 7 · Complete the bank and run the pilot
+### Task 7 · Complete the bank and verify the pilot build
 
 **Files** — Add the other 25 items under `content/online-update/`, `content/linear-flow/`, `content/invariance/`, `content/regression/` and `content/projection/`. Create `tests/test_bank.py` and `tests/test_end_to_end.py`. Update `README.md` and the [curriculum](../../curriculum.md).
 
-- [ ] Write `test_release_coverage` for exactly six families, all five roles each, ten items per area, all five modes represented and the three expected bridge labs. Add `test_filter_fit_moments` enumerating the eight sign triples in the example. Test a valid alternative proof and a deliberately misleading cue in author review.
-- [ ] Run `uv run python -m math_trainer.validate content --release` and `uv run pytest -q tests/test_bank.py`. Verify the incomplete bank fails coverage.
-- [ ] Author one case per remaining family first. Review these for decision quality before filling the remaining four roles per row. Verify numerical targets independently and check proof conditions, units and hint order. Keep source material out of Git.
-- [ ] Exercise the complete journey in `test_end_to_end.py` with a disposable database. Cover a mixed session, a filtered session, restart after a hint, a mistaken calculation and a delayed independent transfer. Verify that only the transfer changes the delayed score.
-- [ ] Run `uv sync --locked`, `uv run python -m math_trainer.validate content --release`, `uv run pytest -q` and `git diff --cached --check` after staging. Require zero validation errors, a passing suite and a clean staged diff check.
-- [ ] Run the app offline with fresh data. Try all three durations, paper and browser paths, a narrow layout, keyboard access and all three experiments. Confirm no dependency on course files or a remote service. Document the real launch, data location, backup and test commands.
-- [ ] Commit as `feat: complete practice bank with transfer cases`. Record remaining limitations and publish according to [AGENTS.md](../../../AGENTS.md).
+- [x] Write `test_release_coverage` for exactly six families, all five roles each, ten items per area, all five modes represented and the three expected bridge labs. Add `test_filter_fit_moments` enumerating the eight sign triples in the example. Test a valid alternative proof and a deliberately misleading cue in author review.
+- [x] Run `uv run python -m math_trainer.validate content --release` and `uv run pytest -q tests/test_bank.py`. Verify the incomplete bank fails coverage.
+- [x] Author the remaining five families in parallel. Review the cases for decision quality and check all five roles in each row. Verify numerical targets independently and check proof conditions, units and hint order. Keep source material out of Git.
+- [x] Exercise the complete journey in `test_end_to_end.py` with a disposable database. Cover a mixed session, a filtered session, restart after a hint, a mistaken calculation and a delayed independent transfer. Verify that only the transfer changes the delayed score.
+- [x] Run `uv sync --locked`, `uv run python -m math_trainer.validate content --release`, `uv run pytest -q` and `git diff --cached --check` after staging. Require zero validation errors, a passing suite and a clean staged diff check.
+- [x] Run the app offline with fresh data. Try all three durations, paper and browser paths, a narrow layout, keyboard access and all three experiments. Confirm no dependency on course files or a remote service. Document the real launch, data location, backup and test commands.
+- [x] Commit the bank with transfer cases and record remaining limitations. Follow [AGENTS.md](../../../AGENTS.md) when publishing.
 
 ## Release decision
 

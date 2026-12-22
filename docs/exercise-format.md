@@ -6,7 +6,7 @@ This is the contract for the initial implementation. See [the full example](exam
 
 Store each reviewed item in `content/<family>/<role>.json`, UTF-8, one JSON object. The first six family IDs are listed in the [curriculum](curriculum.md). Identify the exercise by `<family>.<role>`. Use the same ID when fixing a typo. Increment `revision` for any published content change. A different reasoning task deserves a new family or a new ID scheme agreed in this document. Do not silently reuse a progress record for different maths.
 
-For the first release, each family has one exercise per role. Validate individual records separately from coverage so a small development bank can run. Full release checks enforce all 30 slots.
+Six scheduled families have five exercises each. Nine additional topics have a drill and a bridge each. Development checks accept incomplete coverage. Release checks enforce all 48 slots, the three prediction labs and the quiz paths.
 
 | Key | Type | Constraints |
 | --- | --- | --- |
@@ -14,7 +14,7 @@ For the first release, each family has one exercise per role. Validate individua
 | `id`, `family`, `role` | strings | ID matches the path. Family uses lowercase ASCII words separated by hyphens. Role is `case`, `drill`, `bridge`, `contrast` or `transfer`. |
 | `revision` | positive integer | Starts at 1 |
 | `area` | string | `mlsp`, `machine-learning` or `dynamical-systems` |
-| `skills` | array of strings | Unique, nonempty subset of the six [skill tags](curriculum.md#areas-and-skills) |
+| `skills` | array of strings | Unique, nonempty subset of the seven [skill tags](curriculum.md#areas-and-skills) |
 | `mode` | string | `model`, `derive`, `calculate`, `prove` or `explore` |
 | `minutes` | integer | 2 for drill, 3 for bridge, 5 for all other roles |
 | `scenario` | string | Learner-visible situation, givens and constraints. Use plain text with optional inline maths. |
@@ -34,7 +34,7 @@ For the first release, each family has one exercise per role. Validate individua
 | `reference` | A compact worked comparison, displayed on explicit reveal |
 | `criteria` | One or more short statements of what counts, including acceptable equivalent reasoning where relevant |
 | `pitfall` | One likely mistake and the reason it matters |
-| `numeric` | Optional scalar check on `work` only, with `label`, finite `expected` and strictly positive finite `atol` |
+| `numeric` | Optional scalar check on `work` only, with `label`, finite `expected` and nonnegative finite `atol` (zero for exact counts) |
 
 Reject unknown keys, missing required keys, duplicate IDs, whitespace-only strings, invalid enumerations, non-finite numbers and unexpected types. Do not coerce strings or booleans to numbers. Report the file, offending field and reason. Text uses single dollar delimiters for inline LaTeX. JSON requires doubled backslashes. Reject raw HTML and executable content. Escape plain text and render only supported maths. Never insert a learner’s draft as markup.
 
@@ -50,3 +50,12 @@ Do not serialize the whole item and hide it with CSS. Only return the reference,
 - A well-formed wrong answer counts as a failed check. Retain the first outcome after retry. The learner may explicitly skip numeric entry and compare on paper. Keep that evidence separate from automatic checks.
 - Mark free-form algebra, method choices and proofs by self-comparison. A valid alternative can meet the criteria. Never require exact LaTeX matching.
 - Pin an attempt to `id` and `revision`. Preserve completed history after edits. If an open revision is unavailable, explain the change, end that attempt without a grade and offer the current one. Never compare old working to a silently changed target.
+
+## Guided quizzes
+
+The [study directory](../study/) contains one UTF-8 array per subject group. Each unit has a globally unique lowercase hyphenated `id`, a `title`, a source locator in `source`, an `idea`, a worked `example` and three `questions`. The optional positive integer `revision` defaults to 1. Increase it when changing published questions, grading or answer order. A previous revision’s outcomes cannot resume against the new key. Add its ID to one path in [study.py](../math_trainer/study.py). [topics.py](../math_trainer/topics.py) declares lesson links and overlaps with delayed material.
+
+- Each question has `ask`, `answer`, `hint` and `why`. The explanation should show a check or resolve a plausible mistake.
+- Two questions have three distinct `choices` each. The integer answer is the zero-based index. Supply three hint entries in choice order with `null` at the correct index and distinct hints at the other two.
+- The calculation omits `choices`, stores a finite numerical answer and has one hint string. A value with at most three decimal places requires an exact match. For other values, ask for three decimal places and accept an absolute error of at most 0.0005.
+- Use plain text for hints and the same safe inline maths as staged exercises elsewhere. The [learning design](learning-design.md#guided-learning) defines scoring and paper comparisons.

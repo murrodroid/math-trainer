@@ -4,7 +4,7 @@ This original problem uses the distinction between measured moments and individu
 
 ## Proposed record
 
-The JSON is suitable for `content/filter-fit/case.json` once the [loader](../superpowers/plans/2026-12-18-initial-app.md) exists.
+The JSON matches the [playable record](../../content/filter-fit/case.json). The documentation test compares both records with the [exercise format](../exercise-format.md).
 
 ```json
 {

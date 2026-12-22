@@ -2,6 +2,8 @@
 
 Use the course library to find a reasoning task, check the notation and discover realistic constraints. The app must run without the library. This public project contains original practice and short academic locators only.
 
+The [reading log](knowledge-map.md#reading-and-source-limits) records editions, public course descriptions, prerequisite material and access gaps for eight sources of modelling skills. A course code identifies a reference, never a learner’s enrolment.
+
 ## Locate the library
 
 1. Prefer two sibling checkouts, `repos/math-trainer/` and `repos/dtu-courses/`. An explicit `COURSE_ROOT` overrides the default `../dtu-courses`. If this project lives inside the course checkout, use `COURSE_ROOT=..` after confirming the course folders are there. Keep the choice local to the author. Treat the library as read-only and check its current branch, revision and any local changes before relying on it.
