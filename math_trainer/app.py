@@ -6,11 +6,13 @@ from pathlib import Path
 from fastapi import Request
 from nicegui import ui
 
-from . import hub, quiz_ui
+from . import hub, library_ui, quiz_ui, work_ui
+from .catalogue import APPLICATIONS, INDEX, references
 from .items import load_bank
 from .paths import PATHS, destination
 from .practice import Event, advance, learner_view
 from .review import choose, quick_items
+from .rotation import Rotation
 from .store import Session, Stale, Store
 from .study import NEXT, load_units
 from .ui import render_attempt
@@ -25,6 +27,7 @@ def now():
 def style():
     ui.colors(primary="#136348")
     ui.add_css(Path(__file__).with_name("practice.css"))
+    ui.add_css(Path(__file__).with_name("library.css"))
 
 
 def main() -> None:
@@ -41,6 +44,55 @@ def main() -> None:
     store = Store(args.db)
     guided = quick_items(bank)
     quizzes_by_id = {unit.id: unit for group in groups.values() for unit in group}
+    chapters = references(quizzes_by_id)
+    rotation = Rotation(store)
+
+    def guidance(key, *, external=True):
+        if external:
+            rotation.read(key, now())
+        for family in AREAS:
+            if key in (APPLICATIONS[family], RELATED[family], *EXTRA_GUIDANCE.get(family, ())):
+                store.viewed(family, now())
+
+    def start(scope, mode="practice", redo=None):
+        try:
+            a = rotation.begin(scope, now(), mode, redo)
+        except Stale:
+            if rotation.current():
+                ui.navigate.to("/work")
+            elif store.resume():
+                ui.navigate.to("/practice")
+            else:
+                ui.navigate.to("/")
+            return
+        guidance(a.key, external=False)
+        ui.navigate.to("/work")
+
+    @ui.page("/work")
+    def work():
+        style()
+        a = rotation.current()
+        if not a:
+            ui.navigate.to("/")
+            return
+        with ui.element("div").classes("hub"):
+            hub.header("/work")
+            work_ui.exercise(a, rotation, now, start, chapters)
+
+    @ui.page("/reference/{key}")
+    def reference(key: str):
+        style()
+        with ui.element("div").classes("hub"):
+            hub.header("/learn")
+            if key not in INDEX:
+                ui.link("Browse all skills", "/learn")
+                return
+            guidance(key)
+            if rotation.current():
+                ui.link("Resume practice", "/work")
+            else:
+                hub.resume(store.resume(), end)
+            library_ui.reference(key, chapters, quizzes_by_id, rotation, start, lambda: guidance(key))
 
     def finish(session):
         try:
@@ -65,6 +117,7 @@ def main() -> None:
         item = guided[f"{family}.{role}"]
         try:
             store.begin(item.area, item.minutes, now(), item=item, quick=True)
+            guidance(APPLICATIONS[family])
         except Stale:
             ui.notify("Resume or end your current session first.")
             return
@@ -88,22 +141,43 @@ def main() -> None:
     @ui.page("/trainer")
     @ui.page("/learn")
     @ui.page("/session")
-    def home(request: Request, topic: str = ""):
+    def home(request: Request, topic: str = "", field: str = "", subject: str = "", q: str = ""):
         path = request.url.path
         style()
         with ui.element("div").classes("hub"):
             hub.header(path)
             session = store.resume()
             progress = store.quizzes(quizzes_by_id)
-            if path == "/":
+            active = rotation.current()
+            pending = bool(active or (session and session.attempt.screen != "finished"))
+            if active:
+                with ui.row().classes("resume"):
+                    ui.label("Your problem is saved.")
+                    ui.link("Resume practice", "/work")
+            elif path == "/":
                 hub.home_notice(bank, store.history(), session, progress, quizzes_by_id, now(), end)
             else:
-                pending = hub.resume(session, end)
+                hub.resume(session, end)
+            if path in ("/", "/session") and not pending:
+                schedule = rotation.schedule()
+                if schedule and schedule[0][0] <= now():
+                    with ui.row().classes("home-line"):
+                        ui.label("An unseen application is ready.")
+                        library_ui.button("Start delayed check", lambda: start("all", "delayed"), "outline")
+                elif path == "/session" and schedule:
+                    ui.label(f"Next skill check · {schedule[0][0].astimezone():%a %d %b, %H:%M %Z}").classes("note")
             if path == "/session":
                 with ui.element("section").classes("sheet schedule"):
                     hub.scheduled(bank, store.history(), now, begin, pending)
+                    library_ui.skill_summary(rotation, chapters)
+                    ui.label("Mix skills from all fields. After three different problem types solved independently, "
+                             "an unseen application becomes available after three days. Related reading delays it by at least 24 hours.").classes("note")
+                    if not pending:
+                        library_ui.button("Practise across fields", lambda: start("all"))
+            elif path == "/" and topic in hub.TOPICS:
+                hub.topic_detail(topic, launch, quizzes_by_id, progress, store.lesson_checks(), start)
             else:
-                hub.catalogue(path, guided, launch, topic, groups, quizzes_by_id, progress, store.lesson_checks())
+                library_ui.directory(path, field, subject, q, chapters, quizzes_by_id, rotation, start, launch)
 
     @ui.page("/learn/{key}")
     def learn(key: str, topic: str = ""):
@@ -111,17 +185,19 @@ def main() -> None:
         with ui.element("div").classes("hub"):
             target = destination(topic, key)
             hub.header("/learn", target or key)
-            hub.resume(store.resume(), end)
+            if rotation.current():
+                ui.link("Resume practice", "/work")
+            else:
+                hub.resume(store.resume(), end)
             if key not in hub.LESSONS or f"{key}.bridge" not in guided or f"{key}.drill" not in guided:
                 ui.label("Lesson unavailable.")
                 ui.link("Browse lessons", "/learn")
                 return
             def viewed():
-                if key in AREAS:
-                    store.viewed(key, now())
+                guidance(APPLICATIONS[key])
 
             viewed()
-            hub.lesson(key, launch, store, quizzes_by_id, target, viewed)
+            hub.lesson(key, launch, store, quizzes_by_id, target, viewed, rotation)
 
     @ui.page("/quizzes")
     @ui.page("/quizzes/{key}")
@@ -130,13 +206,13 @@ def main() -> None:
         with ui.element("div").classes("hub"):
             target = destination(topic, key)
             hub.header("/quizzes", target)
-            hub.resume(store.resume(), end)
+            if rotation.current():
+                ui.link("Resume practice", "/work")
+            else:
+                hub.resume(store.resume(), end)
             if unit := quizzes_by_id.get(key):
                 def viewed():
-                    # The learner can request help in a tab opened before a delayed check.
-                    for family in AREAS:
-                        if key == RELATED[family] or key in EXTRA_GUIDANCE.get(family, ()):
-                            store.viewed(family, now())
+                    guidance(key)
 
                 viewed()
                 following = NEXT.get(key)
@@ -144,7 +220,7 @@ def main() -> None:
                     route = PATHS[target]
                     following = route[route.index(key) + 1]
                 quiz_ui.quiz(unit, quizzes_by_id.get(following), store, target, quizzes_by_id,
-                             launch, bank, now, viewed)
+                             launch, bank, now, viewed, start, rotation)
             else:
                 quiz_ui.library(groups, store.quizzes(quizzes_by_id), q)
 
@@ -188,10 +264,12 @@ def main() -> None:
                         pass
                 ui.navigate.reload()
 
+            if current.attempt.screen in ("review", "finished"):
+                rotation.read(APPLICATIONS[item.family], now())
             render_attempt(learner_view(item, current.attempt), dispatch)
             if current.attempt.screen == "finished":
                 with ui.element("section").classes("sheet follow-up"):
-                    hub.follow_up(current, bank, store.history(), now(), another, launch)
+                    hub.follow_up(current, bank, store.history(), now(), another, launch, start)
             with ui.row().classes("sheet actions"):
                 if current.attempt.screen != "finished":
                     ui.button("Save and leave", on_click=lambda: ui.navigate.to(hub.return_url(current))).props("flat no-caps")

@@ -11,6 +11,7 @@ def test_prediction_before_exploration(server, local_page, topic, parameter, cou
     page = local_page
     page.set_viewport_size({"width": 375, "height": 812})
     page.goto(server + "/concepts")
+    page.get_by_role("searchbox").fill(topic)
     page.get_by_role("button", name=topic, exact=True).click()
     page.get_by_role("button", name="I’m stuck").click()
     page.get_by_role("button", name="Compare", exact=True).click()

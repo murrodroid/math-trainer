@@ -6,7 +6,19 @@ A good outcome is being able to explain, days later, why an unfamiliar problem c
 
 ## The first minute
 
-Start from a topic on **Home**. Choose **Learn** for a worked example with a question, **Concepts** for a scenario, **Paper trainer** for a calculation or **Quiz** for three shorter questions. A lesson explains why a method works and how to use it. A concept scenario asks what would change in a new situation. Paper and an optional scratchpad both work.
+Choose a field on **Home**, open a subject and pick a skill. Start practice at any of the three levels. **Learn** starts with intuition, followed by a rule, an explanation of why it works, an example and a potential mistake. **Concepts** asks for reasoning, **Paper trainer** emphasises calculation and **Quizzes** offers shorter, guided checks. Paper and an optional scratchpad both work.
+
+## Skill practice
+
+Practise a skill to switch between calculating, explaining, solving a changed problem and testing an argument. Prioritise the least recently seen problem type in the selected mode. Try fresh data before showing an exact repeat. **Practise another** stays in the same scope. **Same skill** narrows a mix. **Challenge me** selects an argument or contrast. **Redo this problem** reuses the saved data. Redos and recognisable exact repeats are identified and excluded from evidence.
+
+State the goal, choose a method and justify a first step before revealing help. Record **Method** and **Work** separately. Passing the first decision caps Method. A later hint or an incorrect first number caps Work. Opening the related reference or quiz during either step counts as help on that step. Solving on paper is always valid. Compare with the solution and accept a justified alternative. The software checks numbers, and the learner assesses reasoning.
+
+A skill begins **Unexplored**. Starting it makes it **Introduced**. Two different forms solved independently give **Developing**. A latest assisted result gives **Needs review**. Revisit these skills after a day and others after a week, then prefer untouched skills and rotate the least recently practised. The [reference](skill-index.md) offers preparation links without enforcing an order.
+
+After three different ordinary forms solved independently, wait three days after the latest attempt and at least a day after opening related material. Home and Mixed session offer the reserved problem without a skill label. Related guidance during the attempt rules out independent credit. A clean solution earns **Strong**. A new assisted attempt can still call for review. Each skill has one reserved problem. Resuming preserves eligibility, while abandoning consumes it. Mixed session counts all finished or abandoned checks and reports Method and Work for each practised skill. These indicators describe performance here. They cannot establish general mastery.
+
+## Staged applications
 
 Choose **Mixed session** for unlabelled challenges. It offers **Start 10 minutes**, alternatives of 5 and 20 minutes, and an optional area filter. The default mixes all three [application areas](curriculum.md). Show one situation immediately after starting. No mandatory lecture, sign-in or topic selection.
 
@@ -41,11 +53,11 @@ No model grades free text in the first release. Only the current prompt and perm
 
 ## Guided learning
 
-Reveal a lesson’s feedback after a choice and let the learner try again. A demonstration appears after the learner has made a prediction. In a quiz, try the question before requesting the principle or worked example. Opening either records help for this run, even after restarting the app. A new run resets that flag. Write a reason before revealing the choices. Each wrong option has its own hint. Each calculation uses an exact decimal check or the displayed rounding instruction. Explain the solution after success or an explicit comparison. The learner can retry a quiz or follow a related skill.
+Reveal a lesson’s feedback after a choice and let the learner try again. A demonstration appears after the learner has made a prediction. In a quiz, try the question before requesting the principle or worked example. Opening either records help for this run, even after restarting the app. A new run resets that flag and rotates the positions of choices. The original hint stays with each option. Write a reason before revealing the choices. Each wrong option has its own hint. Each calculation uses an exact decimal check or the displayed rounding instruction. Explain the solution after success or an explicit comparison. The learner can retry a quiz or follow a related skill.
 
 Report first-try accuracy among questions with a valid submission. The count includes correct answers after opening help, with the help flag shown separately. Separate corrected answers, misses and paper-only comparisons. Blank and malformed values count as no submission. Comparing on paper after a wrong submission preserves the miss. Save each accepted action immediately. Keep quiz outcomes, the current question and whether a previous try failed. Save the outcome before showing its explanation. Retrying preserves the previous completed result. Track whether a lesson check has been attempted and passed. Always require a fresh prediction before revealing a lesson demonstration. Discard typed answers, selected options and scratchpad text when leaving. These checks are guided practice and provide no delayed credit.
 
-## Evidence and feedback
+## Evidence and feedback for staged applications
 
 Record the result of each applicable stage. Keep the original result across retries.
 
@@ -63,7 +75,7 @@ The summary shows **Goal**, **Method**, **Work** and **Meaning** separately, rep
 
 ## Review and session selection
 
-Use the [five roles](curriculum.md) per family. These intervals are initial product defaults to evaluate during the pilot.
+The staged application scheduler runs separately from [skill practice](#skill-practice). Use the [five roles](curriculum.md) per family. These intervals are initial product defaults to evaluate during the pilot.
 
 - Begin a new family with `case`. Cycle through `case → contrast → transfer → case`. Schedule the next one after 1, 3 and 7 days respectively, measured from the preceding completion in UTC. One day means 24 hours.
 - If any stage of a case, contrast or transfer needed help, schedule a short repair for the next session. Pick `drill` for a first difficulty in work and `bridge` for goal, method or meaning. After one completed repair, keep the next scheduled challenge and allow at least 24 hours after the repair. A repair never advances the cycle or earns transfer credit.
@@ -75,7 +87,7 @@ Use the [five roles](curriculum.md) per family. These intervals are initial prod
 
 Show raw counts with denominators. For each family, reserve its first `transfer` for a delayed check. Count the first completed attempt only if the exercise had no earlier exposure and it was due. A resumed attempt is the same exposure. A prior abandoned attempt disqualifies that item from this measure. Keep ordinary practice available afterwards.
 
-Report **independent method choices** on those checks, and separately how many had both independent goal and method. Count assisted and missed checks in the denominator. No eligible attempts means **No delayed checks yet**. With seven families, display the individual cases alongside counts. This small pilot can reveal patterns, but cannot establish long-term mastery.
+Report **independent method choices** on those checks, and separately how many had both independent goal and method. Count assisted and missed checks in the denominator. If no eligible attempts exist, show an empty state for application checks. With seven families, display the individual cases alongside counts. This small pilot can reveal patterns, but cannot establish long-term mastery.
 
 ## Closing and returning
 

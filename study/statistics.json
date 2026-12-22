@@ -1759,7 +1759,7 @@
     "title": "Hard clusters and soft assignments",
     "source": "Herlau, Schmidt and Mørup (2023), §§18.2–18.3, 19.1–19.2",
     "idea": "K-means assigns each point to the nearest centre, then averages its assigned points. A Gaussian mixture with freely fitted means weights each component density by its prior share and divides by the sum. These probabilities, called responsibilities, become weights for updating the component means in expectation–maximisation (EM).",
-    "example": "For points 2 and 8, suppose one Gaussian component has responsibilities $0.9$ and $0.3$. Its new mean is $(0.9(2)+0.3(8))/(0.9+0.3)=3.5$. It lies between the points and closer to the one with more weight.",
+    "example": "Two sources have shares $0.6$ and $0.4$. At one reading their densities are $0.1$ and $0.6$. The weighted contributions are $0.06$ and $0.24$. The second source has responsibility $0.24/(0.06+0.24)=0.8$, despite the smaller prior share.",
     "questions": [
       {
         "ask": "One-dimensional k-means starts with centres 0 and 8 for points 1, 2, 5 and 10. After one nearest-centre assignment and mean update, what is the new right-hand centre?",

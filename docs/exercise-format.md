@@ -59,3 +59,19 @@ The [study directory](../study/) contains one UTF-8 array per subject group. Eac
 - Two questions have three distinct `choices` each. The integer answer is the zero-based index. Supply three hint entries in choice order with `null` at the correct index and distinct hints at the other two.
 - The calculation omits `choices`, stores a finite numerical answer and has one hint string. A value with at most three decimal places requires an exact match. For other values, ask for three decimal places and accept an absolute error of at most 0.0005.
 - Use plain text for hints and the same safe inline maths as staged exercises elsewhere. The [learning design](learning-design.md#guided-learning) defines scoring and paper comparisons.
+
+## Reference and skill problems
+
+[The catalogue](../math_trainer/catalogue.py) gives each skill one stable key, field and subject. Cross-links share that identity. Keep prerequisites acyclic. A reference supplies a title, intuition, formal statement, derivation, worked example, common mistake and source. For skills with guided quizzes the statement, example and source may come from the corresponding unit.
+
+[The practice engine](../math_trainer/rotation.py) constructs a task from a skill key, a form and an integer seed. Return a tuple containing the question, numeric target or `None`, hint and worked reasoning. Use the supplied random generator. Keep generated data inside the mathematical domain. Exact answers must have a finite decimal representation. Otherwise ask for three decimals and use the inclusive tolerance 0.0005. Test the displayed answer through the same checker as learner input.
+
+| Form | Main reasoning demand | Availability |
+| --- | --- | --- |
+| 0 | Calculate from the givens | Practice and paper |
+| 1 | Explain, diagnose or predict | Practice, concepts and challenge |
+| 2 | Change the givens, apply in another setting or solve in reverse | Practice and paper |
+| 3 | Contrast cases, justify a claim or produce a counterexample | Practice, concepts and challenge |
+| 4 | Choose a method in a fresh application | One delayed check per skill |
+
+Persist a snapshot of the task with its seed, scope, mode, first outcome, help flags, ratings and timestamps. Use the saved snapshot for resume and redo. Reject stale actions by checking the active row and version in a write transaction. Store no scratch work or submitted values. Track the latest related reading separately. For quizzes, save the retry count so choice positions stay stable across a reload and each hint retains its original choice index.

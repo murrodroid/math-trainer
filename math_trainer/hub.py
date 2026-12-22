@@ -1,10 +1,10 @@
 """Browse topics, choose guided work, or start a scheduled session."""
 
 from functools import partial
-from urllib.parse import urlencode
 
 from nicegui import ui
 
+from .catalogue import APPLICATIONS, INDEX
 from .diagrams import diagram
 from .lab_view import LESSON_LABS, render_lab
 from .lessons import LESSONS
@@ -17,8 +17,6 @@ from .topics import RELATED, TOPICS
 NAV = {"/": "Home", "/concepts": "Concepts", "/trainer": "Paper trainer", "/learn": "Learn", "/quizzes": "Quizzes"}
 AREAS = {"machine-learning": "Machine learning", "mlsp": "Signal processing",
          "dynamical-systems": "Dynamical systems"}
-FILTERS = {"all": "All topics", "linear-algebra": "Linear algebra",
-           "discrete-maths": "Discrete maths", "probability": "Probability", **AREAS}
 WARNING = ("Saving and resuming keeps your attempt. Abandoning it or opening related help "
            "can permanently exclude a first delayed check from your score.")
 
@@ -143,86 +141,15 @@ def application(topic, current, units, launch, pending=False):
         ui.link("Back to topic", f"/?topic={topic}")
 
 
-def catalogue(path, bank, launch, initial, groups, units, progress, checks):
-    home = path == "/"
-    selected = initial if initial in TOPICS else None
-    titles = {"/": "Choose a topic", **{k: v for k, v in NAV.items() if k != "/"}}
-    with ui.element("div").classes("page-title"):
-        ui.label(titles[path]).props("role=heading aria-level=1").classes("display")
-        search = ui.input(placeholder="Search topics", on_change=lambda: results.refresh())
-        search.props('type=search outlined dense clearable aria-label="Search topics"').classes("search")
-        with search.add_slot("prepend"):
-            icon("search")
-    if not home:
-        ui.label({
-            "/learn": "Follow a worked example, then test your understanding.",
-            "/concepts": "What would you do? Think it through or type a draft before comparing.",
-            "/trainer": "Solve one problem on paper. Check the number or compare your working.",
-        }[path]).classes("intro")
-    if path == "/learn":
-        ui.link("Explore more skills in the quiz library", "/quizzes").classes("other-lessons")
-    filters = ui.toggle(FILTERS, value="all", on_change=lambda: results.refresh())
-    filters.props("flat no-caps").classes("filters")
-
-    def activate(key):
-        nonlocal selected
-        if home:
-            selected = key
-            ui.navigate.history.replace(f"/?topic={key}")
-            results.refresh()
-            ui.run_javascript("document.querySelector('.path')?.focus(); document.querySelector('.detail')?.scrollIntoView({block:'nearest'})")
-        elif path == "/learn":
-            ui.navigate.to(f"/learn/{key}")
-        else:
-            launch(key, "bridge" if path == "/concepts" else "drill")
-
-    @ui.refreshable
-    def results():
-        query = (search.value or "").strip().casefold()
-        matches = []
-        for key, topic in TOPICS.items():
-            item = bank.get(f"{key}.drill")
-            if not item or f"{key}.bridge" not in bank:
-                continue
-            skills = set(item.skills) | set(bank[f"{key}.bridge"].skills)
-            if filters.value not in ("all", item.area, *skills):
-                continue
-            keywords = (topic.title, topic.description, topic.concept, topic.drill,
-                        AREAS[item.area], *(tag.replace("-", " ") for tag in skills))
-            if query in " ".join(keywords).casefold():
-                matches.append(key)
-        quiz_matches = query and any(u.matches(query, group) for group, rows in groups.items() for u in rows)
-        if not matches:
-            ui.label("No matching topics").classes("rating").props("role=status")
-            ui.label("Try a different search or select All topics.").classes("note")
-            ui.button("Clear search", on_click=lambda: search.set_value("")).props("no-caps flat")
-        if quiz_matches:
-            ui.link("Search the quiz library", "/quizzes?" + urlencode({"q": query}))
-        if not matches:
-            return
-        current = selected if selected in matches else matches[0]
-        with ui.element("div").classes("catalogue" if home else "directory"):
-            if home:
-                ui.select({k: TOPICS[k].title for k in matches}, label="Topic", value=current,
-                          on_change=lambda e: activate(e.value)).classes("mobile-picker").props("outlined")
-            with ui.element("div").classes("topics"):
-                for key in matches:
-                    topic = TOPICS[key]
-                    button = ui.element("button").classes("topic").props(f'aria-label="{topic.title}"')
-                    button.on("click", partial(activate, key))
-                    if home:
-                        button.props(f'aria-pressed="{str(key == current).lower()}"')
-                    with button:
-                        icon(topic.icon)
-                        ui.label(topic.title)
-                        if not home:
-                            ui.label({"/concepts": topic.concept, "/trainer": topic.drill,
-                                      "/learn": topic.description}[path]).classes("action-text")
-                        icon("chevron_right")
-            if home:
-                deliberate = current == selected
-                _detail(current, launch, units, progress if deliberate else {}, checks if deliberate else {})
-    results()
+def topic_detail(key, launch, units, progress, checks, start):
+    skill = APPLICATIONS[key]
+    field, branch = INDEX[skill]
+    with ui.element("section").classes("sheet focused"):
+        ui.link("Choose a topic", f"/?field={field}&subject={branch}")
+        _detail(key, launch, units, progress, checks)
+        with ui.row().classes("actions"):
+            ui.button("Practise another", on_click=partial(start, skill)).props("outline no-caps")
+            ui.link("Read the reference", "/reference/" + skill)
 
 
 def _next_review(bank, history, area, now):
@@ -250,10 +177,10 @@ def scheduled(bank, history, clock, begin, pending):
                 ui.label("No exercises due. Choose another area or practise a topic on Home.")
             _next_review(bank, history, scope, now)
         controls()
-    ui.html("Delayed checks", tag="h2")
+    ui.html("Application checks", tag="h2")
     scores = summary(history)
     if not scores:
-        ui.label("No delayed checks yet")
+        ui.label("No delayed checks yet for the seven application families.")
     else:
         for i, label in enumerate(("Independent method", "Independent goal and method")):
             ui.label(f"{label} · {sum(pair[i] for pair in scores.values())} / {len(scores)}")
@@ -265,7 +192,7 @@ def scheduled(bank, history, clock, begin, pending):
              "related guidance permanently removes that check from the counts.").classes("note")
 
 
-def follow_up(session, bank, history, now, another, launch):
+def follow_up(session, bank, history, now, another, launch, start):
     if session.quick:
         family, role = session.attempt.item_id.split(".")
         issue = next((p for p, s in session.attempt.stages.items() if s.result != "independent"), None)
@@ -285,6 +212,7 @@ def follow_up(session, bank, history, now, another, launch):
             action = partial(launch, family, target)
         with ui.row().classes("actions"):
             ui.button(label, on_click=action).props("unelevated no-caps")
+            ui.button("Practise another", on_click=partial(start, APPLICATIONS[family])).props("no-caps outline")
             ui.button("Try again", on_click=partial(launch, family, role)).props("outline no-caps")
             ui.link("Back to topic", f"/?topic={family}")
     else:
@@ -295,10 +223,12 @@ def follow_up(session, bank, history, now, another, launch):
             ui.label("Session complete. No more questions fit this session.")
 
 
-def lesson(key, launch, store, units, target, viewed):
+def lesson(key, launch, store, units, target, viewed, rotation):
     note = LESSONS[key]
     with ui.element("article").classes("sheet lesson"):
-        ui.link("All lessons", "/learn")
+        with ui.row().classes("crumbs"):
+            ui.link("All lessons", "/learn")
+            ui.link("Read the reference", "/reference/" + APPLICATIONS[key])
         ui.label(TOPICS[key].title).classes("display").props("role=heading aria-level=1")
         previous = store.lesson_checks().get(key)
         saved = ui.label("Check passed" if previous else "Review this check").classes("note")
@@ -338,10 +268,14 @@ def lesson(key, launch, store, units, target, viewed):
                     ui.button("Try again", on_click=lambda: quiz.refresh(None)).props("flat no-caps")
             quiz()
         session = store.resume()
-        pending = session and session.attempt.screen != "finished"
+        active = rotation.current()
+        pending = active or (session and session.attempt.screen != "finished")
         if target:
             application(target, key, units, launch, pending)
         ui.html("Practise this topic", tag="h2")
+        if active:
+            ui.label("Finish your saved problem before starting another.").classes("note")
+            return
         if pending:
             ui.link("Resume your exercise", "/practice")
             return

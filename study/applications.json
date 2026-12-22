@@ -318,7 +318,7 @@
     "id": "fft-scaling",
     "title": "Recover a tone’s amplitude from FFT bins",
     "source": "01020 · Fourier methods · 02462 · lectures 4–5",
-    "idea": "An FFT is a fast way to compute a discrete Fourier transform (DFT). With an unscaled forward sum, a real cosine of peak amplitude $A$ exactly on an interior bin contributes magnitude $NA/2$ to each of two conjugate bins. A constant or a real alternating sequence occupies just one bin.",
+    "idea": "An FFT is a fast way to compute a discrete Fourier transform (DFT). With an unscaled forward sum, a real cosine of peak amplitude $A$ exactly on an interior bin contributes magnitude $NA/2$ to each of two conjugate bins. A constant contributes only at bin zero. For even $N$, samples $A(-1)^n$ contribute only at the Nyquist bin.",
     "example": "Four samples $(2,0,-2,0)$ trace one cycle. The unscaled coefficient at bin 1 is $2+(-2)(-1)=4$. Bin 3 also gives 4. Inverting with a factor of $1/4$ gives $(4+4)/4=2$ at the peak.",
     "questions": [
       {

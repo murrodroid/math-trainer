@@ -1,0 +1,20 @@
+.geometry { container-type: inline-size }
+.geometry .rating { margin-bottom: 6px }
+.geometry-display {
+  display: grid;
+  align-items: center;
+  gap: 8px;
+  margin: 18px 0;
+  background: #f5f8f4;
+  padding: 14px;
+  border-radius: 12px;
+}
+.geometry-display svg { max-width: 290px; margin: 0 auto }
+.geometry-reading { line-height: 1.5 }
+.geometry .q-slider { padding-inline: 5px }
+.geometry .q-slider:focus-within { outline: 2px solid #a85808; outline-offset: 3px }
+.geometry .actions { margin-top: 12px }
+.geometry-reason:not(:empty) { margin-top: 12px; color: var(--pine) }
+@container (min-width: 530px) {
+  .geometry-display { grid-template-columns: 1fr 1fr; gap: 20px; padding: 14px 22px 14px 8px }
+}

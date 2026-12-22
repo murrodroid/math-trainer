@@ -51,6 +51,7 @@ class QuizProgress:
     version: int = 0
     used_help: bool = False
     topic: str | None = None
+    retries: int = 0
 
     @property
     def in_progress(self):
@@ -67,6 +68,13 @@ class QuizProgress:
 
 
 SCHEMA = """
+CREATE TABLE IF NOT EXISTS skill_rounds (
+    id INTEGER PRIMARY KEY, payload TEXT NOT NULL, active INTEGER NOT NULL
+);
+CREATE UNIQUE INDEX IF NOT EXISTS one_skill ON skill_rounds(active) WHERE active=1;
+CREATE TABLE IF NOT EXISTS skill_reading (
+    skill TEXT PRIMARY KEY, opened TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS sessions (
     id INTEGER PRIMARY KEY, area TEXT, remaining INTEGER, quick INTEGER,
     version INTEGER DEFAULT 0, active INTEGER DEFAULT 1
@@ -141,16 +149,20 @@ class Store:
                 db.execute("ALTER TABLE quizzes ADD COLUMN used_help INTEGER NOT NULL DEFAULT 0")
             if "topic" not in columns:
                 db.execute("ALTER TABLE quizzes ADD COLUMN topic TEXT")
+            if "retries" not in columns:
+                db.execute("ALTER TABLE quizzes ADD COLUMN retries INTEGER NOT NULL DEFAULT 0")
 
     @contextmanager
-    def _connect(self):
+    def _connect(self, *, write=False):
         with closing(sqlite3.connect(self.path)) as db, db:
             db.row_factory = sqlite3.Row
-            db.execute("BEGIN")
+            db.execute("BEGIN IMMEDIATE" if write else "BEGIN")
             yield db
 
     def begin(self, area, minutes, now, *, item: Item, quick=False) -> Session:
-        with self._connect() as db:
+        with self._connect(write=True) as db:
+            if db.execute("SELECT 1 FROM skill_rounds WHERE active=1").fetchone():
+                raise Stale
             # Starting a fresh session can dismiss a summary, never an unfinished attempt.
             db.execute("""UPDATE sessions SET active=0 WHERE active=1 AND NOT EXISTS
                          (SELECT 1 FROM attempts WHERE session_id=sessions.id AND status='active')""")
@@ -193,7 +205,9 @@ class Store:
     def another(self, session, item, now) -> Session:
         if session.attempt.screen != "finished" or session.quick:
             raise ValueError("Finish the current session first")
-        with self._connect() as db:
+        with self._connect(write=True) as db:
+            if db.execute("SELECT 1 FROM skill_rounds WHERE active=1").fetchone():
+                raise Stale
             _claim(db, session, session.version)
             return _attach(db, replace(session, version=session.version + 1), item, now)
 
@@ -219,7 +233,7 @@ class Store:
             return {
                 row["unit"]: QuizProgress(row["screen"], tuple(json.loads(row["results"])),
                                           tuple(json.loads(row["previous"])), row["version"],
-                                          bool(row["used_help"]), row["topic"])
+                                          bool(row["used_help"]), row["topic"], row["retries"])
                 for row in db.execute("SELECT * FROM quizzes ORDER BY updated DESC")
                 if (unit := units.get(row["unit"])) and unit.revision == row["revision"]
             }
@@ -232,10 +246,10 @@ class Store:
                            (unit.id, unit.revision))
             result = db.execute("""
                 UPDATE quizzes SET version=version+1, updated=?, screen=?, results=?, previous=?,
-                                   used_help=?, topic=?
+                                   used_help=?, topic=?, retries=?
                 WHERE unit=? AND revision=? AND version=?
             """, (datetime.now(timezone.utc).isoformat(), progress.screen, json.dumps(progress.results),
-                  json.dumps(progress.previous), progress.used_help, progress.topic, unit.id,
+                  json.dumps(progress.previous), progress.used_help, progress.topic, progress.retries, unit.id,
                   unit.revision, progress.version))
             if not result.rowcount:
                 raise Stale

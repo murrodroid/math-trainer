@@ -1,6 +1,8 @@
 # Playable curriculum
 
-[Home](http://127.0.0.1:8080/) offers 16 topics. Each has a lesson, a check with feedback, a concept scenario and a paper drill. The bank has **53 staged exercises**. Seven families fill all 35 scheduled slots, including the 14 drills and bridges you can repeat on demand. Nine more topics contribute 18 guided exercises.
+[Home](http://127.0.0.1:8080/) groups 144 skills into 34 subjects in nine fields. The [reference index](skill-index.md) lists every skill, including discrete maths prerequisites. Each has four rotating forms of practice and one reserved application. Five interactive experiments cover span, projection, stretching, eigenvectors and quadratic forms across 20 linear algebra skills.
+
+The following 16 guided application topics add a separate route through the material. Each has a lesson, a check with feedback, a concept scenario and a paper drill. The bank has **53 staged exercises**. Seven families fill all 35 scheduled slots, including the 14 drills and bridges you can repeat on demand. Nine more topics contribute 18 guided exercises.
 
 The [quiz paths](#quiz-paths) cover additional skills. The [knowledge map](knowledge-map.md) includes source notes, teaching recommendations and possible extensions. Course numbers identify readings. Discrete maths is taught from the beginning as a prerequisite.
 

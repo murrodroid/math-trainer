@@ -2,6 +2,8 @@
 
 The [initial plan](superpowers/plans/2026-12-18-initial-app.md) covers a single local learner, explicit self-review, numerical checks, short sessions, three experiments and 30 scheduled exercises. The [study hub](superpowers/plans/2026-12-22-study-hub.md) adds topic-first navigation, 18 guided exercises, lessons, demonstrations and short quizzes. The [learning flow plan](superpowers/plans/2026-12-22-learning-flow.md) adds a seventh scheduled family, Decision costs, plus guided routes and recommendations. Compare the [playable curriculum](curriculum.md) with the broader [knowledge map](knowledge-map.md) when choosing the next set of independent problems. The following two-week pilot and longer-term ideas remain open.
 
+The [skill practice plan](superpowers/plans/2026-12-22-skill-practice.md) adds a navigable reference, problems that vary their demands and separate evidence for choosing and executing a method. In the pilot, compare repeated practice on a single skill with mixed practice across its subject. Check which assumptions learners can identify when the wording and data change. A skill has one reserved application. Revisit the size of that reserve when learners have used it.
+
 ## First decision after the pilot
 
 For two weeks, use the app alongside ordinary problem solving. Keep a few genuinely new, unlabelled problems outside regular practice. For each, record whether the learner could state the goal, select a method with a reason, write a first step and interpret the result before consulting a reference.

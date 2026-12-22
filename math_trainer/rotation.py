@@ -1,0 +1,280 @@
+"""Practice across fields, subjects and skills with a separately reserved application."""
+
+import json
+from dataclasses import asdict, dataclass, replace
+from datetime import datetime, timedelta
+from random import Random
+from secrets import randbits
+
+from . import algebra_problems, core_skills
+from .catalogue import ALGEBRA, MEMBERS
+from .store import Stale
+
+
+@dataclass(frozen=True)
+class Task:
+    ask: str
+    target: float | None
+    hint: str
+    why: str
+
+    @property
+    def tolerance(self):
+        return 0 if self.target is None or round(self.target, 3) == self.target else .0005
+
+    @property
+    def answer(self):
+        return f"{self.target:.3f}" if self.tolerance else str(self.target)
+
+
+def issue(key, form, seed):
+    rng = Random(seed)
+    if key in ALGEBRA:
+        return Task(*algebra_problems.build(key, form, rng))
+    if key in core_skills.CORE:
+        return Task(*core_skills.build(key, form, rng))
+    from . import foundation_notes, statistics_notes, application_notes
+    book = next(m for m in (foundation_notes, statistics_notes, application_notes) if key in m.NOTES)
+    if form == 0:
+        return Task(*book.build(key, rng))
+    if form == 4:
+        ask, solution = book.NOTES[key][-2:]
+        return Task(ask, None, "State what is known at the decision point. What would change the result?", solution)
+    if book is foundation_notes:
+        from .foundation_variants import build
+    elif book is statistics_notes:
+        from .statistics_variants import build
+    else:
+        from .application_variants import build
+    return Task(*build(key, form, rng))
+
+
+@dataclass(frozen=True)
+class Round:
+    key: str
+    scope: str
+    form: int
+    seed: int
+    task: Task
+    mode: str
+    started: str
+    id: int = 0
+    version: int = 0
+    screen: str = "goal"
+    helped: bool = False
+    first: str = ""
+    method: bool | None = None
+    work: bool | None = None
+    result: str = ""
+    ended: str = ""
+    repeat: bool = False
+    hint: bool = False
+    last_read: str = ""
+    work_helped: bool = False
+
+    @property
+    def label(self):
+        if self.mode == "redo":
+            return "Redo"
+        if self.form == 4:
+            return "Delayed check"
+        if self.repeat:
+            return "Review"
+        return "Challenge" if self.mode == "challenge" else "Practice"
+
+
+def transition(a, event, now):
+    """Only accepted work changes this state. A number never grades the method."""
+    if a.result:
+        raise Stale
+    if event == "abandon":
+        return replace(a, result="abandoned", screen="done", ended=now.isoformat())
+    if a.screen == "goal" and event in ("commit", "pass"):
+        return replace(a, screen="work", helped=a.helped or event == "pass")
+    if a.screen == "work":
+        if event == "hint":
+            return replace(a, hint=True)
+        if event in ("correct", "wrong", "compare"):
+            return replace(a, screen="work" if event == "wrong" else "method", first=a.first or event)
+    if event in ("yes", "no"):
+        if a.screen == "method":
+            return replace(a, screen="rating", method=event == "yes" and not a.helped)
+        if a.screen == "rating":
+            work = event == "yes" and a.first != "wrong" and not (a.hint or a.work_helped)
+            result = "independent" if work and a.method else "assisted"
+            if a.mode == "redo":
+                result = "redo"
+            return replace(a, work=work, screen="done", result=result, ended=now.isoformat())
+    raise Stale
+
+
+@dataclass(frozen=True)
+class Evidence:
+    status: str
+    independent: int
+    transfer: bool
+    attempts: int
+    method: int
+    work: int
+
+
+def evidence(rows):
+    completed = [a for a in rows if a.result in ("independent", "assisted") and not a.repeat]
+    forms = {a.form for a in completed if a.form != 4 and a.result == "independent"}
+    transfer = any(a.form == 4 and a.result == "independent" for a in completed)
+    if completed and completed[-1].result == "assisted":
+        status = "Needs review"
+    elif transfer and len(forms) >= 3:
+        status = "Strong"
+    elif len(forms) >= 2:
+        status = "Developing"
+    elif rows:
+        status = "Introduced"
+    else:
+        status = "Unexplored"
+    return Evidence(status, len(forms), transfer, len(completed),
+                    sum(bool(a.method) for a in completed), sum(bool(a.work) for a in completed))
+
+
+DAY = timedelta(days=1)
+
+
+def ready_at(rows, read=None):
+    if any(a.form == 4 for a in rows):
+        return None
+    if evidence(rows).independent < 3:
+        return None
+    last = max(datetime.fromisoformat(a.ended or a.started) for a in rows)
+    return max(last + 3*DAY, (read or last) + DAY)
+
+
+def select(keys, history, now, rng):
+    """Prioritise spaced repairs, then rotate unused skills and least recent practice."""
+    def priority(key):
+        rows = history.get(key, [])
+        if not rows:
+            return 1, 0
+        a = rows[-1]
+        age = now - datetime.fromisoformat(a.ended or a.started)
+        if age >= DAY and evidence(rows).status == "Needs review":
+            return 0, a.id
+        if age >= 7*DAY:
+            return 0, a.id
+        return 2, a.id
+
+    return min(rng.sample(keys, len(keys)), key=priority)
+
+
+FORMS = {"practice": (0, 1, 2, 3), "concept": (1, 3), "paper": (0, 2),
+         "challenge": (3, 1), "delayed": (4,)}
+
+
+def generate(scope, key, mode, rows, now):
+    # Rotate mathematical demands first. Within each, prefer an unrecognised prompt.
+    recent = {a.form: a.id for a in rows}
+    forms = sorted(FORMS[mode], key=lambda f: recent.get(f, 0))
+    seen = {a.task.ask for a in rows}
+    fallback = None
+    for form in forms:
+        for _ in range(32):
+            seed = randbits(48)
+            task = issue(key, form, seed)
+            fresh = task.ask not in seen
+            case = Round(key, scope, form, seed, task, mode, now.isoformat(), repeat=not fresh)
+            if fresh:
+                return case
+            fallback = fallback or case
+    return fallback
+
+
+def _unpack(row):
+    fields = json.loads(row["payload"])
+    task = fields.pop("task")
+    return replace(Round(task=Task(**task), **fields), id=row["id"])
+
+
+class Rotation:
+    """One local checkpoint. Store the generated material, never the learner's input."""
+
+    def __init__(self, store):
+        self.store = store
+
+    @staticmethod
+    def _history(db):
+        by_key = {}
+        for row in db.execute("SELECT id,payload FROM skill_rounds ORDER BY id"):
+            a = _unpack(row)
+            by_key.setdefault(a.key, []).append(a)
+        return by_key
+
+    def history(self):
+        with self.store._connect() as db:
+            return self._history(db)
+
+    def current(self):
+        with self.store._connect() as db:
+            row = db.execute("SELECT id,payload FROM skill_rounds WHERE active=1").fetchone()
+            return _unpack(row) if row else None
+
+    @staticmethod
+    def _schedule(db, history):
+        times = {r["skill"]: datetime.fromisoformat(r["opened"])
+                 for r in db.execute("SELECT * FROM skill_reading")}
+        return sorted((due, key) for key, rows in history.items()
+                      if (due := ready_at(rows, times.get(key))))
+
+    def schedule(self):
+        with self.store._connect() as db:
+            return self._schedule(db, self._history(db))
+
+    def due(self, now):
+        return [key for due, key in self.schedule() if due <= now]
+
+    def read(self, key, now):
+        with self.store._connect() as db:
+            db.execute("INSERT OR REPLACE INTO skill_reading VALUES (?,?)", (key, now.isoformat()))
+
+    def begin(self, scope, now, mode="practice", redo=None):
+        with self.store._connect(write=True) as db:
+            if (db.execute("SELECT 1 FROM skill_rounds WHERE active=1").fetchone()
+                    or db.execute("SELECT 1 FROM attempts WHERE status='active'").fetchone()):
+                raise Stale
+            rows = self._history(db)
+            if redo is not None:
+                row = db.execute("SELECT * FROM skill_rounds WHERE id=?", (redo,)).fetchone()
+                if not row:
+                    raise Stale
+                old = _unpack(row)
+                if old.form == 4 or old.result == "abandoned":
+                    raise Stale
+                a = Round(old.key, old.scope, old.form, old.seed, old.task, "redo", now.isoformat(), repeat=True)
+            else:
+                if mode == "delayed":
+                    due = [k for date, k in self._schedule(db, rows) if date <= now]
+                    if scope != "all" or not due:
+                        raise Stale
+                    key = due[0]
+                else:
+                    key = select(MEMBERS[scope], rows, now, Random(randbits(48)))
+                a = generate(scope, key, mode, rows.get(key, []), now)
+            cursor = db.execute("INSERT INTO skill_rounds(payload, active) VALUES (?,1)",
+                                (json.dumps(asdict(a)),))
+            return replace(a, id=cursor.lastrowid)
+
+    def move(self, a, event, now):
+        with self.store._connect(write=True) as db:
+            row = db.execute("SELECT * FROM skill_rounds WHERE id=? AND active=1", (a.id,)).fetchone()
+            if not row or _unpack(row) != a:
+                raise Stale
+            # A reference in another tab counts once, against the open stage.
+            read = db.execute("SELECT opened FROM skill_reading WHERE skill=?", (a.key,)).fetchone()
+            if read and read[0] >= a.started and read[0] > a.last_read:
+                a = replace(a, last_read=read[0])
+                if a.screen == "goal":
+                    a = replace(a, helped=True)
+                elif a.screen == "work" or a.form == 4:
+                    a = replace(a, work_helped=True)
+            changed = replace(transition(a, event, now), version=a.version+1)
+            db.execute("UPDATE skill_rounds SET payload=?,active=? WHERE id=?",
+                       (json.dumps(asdict(changed)), not changed.result, a.id))
+            return changed

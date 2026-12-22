@@ -1,6 +1,6 @@
 # Math Trainer
 
-Pick a mathematical modelling topic, decide how you want to practise and check your reasoning one step at a time. Try [backpropagation](http://127.0.0.1:8080/?topic=backpropagation), [counting paths](http://127.0.0.1:8080/?topic=counting) or [conditional probability](http://127.0.0.1:8080/?topic=conditioning) after starting the app.
+Explore [nine fields, 34 subjects and 144 mathematical skills](docs/skill-index.md). Start with **Linear algebra → Matrix decompositions → [Singular value decomposition](http://127.0.0.1:8080/reference/svd)**. Predict how a transformation stretches a circle, check the derivation and try it on paper. Or practise a whole subject without knowing which method comes next.
 
 ## Run locally
 
@@ -19,15 +19,15 @@ Open [Home](http://127.0.0.1:8080/). Omit `--no-browser` to open it automaticall
 
 | Start from | What to do |
 | --- | --- |
-| [Learn](http://127.0.0.1:8080/learn) | Work through a short example. Answer a question and try changing a parameter where a demonstration is available. |
+| [Learn](http://127.0.0.1:8080/learn) | Start from intuition, then read the rule, derivation, worked example and a common mistake. Follow connections between skills. |
 | [Concepts](http://127.0.0.1:8080/concepts) | Predict what happens in a scenario. Think it through, use paper or type in the scratchpad, then compare the argument. |
 | [Paper trainer](http://127.0.0.1:8080/trainer) | Calculate an update, projection or probability by hand. Check a number or compare on paper. |
 | [Quizzes](http://127.0.0.1:8080/quizzes) | Try a question from memory. Reveal the principle, example or choices when you want them. Retry or follow a related skill. |
-| [Mixed session](http://127.0.0.1:8080/session) | Pick 5, 10 or 20 minutes. Choose a goal and method before seeing the reference. Revisit decisions after a delay. |
+| [Mixed session](http://127.0.0.1:8080/session) | Mix skills across fields, return for a delayed check or spend 5, 10 or 20 minutes on staged applications. |
 
-There are 16 topic lessons, 53 staged exercises, eight interactive activities and 126 quizzes with 378 questions. Seven topic families support delayed review. The [curriculum](docs/curriculum.md) lists the available practice. The [knowledge map](docs/knowledge-map.md) covers a larger set of skills and teaching ideas. Its author notes include solutions.
+**Practise another** rotates through four problem types per skill with changing data. **Redo this problem** repeats the exact task without adding evidence. **Challenge me** asks for a harder argument or comparison. Every skill has a fifth problem reserved for a delayed check. The [practice plan](docs/superpowers/plans/2026-12-22-skill-practice.md) lists acceptance checks.
 
-On Home, open **Prerequisites** to prepare for a topic. For example, start with linear maps, practise the chain rule, then apply both on paper in backpropagation. You can skip any step. Home offers a way back to unfinished work and lets you know when a review is due.
+The [guided curriculum](docs/curriculum.md) also offers 16 lessons, 53 staged exercises, eight activities and 126 three-question quizzes. Retrying a quiz changes the position of the choices and keeps the questions for revision. Choose **Practise another** for fresh problems. Five additional interactive experiments appear across 20 linear algebra skills. Try [backpropagation](http://127.0.0.1:8080/?topic=backpropagation) to see how linear maps and the chain rule work together.
 
 ## Progress and privacy
 

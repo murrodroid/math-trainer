@@ -2,6 +2,7 @@
 
 from dataclasses import replace
 from functools import partial
+from random import Random
 
 from nicegui import ui
 
@@ -75,7 +76,7 @@ def _review_answers(unit, results, viewed):
             ui.html(render_math(q.why))
 
 
-def quiz(unit: Unit, following: Unit | None, store, topic, units, launch, bank, clock, viewed):
+def quiz(unit: Unit, following: Unit | None, store, topic, units, launch, bank, clock, viewed, start, rotation):
     state = store.quizzes({unit.id: unit}).get(unit.id, QuizProgress())
 
     def save(**fields):
@@ -89,14 +90,16 @@ def quiz(unit: Unit, following: Unit | None, store, topic, units, launch, bank, 
             return False
 
     with ui.element("article").classes("sheet lesson"):
-        ui.link("Quiz library", "/quizzes")
+        with ui.row().classes("crumbs"):
+            ui.link("Quiz library", "/quizzes")
+            ui.link("Read the reference", "/reference/" + unit.id)
         ui.label(unit.title).classes("display").props("role=heading aria-level=1")
         ui.label(SUBJECT[unit.id]).classes("note")
 
         @ui.refreshable
         def display():
             session = store.resume()
-            pending = session and session.attempt.screen != "finished"
+            pending = rotation.current() or (session and session.attempt.screen != "finished")
             questions(pending)
             if topic:
                 hub.application(topic, unit.id, units, launch, pending)
@@ -136,12 +139,15 @@ def quiz(unit: Unit, following: Unit | None, store, topic, units, launch, bank, 
                 ui.label(unit.source).classes("note")
 
                 def restart():
-                    if state.screen == "summary" and save(screen="prompt", previous=results, results=(), used_help=False):
+                    if state.screen == "summary" and save(screen="prompt", previous=results, results=(),
+                                                          used_help=False, retries=state.retries + 1):
                         display.refresh()
 
                 with ui.row().classes("actions"):
                     if pending:
-                        ui.link("Resume exercise", "/practice")
+                        ui.link("Resume exercise", "/work" if rotation.current() else "/practice")
+                    else:
+                        ui.button("Practise another", on_click=partial(start, unit.id)).props("no-caps unelevated")
                     ui.button("Retry quiz", on_click=restart).props("no-caps " + ("unelevated" if revisit else "outline"))
                     if following:
                         next_topic = topic if topic and following.id in PATHS[topic] else None
@@ -239,9 +245,12 @@ def quiz(unit: Unit, following: Unit | None, store, topic, units, launch, bank, 
                             reveal.set_visibility(False)
                             options.clear()
                             with options:
-                                for i, choice in enumerate(q.choices):
+                                # Rotate in a per-question direction. Keep original answer and hint indices.
+                                offset = state.retries * Random(f"{unit.id}:{index}").choice((-1, 1))
+                                for slot in range(len(q.choices)):
+                                    i = (slot + offset) % len(q.choices)
                                     with ui.element("button").classes("choice").on("click", partial(respond, i)):
-                                        ui.html(render_math(choice))
+                                        ui.html(render_math(q.choices[i]))
 
                         reveal = ui.button("Show choices", on_click=offer_choices).props("unelevated no-caps")
                         options = ui.column().classes("quiz-options")

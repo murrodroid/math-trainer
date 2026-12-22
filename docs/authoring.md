@@ -80,3 +80,11 @@ In this example sequence for an online filter, the method names guide the author
 Start with the [knowledge map](knowledge-map.md). Select a specific skill, explain the idea and work a different example from each question. Follow the [quiz format](exercise-format.md#guided-quizzes). Write a hint for the particular error behind each distractor. Keep the correct answer out of the hint. State assumptions and units in the question, even when the example uses the same convention.
 
 Give a separate reviewer the questions and source locators. Have them recompute the example and all three answers, check alternate interpretations and try the displayed rounding rule. Add a numerical regression test, update the quiz path and [curriculum](curriculum.md), and check whether opening the unit rehearses a pending transfer.
+
+## Adding a reference and varied practice
+
+1. Place the skill once in [the catalogue](../math_trainer/catalogue.py). Connect optional prerequisites in both directions through the prerequisite mapping. Check the [skill index](skill-index.md), common search terms and any related application routes.
+2. Start with a concrete intuition. State the rule with all hypotheses, derive the useful step, work through an example and diagnose a common error. Give a short source locator. Keep the example different from the reserved problem.
+3. Write the [five problem forms](exercise-format.md#reference-and-skill-problems). Change which quantity is unknown, which assumption holds or which approach is justified. Look for data that flip the answer. Reject invalid combinations by construction. Make the explanation specific to the sampled case. Never reuse a quiz or a public worked example as the delayed check.
+4. Check the entire finite parameter domain where practical. Recompute results with an independent identity or forward substitution, render the maths, try degenerate cases and compare prompts for accidental answer reuse. Ask an independent reviewer to check the teaching choices and calculations. Correct issues and retest.
+5. Run the release validator and full suite. Check the skill in the browser, including a paper comparison and a new problem after resuming. Keep the source archive and practice databases outside version control.
