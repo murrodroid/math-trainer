@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "id": "linear-flow.drill",
+  "family": "linear-flow",
+  "role": "drill",
+  "revision": 1,
+  "area": "dynamical-systems",
+  "skills": [
+    "linear-algebra",
+    "dynamics"
+  ],
+  "mode": "calculate",
+  "minutes": 2,
+  "scenario": "A vibration monitor records the state $z_0=(1,5)^T$. The linear system has eigenvectors $u=(1,2)^T$ and $v=(2,1)^T$. The monitor needs the signed amplitude along each of these directions.",
+  "method_terms": [
+    "change of basis",
+    "basis coefficients",
+    "linear system"
+  ],
+  "steps": [
+    {
+      "phase": "work",
+      "ask": "Resolve $z_0=au+bv$. What are $a$ and $b$ for these exact vectors?",
+      "hints": [
+        "What must the first coordinates add to?",
+        "Write both coordinate equations. Which multiple of the first eliminates $a$ from the second?"
+      ],
+      "reference": "The coordinates give $a+2b=1$ and $2a+b=5$. Subtracting twice the first equation from the second gives $-3b=3$. Hence $b=-1$ and $a=3$. Indeed $3u-v=(1,5)^T$.",
+      "criteria": [
+        "Solve both coordinates together by elimination, a matrix inverse or an equivalent calculation.",
+        "Check the signs by reconstructing the reading."
+      ],
+      "pitfall": "The vectors are not perpendicular. A projection onto $v$ alone also picks up part of $u$.",
+      "numeric": {
+        "label": "Coefficient b to three decimals",
+        "expected": -1,
+        "atol": 0.0005
+      }
+    },
+    {
+      "phase": "meaning",
+      "ask": "The two amplitudes now evolve as $ae^{-3t}$ and $be^{-t}$. Which way does the state point at late times?",
+      "hints": [
+        "Which amplitude loses a larger fraction each second?",
+        "Factor out $e^{-t}$ and inspect the sign of the remaining term as $t$ grows."
+      ],
+      "reference": "Write $z(t)=e^{-t}(3e^{-2t}u-v)$. Its direction approaches that of $-v$, even though it starts with a larger coefficient along $u$.",
+      "criteria": [
+        "Identify the slower decay and preserve the sign of $b$.",
+        "Accept any positive multiple of $(-2,-1)^T$ as the limiting direction."
+      ],
+      "pitfall": "A larger initial amplitude can be overtaken by a slower-decaying one."
+    }
+  ],
+  "sources": [
+    {
+      "locator": "original",
+      "skill": "Resolve a state in a non-orthogonal eigenbasis and retain the sign of the slow component."
+    }
+  ],
+  "verification": "The row vectors (−1,2)/3 and (2,−1)/3 give the two coefficient functionals. Taking their products with the reading yields 3 and −1. The absolute ratio of the first amplitude to the second is 3 exp(−2t)."
+}

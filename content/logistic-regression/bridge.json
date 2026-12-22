@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "id": "logistic-regression.bridge",
+  "family": "logistic-regression",
+  "role": "bridge",
+  "revision": 1,
+  "area": "machine-learning",
+  "skills": [
+    "probability",
+    "reasoning"
+  ],
+  "mode": "model",
+  "minutes": 3,
+  "scenario": "Two models forecast whether a parcel will be late. Model A assigns a 99% chance of delay to each of three parcels. Model B assigns 70% to each. The first two arrive late and the third arrives on time. At a 50% threshold the models have identical accuracy. The service chooses the lower average binary log loss.",
+  "method_terms": [
+    "log loss",
+    "binary cross entropy",
+    "sigmoid"
+  ],
+  "steps": [
+    {
+      "phase": "work",
+      "ask": "Which model would you choose? Explain how the single on-time delivery changes the comparison without relying on a calculator.",
+      "hints": [
+        "How much probability does each model give the outcome that actually occurred for the third parcel?",
+        "The sum of logarithms is the logarithm of a product. Which three probabilities should you multiply for each model?"
+      ],
+      "reference": "Choose B. Each loss is the negative log of the probability assigned to the observed outcome. A gives a product $0.99^2\\cdot0.01<0.01$. B gives $0.7^2\\cdot0.3=0.147$. The larger product gives the lower mean loss. A pays heavily for its confident mistake.",
+      "criteria": [
+        "Use the probability of being on time for the third parcel.",
+        "Compare the products or the mean negative log probabilities and justify the winner."
+      ],
+      "pitfall": "Comparing only the predicted classes hides how little probability A assigned to the on-time delivery."
+    },
+    {
+      "phase": "meaning",
+      "ask": "The third record is corrected. All three parcels were late. How do accuracy and log loss now rank the models?",
+      "hints": [
+        "Do the models make different class predictions at the threshold?",
+        "Which model gives more probability to each of the three corrected outcomes?"
+      ],
+      "reference": "Both now classify all three correctly. A has lower log loss because $-\\ln(0.99)<-\\ln(0.7)$ on every parcel.",
+      "criteria": [
+        "Explain why accuracy still ties.",
+        "Give A the lower loss because it is now more confident in the observed outcome every time."
+      ],
+      "pitfall": "A better score on three deliveries alone tells you little about calibration on future deliveries."
+    }
+  ],
+  "sources": [
+    {
+      "locator": "original",
+      "skill": "Distinguish classification accuracy from a score for probability forecasts."
+    }
+  ],
+  "verification": "The mean losses before correction are $-\\ln(0.009801)/3$ and $-\\ln(0.147)/3$, about 1.542 and 0.639. With all labels positive they become about 0.010 and 0.357."
+}

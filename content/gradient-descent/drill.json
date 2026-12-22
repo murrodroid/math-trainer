@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "id": "gradient-descent.drill",
+  "family": "gradient-descent",
+  "role": "drill",
+  "revision": 1,
+  "area": "machine-learning",
+  "skills": [
+    "optimisation",
+    "matrix-calculus"
+  ],
+  "mode": "calculate",
+  "minutes": 2,
+  "scenario": "A one-weight model predicts $2w$ for a target of 3. To discourage large weights, training uses $J(w)=(2w-3)^2/2+w^2/2$. Start at $w=1$ and use learning rate $0.1$.",
+  "method_terms": [
+    "gradient descent",
+    "step size",
+    "learning rate"
+  ],
+  "steps": [
+    {
+      "phase": "work",
+      "ask": "Take one gradient descent step. Report the new weight and the complete loss after the update.",
+      "hints": [
+        "What are the separate slopes of the data term and the weight penalty at the starting point?",
+        "Subtract the learning rate times the total slope, then evaluate both terms at the new weight."
+      ],
+      "reference": "The derivative is $J'(w)=2(2w-3)+w=5w-6$. At 1 it equals $-1$. The update gives $w'=1-0.1(-1)=1.1$. The new residual is $-0.8$, so $J(w')=(0.64+1.21)/2=0.925$.",
+      "criteria": [
+        "Include the factor from differentiating the prediction and the slope of the penalty.",
+        "Compute the new weight and evaluate the full loss there."
+      ],
+      "pitfall": "The squared prediction error alone omits the penalty used during training.",
+      "numeric": {
+        "label": "Updated total loss to three decimals",
+        "expected": 0.925,
+        "atol": 0.0005
+      }
+    },
+    {
+      "phase": "meaning",
+      "ask": "A teammate suggests continuing until the prediction equals 3 exactly. Would that minimise the training loss?",
+      "hints": [
+        "Which part of the objective still has a slope at an exact fit?",
+        "Compare the point where the full derivative vanishes with the weight needed for a zero residual."
+      ],
+      "reference": "No. An exact fit needs $w=1.5$, where the penalty still pushes the weight down. The full derivative vanishes at $w=6/5$, and the positive curvature 5 makes this the unique minimum. Its prediction is 2.4.",
+      "criteria": [
+        "Explain the influence of the penalty at a perfect fit.",
+        "Show the optimum differs from the exact fit by comparing slopes or loss values."
+      ],
+      "pitfall": "The best training objective can leave some prediction error when large weights have a cost."
+    }
+  ],
+  "sources": [
+    {
+      "locator": "original",
+      "skill": "Differentiate a penalised objective and recompute it after a step."
+    }
+  ],
+  "verification": "Completing the square gives $J=5(w-1.2)^2/2+0.9$. With step 0.1 the distance to 1.2 halves, so the new loss exceeds 0.9 by 0.025."
+}

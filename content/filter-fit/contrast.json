@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "id": "filter-fit.contrast",
+  "family": "filter-fit",
+  "role": "contrast",
+  "revision": 1,
+  "area": "mlsp",
+  "skills": ["linear-algebra", "optimisation", "probability"],
+  "mode": "model",
+  "minutes": 5,
+  "scenario": "A greenhouse must set fixed weights for $w_1x_1+w_2x_2$ with no offset. It has only three trials. The triples $(x_1,x_2,d)$ of sensor readings and reference are $(1,0,1)$, $(0,1,3)$ and $(1,1,7)$. Each trial counts equally. The cost on a trial scales with the square of the prediction error.",
+  "method_terms": ["least squares", "normal equations", "pseudoinverse", "Wiener", "QR"],
+  "steps": [
+    {
+      "phase": "goal",
+      "ask": "Which score would you minimise on this record? What claim about future trials would still need evidence?",
+      "hints": [
+        "How many prediction errors can the team actually observe?",
+        "If another trial arrived tomorrow, would it already contribute to the score you can compute today?"
+      ],
+      "reference": "Minimise the mean of the three squared errors, $J(w)=\\frac{1}{3}\\sum_{i=1}^3(d_i-w^T z_i)^2$, with $z_i$ the input vector on trial $i$. A minimum on this record gives no guarantee of the smallest expected error on new trials.",
+      "criteria": ["Use all three paired observations equally. The sum has the same minimiser.", "Distinguish a score on the observed trials from performance on future data."],
+      "pitfall": "Treating the three observed outcomes as the entire population assumes the future distribution is already known."
+    },
+    {
+      "phase": "method",
+      "ask": "How can you find the best fixed weights? Which quantities would you have to estimate to use a rule expressed in terms of long-run averages?",
+      "hints": [
+        "Are the first two trials enough to say which rule is best over all three?",
+        "Which products of readings or references would you have to average after expanding your score?"
+      ],
+      "reference": "Stack the sensor pairs as rows of $X$ and the targets in a vector $d$. Solve a least squares problem by QR, direct minimisation or the normal equations. The sample moments $X^TX/3$ and $X^Td/3$ estimate the input and input–reference averages. The reference power $d^Td/3$ drops out when finding the weights.",
+      "criteria": ["Justify a fit to all trials, allowing a nonzero residual.", "Identify the input products and paired input–reference products that replace unknown population moments."],
+      "pitfall": "A rule that interpolates the first two rows can fail badly on the third row, which has equal weight."
+    },
+    {
+      "phase": "work",
+      "ask": "Show how the three trials enter your first equation. Find the weights and the minimum mean cost with unit cost for a unit error.",
+      "hints": [
+        "Each sensor is active on two trials. Which residuals does a change in its weight affect?",
+        "For each column of $X$, set its dot product with the residual vector to zero."
+      ],
+      "reference": "The two conditions are $(1-w_1)+(7-w_1-w_2)=0$ and $(3-w_2)+(7-w_1-w_2)=0$. They give $w=(2,4)^T$ and residuals $(-1,-1,1)^T$. The mean cost is $1$. The columns are independent, so the minimum is unique.",
+      "criteria": ["Derive both equations or an equivalent full-rank solve.", "Verify the weights minimise the score and average all three squared errors."],
+      "pitfall": "The sum of squared errors is 3. Reporting that as the mean would triple the cost.",
+      "numeric": {"label": "Minimum mean cost to three decimals", "expected": 1, "atol": 0.0005}
+    },
+    {
+      "phase": "meaning",
+      "ask": "The logger loses the order of the three reference readings but keeps each pair of sensor values intact. Can the team still reconstruct the fitted weights uniquely?",
+      "hints": [
+        "Which products depend on knowing which target went with each row?",
+        "Try exchanging the first two reference values while leaving the sensors alone."
+      ],
+      "reference": "No. Swapping the first two targets keeps $X^TX$ and $d^Td$ fixed but changes $X^Td$ from $(8,10)^T$ to $(10,8)^T$. The new fit is $(4,2)^T$. Both pairings are consistent with the surviving data.",
+      "criteria": ["Identify the lost pairing information.", "Exhibit different possible weights or show why the changed products force different fits."],
+      "pitfall": "Knowing the distribution of each channel separately cannot recover which readings occurred together."
+    }
+  ],
+  "sources": [{"locator": "original", "skill": "Estimate paired moments from a finite design and distinguish fitting from generalisation."}],
+  "verification": "The vector (-1, -1, 1) is perpendicular to both design columns and has squared length 3. Its dot product with the target is 3, so the unavoidable residual is exactly this vector. Subtracting it leaves (2, 4, 6), represented by weights (2, 4)."
+}

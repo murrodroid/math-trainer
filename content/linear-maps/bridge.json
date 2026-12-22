@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "id": "linear-maps.bridge",
+  "family": "linear-maps",
+  "role": "bridge",
+  "revision": 1,
+  "area": "machine-learning",
+  "skills": [
+    "linear-algebra",
+    "matrix-calculus",
+    "reasoning"
+  ],
+  "mode": "derive",
+  "minutes": 3,
+  "scenario": "A classifier stacks four observations as rows of a $4\\times3$ matrix $X$. Its two scores per row are $Y=XW$. A scalar loss $L$ returns an output gradient $G$ of shape $4\\times2$, with $G_{ij}=\\partial L/\\partial Y_{ij}$. The team needs a gradient with the same shape as the weights.",
+  "method_terms": [
+    "adjoint",
+    "transpose",
+    "matrix gradient"
+  ],
+  "steps": [
+    {
+      "phase": "work",
+      "ask": "Two implementations return $X^T G$ and $G^T X$. Which can update $W$ directly? Explain using the effect of changing one entry of $W$.",
+      "hints": [
+        "Which index of a weight identifies an input feature? Which identifies an output score?",
+        "If only $W_{kj}$ changes, which column of $Y$ changes? Follow that effect across all four observations."
+      ],
+      "reference": "Use $X^T G$, of shape $3\\times2$ like $W$. A change in $W_{kj}$ affects score $j$ in row $i$ through $X_{ik}$. Summing the contributions gives $\\partial L/\\partial W_{kj}=\\sum_i X_{ik}G_{ij}$. The other product stores the transpose.",
+      "criteria": [
+        "Identify the shape and order of the input and output axes.",
+        "Justify the sum over observations. A differential or inner-product argument also works."
+      ],
+      "pitfall": "Both products exist. Only one lines up with the parameter layout."
+    },
+    {
+      "phase": "meaning",
+      "ask": "Suppose the layer now has three outputs and the input still has three features. Can a shape check catch the same error? How would you test it?",
+      "hints": [
+        "What dimensions would both products have?",
+        "Pick an off-diagonal entry. Perturb it alone and compare the change in loss with the predicted derivative."
+      ],
+      "reference": "Both matrices are now $3\\times3$. Compare the predicted slope for one off-diagonal weight with a centred finite difference on a differentiable example where the two candidate entries differ. Equivalently, construct a batch whose input and output gradients yield an asymmetric product.",
+      "criteria": [
+        "Explain the failure of the shape check.",
+        "Use an entry or direction that distinguishes a matrix from its transpose."
+      ],
+      "pitfall": "A diagonal entry always agrees with its transpose, even when the remaining gradient is wrong."
+    }
+  ],
+  "sources": [
+    {
+      "locator": "original",
+      "skill": "Match matrix gradient axes to the layout of a batched linear layer."
+    }
+  ],
+  "verification": "Take one nonzero row of X equal to (1,0,0) and one corresponding row of G equal to (0,1) or (0,1,0). With linear loss equal to the second output of that row, only the first input to second output weight has derivative one."
+}

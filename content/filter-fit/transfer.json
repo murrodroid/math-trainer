@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "id": "filter-fit.transfer",
+  "family": "filter-fit",
+  "role": "transfer",
+  "revision": 1,
+  "area": "mlsp",
+  "skills": ["probability", "linear-algebra", "optimisation", "reasoning"],
+  "mode": "derive",
+  "minutes": 5,
+  "scenario": "A receiver can wait one tick before estimating a transmitted amplitude $s_t$ as $a r_t+b r_{t+1}$ with fixed real gains. The mean power of the reconstruction error must be at most $0.195$. A channel report gives $E[s_t^2]=1$, $E[r_t^2]=5$, $E[r_t r_{t+1}]=2$, $E[s_t r_t]=2$ and $E[s_t r_{t+1}]=1$. These averages hold at every tick.",
+  "method_terms": ["Wiener", "normal equations", "linear MMSE", "least squares", "orthogonality principle", "Schur complement"],
+  "steps": [
+    {
+      "phase": "goal",
+      "ask": "State the test that would let you approve or reject this receiver design. Which quantity must meet the limit?",
+      "hints": [
+        "Which signal is an error at the receiver’s output?",
+        "Would testing just one pair of gains settle both a positive and a negative verdict?"
+      ],
+      "reference": "Check whether some $(a,b)$ satisfies $E[(s_t-a r_t-b r_{t+1})^2]\\leq 0.195$. One feasible pair proves approval. To reject the design, show that even the minimum exceeds the limit.",
+      "criteria": ["Compare the average squared reconstruction error with the limit.", "Frame the decision as feasibility over allowed gains or equivalently as a minimum-cost test."],
+      "pitfall": "A failed trial with arbitrary gains rules out only that pair."
+    },
+    {
+      "phase": "method",
+      "ask": "Can the report settle the decision without a recording? Explain how you would use it and why the two received samples need to be considered together.",
+      "hints": [
+        "Which average involving $r_{t+1}$ alone can you infer by shifting time?",
+        "If both gains are nonzero, which product in the error power depends on both?"
+      ],
+      "reference": "Yes. Every coefficient in the quadratic error power is in the report, including both sample powers by time invariance. Complete the square, solve the two normal equations or use residual orthogonality. Separate single-sample fits ignore the nonzero cross term between received samples.",
+      "criteria": ["Explain why only the given second moments are needed.", "Propose a joint calculation that accounts for correlation. A verified feasible pair also settles approval."],
+      "pitfall": "The two signal–sample correlations say how useful each sample is alone. They omit how much information the pair shares."
+    },
+    {
+      "phase": "work",
+      "ask": "Compute the lowest possible error power and give the verdict. Show why no other pair does better.",
+      "hints": [
+        "Start with the powers and the three cross terms in the square.",
+        "At a minimum, the error is orthogonal to each sample. Which two equations does this give?"
+      ],
+      "reference": "The power is $1-4a-2b+5a^2+4ab+5b^2$. Setting the derivatives to zero gives $5a+2b=2$ and $2a+5b=1$. The quadratic part has eigenvalues 3 and 7, so $(a,b)=(8/21,1/21)$ is the unique minimum. Its power is $1-2a-b=4/21\\approx 0.1905$. Approve the receiver.",
+      "criteria": ["Use the lag order consistently and solve for both gains.", "Justify minimality by positive definiteness, completed squares or an equivalent argument.", "Compare the unrounded minimum with the budget."],
+      "pitfall": "Comparing a root mean square error with a power limit changes the units and may reverse the verdict.",
+      "numeric": {"label": "Minimum error power to three decimals", "expected": 0.19047619047619047, "atol": 0.0005}
+    },
+    {
+      "phase": "meaning",
+      "ask": "A live mode can only use $r_t$. Can retuning the remaining gain save the design under the same limit?",
+      "hints": [
+        "Which gain has the timing constraint removed?",
+        "Optimise the remaining one-variable cost before judging the new mode."
+      ],
+      "reference": "No. With $b=0$ the power is $5(a-2/5)^2+1/5$. Even the best live gain gives $0.2$, above the limit. The small second gain made the difference.",
+      "criteria": ["Find a lower bound with the second sample unavailable.", "Explain the changed decision using the stated limit."],
+      "pitfall": "Setting the second gain to zero while keeping the first unchanged can overstate the best live error."
+    }
+  ],
+  "sources": [{"locator": "original", "skill": "Test whether a channel equaliser can reach a distortion limit from lag statistics."}],
+  "verification": "Use independent fair signs s_t and let r_t = 2s_t + s_(t-1). The residual at the stated gains has coefficients (-8, 4, -2)/21 on consecutive signs. Its power is 84/441 and both inner products with the received samples vanish."
+}

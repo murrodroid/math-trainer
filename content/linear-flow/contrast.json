@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "id": "linear-flow.contrast",
+  "family": "linear-flow",
+  "role": "contrast",
+  "revision": 1,
+  "area": "dynamical-systems",
+  "skills": [
+    "dynamics",
+    "linear-algebra",
+    "reasoning"
+  ],
+  "mode": "derive",
+  "minutes": 5,
+  "scenario": "One feedback channel on a camera mount has reversed polarity. The measured alignment errors now satisfy $\\dot{x}=-2x+3y$ and $\\dot{y}=y$. Treat this as the exact continuous model. The technician can reset either initial error to zero before release. Both errors must eventually die away.",
+  "method_terms": [
+    "eigenvalue",
+    "eigenvalues",
+    "eigenvector",
+    "eigenvectors",
+    "stable subspace",
+    "stable manifold",
+    "diagonalisation",
+    "integrating factor",
+    "saddle"
+  ],
+  "steps": [
+    {
+      "phase": "goal",
+      "ask": "What set of release conditions would let the technician decide whether a reset is needed?",
+      "hints": [
+        "Can you specify a test against the desired final alignment?",
+        "Does setting just one error to zero at release guarantee it stays zero?"
+      ],
+      "reference": "Describe every starting pair $(x_0,y_0)$ whose two errors approach zero as $t\\to\\infty$. A reset is needed exactly when the measured pair is outside that set.",
+      "criteria": [
+        "Identify a set of initial values and the limiting requirement on both errors."
+      ],
+      "pitfall": "The camera may look aligned for a short time while a small error grows."
+    },
+    {
+      "phase": "method",
+      "ask": "How would you find a necessary condition on a release and check that it suffices?",
+      "hints": [
+        "Which channel can you analyse without knowing the other one?",
+        "If one channel fails the limiting test, can adjusting the other initial value rescue it?"
+      ],
+      "reference": "Use the uncoupled second equation to restrict possible starts. Then examine the first equation on those starts. Alternatively, find the span of eigenvectors with negative eigenvalues and justify why any growing component rules out recovery.",
+      "criteria": [
+        "Explain why one component can disqualify a start independently of the other.",
+        "Give a way to confirm that the remaining starts really recover."
+      ],
+      "pitfall": "Detecting an unstable direction alone cannot identify which starts avoid it."
+    },
+    {
+      "phase": "work",
+      "ask": "Determine the complete set of recoverable pairs. If both errors are initially nonzero, which channel should the technician reset?",
+      "hints": [
+        "Solve the scalar equation for $y$ with initial value $y_0$.",
+        "For the remaining candidates, check what the forcing term $3y$ does for all $t$."
+      ],
+      "reference": "The vertical error is $y(t)=y_0e^t$. It can tend to zero only if $y_0=0$. In that case $x(t)=x_0e^{-2t}$ tends to zero for every $x_0$. Thus the whole horizontal axis qualifies. Reset the vertical channel.",
+      "criteria": [
+        "Exclude every start with $y_0$ nonzero.",
+        "Prove recovery for all points on $y_0=0$, including the origin, or derive the same stable subspace."
+      ],
+      "pitfall": "Resetting the horizontal error leaves the growing vertical motion untouched."
+    },
+    {
+      "phase": "meaning",
+      "ask": "The reset leaves a vertical error of $10^{-6}$ instead of exactly zero. Will waiting long enough remove the need for another correction?",
+      "hints": [
+        "How does the model treat a tiny positive error?",
+        "When would the vertical error first reach one unit?"
+      ],
+      "reference": "No. The vertical error becomes $10^{-6}e^t$ and reaches one at $t=6\\ln 10$. Waiting only postpones the correction. The reversed channel needs repair for reliable recovery.",
+      "criteria": [
+        "Distinguish a tiny growing coefficient from an absent one.",
+        "Demonstrate eventual failure by the growth law or a finite threshold crossing."
+      ],
+      "pitfall": "A short observation window can hide an unstable component."
+    }
+  ],
+  "sources": [
+    {
+      "locator": "original",
+      "skill": "Use a growing mode to identify which initial errors a changed feedback system can tolerate."
+    }
+  ],
+  "verification": "The vectors (1,0) and (1,1) have rates −2 and +1. The initial state decomposes with coefficients x₀ − y₀ and y₀. Only the first direction decays, and the second grows by a factor of one million at 6 log 10."
+}

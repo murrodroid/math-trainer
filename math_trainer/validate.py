@@ -13,6 +13,8 @@ AREAS = {
     "linear-flow": "dynamical-systems", "invariance": "dynamical-systems",
     "regression": "machine-learning", "projection": "machine-learning",
 }
+SUPPLEMENTAL = dict.fromkeys(("backpropagation", "linear-maps", "gradient-descent",
+                              "logistic-regression"), "machine-learning")
 LABS = {"projection.bridge": "covariance", "linear-flow.bridge": "phase",
         "regression.bridge": "descent"}
 
@@ -39,10 +41,11 @@ def validate_bank(bank: dict[str, Item], *, release: bool = False) -> list[str]:
     errors = [error for item in bank.values() for error in disclosure_errors(item)]
     if release:
         slots = {f"{family}.{role}" for family in AREAS for role in get_args(Role)}
+        slots.update(f"{family}.{role}" for family in SUPPLEMENTAL for role in ("drill", "bridge"))
         errors.extend(f"missing slot {key}" for key in sorted(slots - bank.keys()))
         errors.extend(f"unexpected slot {key}" for key in sorted(bank.keys() - slots))
         for key, item in bank.items():
-            if item.area != AREAS.get(item.family):
+            if item.area != (AREAS | SUPPLEMENTAL).get(item.family):
                 errors.append(f"{item.family}/{item.role}.json: area does not match curriculum")
             if item.lab != LABS.get(key):
                 errors.append(f"{item.family}/{item.role}.json: lab does not match curriculum")

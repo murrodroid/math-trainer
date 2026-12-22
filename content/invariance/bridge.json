@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "id": "invariance.bridge",
+  "family": "invariance",
+  "role": "bridge",
+  "revision": 1,
+  "area": "dynamical-systems",
+  "skills": [
+    "dynamics",
+    "reasoning"
+  ],
+  "mode": "derive",
+  "minutes": 3,
+  "scenario": "A mobile scanner starts on the line $y=2x+1$. Two constant velocity commands are available, $A=(1,2)$ and $B=(1,0)$. The operator favours B because it holds the vertical coordinate still.",
+  "method_terms": [
+    "tangency",
+    "directional derivative"
+  ],
+  "steps": [
+    {
+      "phase": "work",
+      "ask": "Which command is tangent to the line and keeps the scanner on it? Explain what happens under the other command.",
+      "hints": [
+        "When $x$ increases by one, how much must the target height change?",
+        "Compare the rates of $y-2x-1$ under the two commands."
+      ],
+      "reference": "Use A. Its velocity is parallel to $(1,2)$, so the gap has rate $2-2=0$ everywhere. Under B the gap has rate $0-2=-2$ and the scanner moves below the line.",
+      "criteria": [
+        "Match velocity to the direction of the line, or substitute both straight paths into its equation.",
+        "Explain why a fixed height fails here."
+      ],
+      "pitfall": "Holding one coordinate fixed only follows a line parallel to the other axis."
+    },
+    {
+      "phase": "meaning",
+      "ask": "A new command gives velocity $(1,2+x)$. It matches A at the start $(0,1)$. Does the scanner stay on the line?",
+      "hints": [
+        "What changes when the scanner moves to the right?",
+        "Write $x(t)$ from its constant rate, then find the gap rate along the path."
+      ],
+      "reference": "No. Now $x(t)=t$, so the gap rate is $(2+x)-2=x=t$. The gap grows as $t^2/2$. The command agrees with the tangent at the start but sends the scanner above the line as soon as it moves.",
+      "criteria": [
+        "Show how the velocity changes with position.",
+        "Demonstrate departure by solving the path or showing the gap becomes positive."
+      ],
+      "pitfall": "A zero first derivative at the start can hide a nonzero second derivative."
+    }
+  ],
+  "sources": [
+    {
+      "locator": "original",
+      "skill": "Distinguish a fixed coordinate, tangency at one point and motion along an entire line."
+    }
+  ],
+  "verification": "Substitute x = x₀ + t into the line. Its height must be y₀ + 2t. A has that height, B loses 2t relative to it, and the changed field from (0,1) gives y = 1 + 2t + t²/2."
+}

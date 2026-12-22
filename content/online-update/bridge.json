@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "online-update.bridge",
+  "family": "online-update",
+  "role": "bridge",
+  "revision": 1,
+  "area": "mlsp",
+  "skills": ["linear-algebra", "optimisation", "reasoning"],
+  "mode": "derive",
+  "minutes": 3,
+  "scenario": "A technician tests two amplifier settings on identical fresh controllers. Both start at $w=(0,0)^T$ with target $d=1$. One sees $x=(1,1)^T$ and the other sees $3x$. Each uses its own input $u$, error $e=d-w^Tu$ and update $w^+=w+0.1eu$.",
+  "method_terms": ["LMS", "input energy"],
+  "steps": [
+    {
+      "phase": "work",
+      "ask": "Compare the weight changes and the predictions on each controller’s own input after one update. Why do the two ratios differ?",
+      "hints": [
+        "What is the initial error in each test, given the starting weights?",
+        "Count how often the amplifier setting enters the calculation of $(w^+)^Tu$."
+      ],
+      "reference": "Both initial errors are 1. The updates are $(0.1,0.1)^T$ and $(0.3,0.3)^T$, a factor of three. Their predictions are $0.2$ and $1.8$, a factor of nine. The input scales the correction and enters once more in the dot product.",
+      "criteria": ["Explain why the initial error stays fixed here.", "Distinguish the threefold weight change from the ninefold prediction change, or derive both factors algebraically."],
+      "pitfall": "Using the original input to test both updated models would measure a different ratio.",
+      "numeric": {"label": "Prediction for the tripled input to three decimals", "expected": 1.8, "atol": 0.0005}
+    },
+    {
+      "phase": "meaning",
+      "ask": "A third fresh controller sees $4x$. Will one step reduce the absolute error on its own input? Explain what happens.",
+      "hints": [
+        "Which prediction would leave the error the same size but reverse its sign?",
+        "Compare the prediction for a fourfold input with that boundary."
+      ],
+      "reference": "The prediction becomes $0.2\\cdot 4^2=3.2$, so the error changes from $1$ to $-2.2$. Its magnitude grows. At a prediction of 2 the correction would already have crossed the target by the full initial error.",
+      "criteria": ["Use the new scale on both occurrences of the input.", "Compare absolute errors before and after the step. An equivalent comparison of squared errors works."],
+      "pitfall": "Crossing the target alone does not imply a worse fit. The tripled input overshoots too, yet its error magnitude falls to $0.8$."
+    }
+  ],
+  "sources": [{"locator": "original", "skill": "Separate input scaling in parameter space from its effect on a prediction."}],
+  "verification": "For each setting k, the two weights are both 0.1k. The new signed errors for k = 1, 3 and 4 are 0.8, -0.8 and -2.2. The corresponding half squared errors are 0.32, 0.32 and 2.42."
+}

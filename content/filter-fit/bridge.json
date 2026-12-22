@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "filter-fit.bridge",
+  "family": "filter-fit",
+  "role": "bridge",
+  "revision": 1,
+  "area": "mlsp",
+  "skills": ["linear-algebra", "probability", "reasoning"],
+  "mode": "derive",
+  "minutes": 3,
+  "scenario": "A studio wants the clean voice $s$. One microphone records $x=s+3m$ and a second records only the motor, $y=2m$. Voice and motor are independent, centred and each has unit variance. The mixer outputs $ax+by$.",
+  "method_terms": ["noise cancellation", "residual orthogonality"],
+  "steps": [
+    {
+      "phase": "work",
+      "ask": "A technician argues that $E[ys]=0$ makes the second microphone useless. Which settings minimise mean squared voice error, and what explains the sign of $b$?",
+      "hints": [
+        "Write the mix as one voice term and one motor term. Which coefficient should each have?",
+        "Set the voice gain first. How much motor sound is still in the mix, and which input can remove it?"
+      ],
+      "reference": "The mix is $as+(3a+2b)m$. Exact recovery requires $a=1$ and $3a+2b=0$, so $b=-3/2$. This gives zero error, the smallest possible. The second microphone measures the unwanted part of the first, so subtracting it helps even though it carries no voice.",
+      "criteria": ["Recover the voice at unit gain and remove the motor. Minimising $(1-a)^2+(3a+2b)^2$ is equivalent.", "Explain the negative coefficient through the shared motor component."],
+      "pitfall": "The correlation with the target measures what the microphone can contribute alone. It misses the noise it can remove from another input.",
+      "numeric": {"label": "Second weight b to three decimals", "expected": -1.5, "atol": 0.0005}
+    },
+    {
+      "phase": "meaning",
+      "ask": "A new cable reverses the second microphone’s polarity, giving $y=-2m$. Predict the mean squared error with the old settings. How would you restore the voice?",
+      "hints": [
+        "Does the second path now reinforce or oppose the motor in the first path?",
+        "Substitute the reversed signal before squaring the remaining motor amplitude."
+      ],
+      "reference": "The old mix becomes $s+6m$. Squaring the error and averaging gives $36E[m^2]=36$. Flip the second weight to $+3/2$ or reverse the cable again.",
+      "criteria": ["Separate the error amplitude from its power.", "Restore opposite motor contributions while keeping the voice gain at one."],
+      "pitfall": "Both microphone powers stay the same when one polarity flips. Their cross term changes sign."
+    }
+  ],
+  "sources": [{"locator": "original", "skill": "Distinguish marginal correlation from joint predictive utility."}],
+  "verification": "For independent fair sign sources the input moment matrix has rows (10, 6), (6, 4), determinant 4 and cross moment (1, 0). Multiplication by (1, -1.5) gives (1, 0). Reversing the second input leaves errors of magnitude 6 on all four sign pairs."
+}

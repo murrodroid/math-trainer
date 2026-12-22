@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "id": "invariance.drill",
+  "family": "invariance",
+  "role": "drill",
+  "revision": 1,
+  "area": "dynamical-systems",
+  "skills": [
+    "dynamics",
+    "reasoning"
+  ],
+  "mode": "calculate",
+  "minutes": 2,
+  "scenario": "A tracer moves with $\\dot{x}=y-1$ and $\\dot{y}=x+y$. A boundary has height $f(x)=x^3-x$. Track the signed vertical gap $g=y-f(x)$, positive above the boundary.",
+  "method_terms": [
+    "chain rule",
+    "directional derivative"
+  ],
+  "steps": [
+    {
+      "phase": "work",
+      "ask": "At $(2,6)$, what is the instantaneous rate of change of $g$ along the motion?",
+      "hints": [
+        "Which two heights change as the tracer moves?",
+        "The boundary height has rate $f'(x)\\dot{x}$. What are the two velocity components here?"
+      ],
+      "reference": "Differentiate to get $\\dot{g}=\\dot{y}-(3x^2-1)\\dot{x}$. The velocity at $(2,6)$ is $(5,8)$, so $\\dot{g}=8-11\\cdot 5=-47$.",
+      "criteria": [
+        "Differentiate the composed function $f(x(t))$, or use the dot product of the gap gradient and the velocity.",
+        "Keep the sign of the specified gap."
+      ],
+      "pitfall": "The slope $f'(2)$ gives a change per unit of horizontal distance. Multiply by $\\dot{x}$ to get change per unit time.",
+      "numeric": {
+        "label": "Signed gap rate to three decimals",
+        "expected": -47,
+        "atol": 0.0005
+      }
+    },
+    {
+      "phase": "meaning",
+      "ask": "Although $y$ is increasing, which side of the boundary is the tracer on immediately after this instant?",
+      "hints": [
+        "What is $g$ at the stated point?",
+        "What does a negative rate at a zero of a differentiable function tell you about small positive time increments?"
+      ],
+      "reference": "It moves below the boundary. The gap starts at zero and has a strictly negative derivative, so it is negative for all sufficiently small forward times. The boundary height rises faster than the tracer.",
+      "criteria": [
+        "Use both the zero gap and its sign of change.",
+        "Restrict the conclusion to a short time after the crossing."
+      ],
+      "pitfall": "The vertical velocity alone measures motion relative to a fixed height."
+    }
+  ],
+  "sources": [
+    {
+      "locator": "original",
+      "skill": "Use a directional derivative to determine how a trajectory crosses a graph."
+    }
+  ],
+  "verification": "The line (2+5h,6+8h) has the instantaneous velocity of the tracer. Its gap expands as −47h − 150h² − 125h³. The linear coefficient verifies the rate and sign independently."
+}

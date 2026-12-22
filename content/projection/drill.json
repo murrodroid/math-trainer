@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "id": "projection.drill",
+  "family": "projection",
+  "role": "drill",
+  "revision": 1,
+  "area": "machine-learning",
+  "skills": [
+    "linear-algebra",
+    "probability"
+  ],
+  "mode": "calculate",
+  "minutes": 2,
+  "scenario": "A classifier keeps the score $s=(3x_1-4x_2)/5$. The features are centred and their covariance matrix is $C=\\begin{pmatrix}4&1\\\\1&2\\end{pmatrix}$. You need the score variance to set a scale for the next layer.",
+  "method_terms": [
+    "PCA",
+    "principal component",
+    "eigenvector",
+    "eigenvalue",
+    "Rayleigh quotient",
+    "singular value",
+    "SVD"
+  ],
+  "steps": [
+    {
+      "phase": "work",
+      "ask": "What is the variance of $s$? Show how the relationship between the features enters your calculation.",
+      "hints": [
+        "In the square of a difference, what multiplies the product of the two inputs?",
+        "Separate $E[s^2]$ into two squared terms and a mixed term. What happens to the denominator?"
+      ],
+      "reference": "The score has mean zero. Expanding its square gives $\\operatorname{Var}(s)=(9\\cdot4+16\\cdot2-24\\cdot1)/25=44/25=1.76$. Positive covariance reduces the variance of this difference.",
+      "criteria": [
+        "Include both cross terms with a negative sign, or calculate $u^TCu$ with $u=(3,-4)^T/5$.",
+        "Scale by the square of the denominator."
+      ],
+      "pitfall": "Centring removes means. The covariance can still be nonzero.",
+      "numeric": {
+        "label": "Score variance to three decimals",
+        "expected": 1.76,
+        "atol": 0.0005
+      }
+    },
+    {
+      "phase": "meaning",
+      "ask": "A colleague drops the division by five. Does the direction change, and what happens to the variance?",
+      "hints": [
+        "Do the relative sizes or signs of the coefficients change?",
+        "How does multiplying a centred variable by a constant affect its second moment?"
+      ],
+      "reference": "The direction stays fixed. The score grows by a factor of 5, so its variance grows by $5^2$ to 44. Normalising the weights allows a fair comparison of directions.",
+      "criteria": [
+        "Distinguish direction from scale and justify the factor of 25."
+      ],
+      "pitfall": "A larger variance can be caused entirely by changing the gain."
+    }
+  ],
+  "sources": [
+    {
+      "locator": "original",
+      "skill": "Compute the spread of a normalised linear score with correlated features."
+    }
+  ],
+  "verification": "For independent unit signs a,b choose $x_1=2a$ and $x_2=(a+\\sqrt7 b)/2$. The score is $(4a-2\\sqrt7 b)/5$. Its variance is $(16+28)/25$."
+}

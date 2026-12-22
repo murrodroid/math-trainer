@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "id": "projection.bridge",
+  "family": "projection",
+  "role": "bridge",
+  "revision": 1,
+  "area": "machine-learning",
+  "skills": [
+    "linear-algebra",
+    "probability",
+    "optimisation"
+  ],
+  "mode": "explore",
+  "minutes": 3,
+  "lab": "covariance",
+  "scenario": "Compress a centred two-dimensional cloud with covariance $C=\\begin{pmatrix}2&c\\\\c&2\\end{pmatrix}$, where $-1.5\\le c\\le1.5$. A unit vector $u$ gives a stored score $s=u^T x$ and reconstruction $\\hat x=us$.",
+  "method_terms": [
+    "PCA",
+    "principal component",
+    "eigenvector",
+    "eigenvalue",
+    "Rayleigh quotient",
+    "singular value",
+    "SVD"
+  ],
+  "steps": [
+    {
+      "phase": "work",
+      "ask": "At $c=0.5$ use $u=(1,1)^T/\\sqrt2$. How much variance does the score retain, and what is the mean squared reconstruction error $E[\\|x-\\hat x\\|_2^2]$?",
+      "hints": [
+        "Which part of the original vector is lost when you keep one direction?",
+        "The reconstruction is perpendicular to the discarded part. How do their squared lengths add up?"
+      ],
+      "reference": "The variance is $u^T C u=(2+2+2c)/2=2.5$. The total mean squared length is $2+2=4$. Orthogonality gives $\\|x\\|_2^2=s^2+\\|x-us\\|_2^2$, so the mean squared error is $4-2.5=1.5$.",
+      "criteria": [
+        "Compute the retained variance using the full covariance.",
+        "Subtract it from the total or compute the variance in the perpendicular direction."
+      ],
+      "pitfall": "The error here is the squared length of a vector. Averaging over its two coordinates would halve the requested value.",
+      "numeric": {
+        "label": "Mean squared error to three decimals",
+        "expected": 1.5,
+        "atol": 0.0005
+      }
+    },
+    {
+      "phase": "meaning",
+      "ask": "Predict which diagonal, $45^\\circ$ or $-45^\\circ$, gives less reconstruction error as $c$ changes from positive to negative. What happens at zero?",
+      "hints": [
+        "How do positive and negative associations affect sums and differences?",
+        "Switch the sign of the second weight. Which term in the retained variance changes sign?"
+      ],
+      "reference": "The diagonals retain $2+c$ and $2-c$, respectively. Higher retained variance means less error. Choose $45^\\circ$ for positive $c$ and $-45^\\circ$ for negative $c$. At zero the covariance is twice the identity, so every unit direction retains 2. Rotate the direction at $c=0$ and again at $c=1$. Why does the variance change only in the second trial?",
+      "criteria": [
+        "Give the winning direction on each side and explain the role of the cross term.",
+        "Recognise the tie at zero and relate retained variance to the error."
+      ],
+      "pitfall": "Reversing the entire vector only flips the score. Switching just one sign changes the diagonal."
+    }
+  ],
+  "sources": [
+    {
+      "locator": "original",
+      "skill": "Relate variance retained to orthogonal reconstruction error."
+    }
+  ],
+  "verification": "Represent the two diagonal scores by independent centred variables with variances $2+c$ and $2-c$. Rotating back yields the specified covariance. At $c=0.5$ the discarded score has variance 1.5. At the endpoints the variances are 3.5 and 0.5 in opposite orders."
+}

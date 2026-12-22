@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "id": "backpropagation.drill",
+  "family": "backpropagation",
+  "role": "drill",
+  "revision": 1,
+  "area": "machine-learning",
+  "skills": [
+    "matrix-calculus",
+    "optimisation"
+  ],
+  "mode": "derive",
+  "minutes": 2,
+  "scenario": "One hidden value feeds two paths. Compute $h=wx-1$, then $z=h^2+h$. Training uses $L=(z-y)^2/2$. For this example $x=2$, $w=1.5$ and $y=4$.",
+  "method_terms": [
+    "chain rule",
+    "backpropagation",
+    "gradient accumulation"
+  ],
+  "steps": [
+    {
+      "phase": "work",
+      "ask": "Calculate the prediction and loss. Then trace the effect of a small weight change back through both paths to find $dL/dw$.",
+      "hints": [
+        "Which values do you need to save on the forward pass to evaluate each local derivative?",
+        "At $h$ one path squares its input and one passes it through. How do their slopes enter $dz/dh$?"
+      ],
+      "reference": "The forward pass gives $h=2$, $z=6$ and $L=2$. The loss slope at the output is $z-y=2$. The two paths add to $dz/dh=2h+1=5$. Since $dh/dw=x=2$, the chain rule gives $dL/dw=2\\cdot5\\cdot2=20$.",
+      "criteria": [
+        "Use the same forward values throughout the backward pass.",
+        "Include both contributions to the hidden slope and the input factor. Direct differentiation after substitution is valid."
+      ],
+      "pitfall": "Following only the squared path drops the contribution from the direct connection.",
+      "numeric": {
+        "label": "Weight derivative to three decimals",
+        "expected": 20,
+        "atol": 0.0005
+      }
+    },
+    {
+      "phase": "meaning",
+      "ask": "Replace the direct path by a constant so $z=h^2+2$. At the same weight, what changes about the loss and its slope?",
+      "hints": [
+        "Does the current hidden value differ from the new constant?",
+        "Compare the two output functions at the current hidden value and again after a small perturbation."
+      ],
+      "reference": "The current prediction and loss stay at 6 and 2. A constant has zero derivative, so the slope becomes $2\\cdot4\\cdot2=16$. The functions meet at the current input but respond differently to a change.",
+      "criteria": [
+        "Distinguish the forward value from local sensitivity.",
+        "Remove exactly the contribution of the direct path."
+      ],
+      "pitfall": "Two networks can agree on one prediction while suggesting different updates."
+    }
+  ],
+  "sources": [
+    {
+      "locator": "original",
+      "skill": "Accumulate derivatives over two uses of a hidden variable."
+    }
+  ],
+  "verification": "Substitution gives $z=4w^2-2w$. At $w=1.5+t$ the residual is $2+10t+4t^2$. The linear term in half its square is $20t$. With the constant branch the residual becomes $2+8t+4t^2$."
+}

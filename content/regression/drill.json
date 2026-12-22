@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "id": "regression.drill",
+  "family": "regression",
+  "role": "drill",
+  "revision": 1,
+  "area": "machine-learning",
+  "skills": [
+    "matrix-calculus",
+    "linear-algebra",
+    "optimisation"
+  ],
+  "mode": "derive",
+  "minutes": 2,
+  "scenario": "Check one gradient descent step for a two-parameter model. Use $r=Xw-y$, $J(w)=r^T W r/2$, $X=\\begin{pmatrix}1&1\\\\0&2\\end{pmatrix}$, $y=(3,1)^T$ and fixed $W=\\begin{pmatrix}2&1\\\\1&2\\end{pmatrix}$. Start at $w=(1,0)^T$ with step size $0.1$.",
+  "method_terms": [
+    "weighted least squares",
+    "generalised least squares",
+    "WLS",
+    "GLS",
+    "whitening",
+    "inverse variance",
+    "maximum likelihood"
+  ],
+  "steps": [
+    {
+      "phase": "work",
+      "ask": "Derive the gradient using symmetry. Update both parameters together and evaluate the new loss.",
+      "hints": [
+        "How does a small change in the weights affect the residual?",
+        "Keep both terms in the product rule for $r^TWr$. How does $W^T=W$ simplify the result?"
+      ],
+      "reference": "With $dr=X\\,dw$, symmetry gives $dJ=r^TWX\\,dw$. Thus $\\nabla J=X^TWr$. At the start $r=(-2,-1)^T$ and $\\nabla J=(-5,-13)^T$. Subtracting $0.1\\nabla J$ gives $(1.5,1.3)^T$. The new residual $(-0.2,1.6)^T$ gives $J=2.28$, down from 7.",
+      "criteria": [
+        "Account for both factors of the residual. Expanding in components also works.",
+        "Use the same starting point for both derivatives and recompute the loss after the step."
+      ],
+      "pitfall": "Applying X instead of its transpose sends the residual in the wrong direction even though the dimensions match.",
+      "numeric": {
+        "label": "Loss after one step to three decimals",
+        "expected": 2.28,
+        "atol": 0.0005
+      }
+    },
+    {
+      "phase": "meaning",
+      "ask": "A teammate removes the factor $1/2$ from the loss. What step size now produces exactly your update?",
+      "hints": [
+        "Which part of the update depends on the scale of the objective?",
+        "Keep the product of the gradient and step size unchanged."
+      ],
+      "reference": "The gradient doubles at every point. Choose $0.05$ so the parameter change stays the same.",
+      "criteria": [
+        "Identify the factor of two and compensate in the opposite direction."
+      ],
+      "pitfall": "The location of the minimum stays fixed, but the path taken by a fixed step size can change."
+    }
+  ],
+  "sources": [
+    {
+      "locator": "original",
+      "skill": "Propagate a symmetric quadratic residual loss through a linear map."
+    }
+  ],
+  "verification": "Writing $a=w_1+w_2-3$, $b=2w_2-1$ gives $J=a^2+ab+b^2$. The centred differences at (1,0) with unit steps in each coordinate are exactly -5 and -13. At the updated parameters the terms are 0.04, -0.32 and 2.56."
+}

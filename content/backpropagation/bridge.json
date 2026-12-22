@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "id": "backpropagation.bridge",
+  "family": "backpropagation",
+  "role": "bridge",
+  "revision": 1,
+  "area": "machine-learning",
+  "skills": [
+    "matrix-calculus",
+    "optimisation",
+    "reasoning"
+  ],
+  "mode": "derive",
+  "minutes": 3,
+  "scenario": "A network allocates five minutes of pump time between two tanks. Its hidden value $h$ gives the minutes spent filling the first tank. The two outputs in litres are $p=h$ and $q=2(5-h)$. The targets are 3 and 7 litres. Training uses $L=((p-3)^2+(q-7)^2)/2$.",
+  "method_terms": [
+    "chain rule",
+    "backpropagation",
+    "gradient accumulation"
+  ],
+  "steps": [
+    {
+      "phase": "work",
+      "ask": "At $h=2$ both tanks are one litre short. Would you raise $h$ slightly, lower it or leave it alone to reduce the loss? Explain the effect of each output.",
+      "hints": [
+        "If the first tank gets more pump time, what happens to the second tank?",
+        "For each output, multiply the slope of its loss by its sensitivity to $h$. What does each path contribute?"
+      ],
+      "reference": "Lower $h$. The first path contributes $(p-3)\\cdot1=-1$. The second contributes $(q-7)\\cdot(-2)=2$. Both outputs depend on the same hidden value, so the contributions add to $dL/dh=1$. A small negative change reduces the loss.",
+      "criteria": [
+        "Explain why equal shortfalls send different signals through the two paths.",
+        "Combine both paths and choose the downhill direction. Expanding the total loss also works."
+      ],
+      "pitfall": "Adding the raw errors ignores the fact that increasing one tank’s filling time reduces the other’s."
+    },
+    {
+      "phase": "meaning",
+      "ask": "The second tank now gets half its previous weight in the loss. At $h=2$, should you still move in the same direction?",
+      "hints": [
+        "Which contribution changes when the importance of just one tank changes?",
+        "Check the new sum of the two slopes and the curvature of the loss."
+      ],
+      "reference": "Stay at $h=2$. The new derivative there is $-1+2/2=0$. The curvature is $1+4/2=3>0$, so this is the unique minimum even though both predictions still have errors.",
+      "criteria": [
+        "Halve only the second contribution.",
+        "Explain why the stationary point minimises this quadratic."
+      ],
+      "pitfall": "A zero gradient at a shared value can hide disagreement between the individual predictions."
+    }
+  ],
+  "sources": [
+    {
+      "locator": "original",
+      "skill": "Combine gradient contributions at a shared hidden value."
+    }
+  ],
+  "verification": "Expanding the original loss gives $(5h^2-18h+18)/2$, with minimum at 9/5. Halving the second penalty gives $3(h-2)^2/2+3/4$."
+}

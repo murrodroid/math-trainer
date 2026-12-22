@@ -21,7 +21,7 @@ def test_example():
     assert item.steps[2].numeric.expected == pytest.approx(1 / 3)
     assert validate_bank(bank) == []
     errors = validate_bank({item.id: item}, release=True)
-    assert sum("missing slot" in e for e in errors) == 29
+    assert sum("missing slot" in e for e in errors) == 37
     assert any("projection.bridge" in e for e in errors)
 
 

@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "id": "regression.bridge",
+  "family": "regression",
+  "role": "bridge",
+  "revision": 1,
+  "area": "machine-learning",
+  "skills": [
+    "probability",
+    "matrix-calculus",
+    "optimisation"
+  ],
+  "mode": "explore",
+  "minutes": 3,
+  "lab": "descent",
+  "scenario": "Two independent Gaussian measurement errors have standard deviations 1 and $1/2$. Let $w_1,w_2$ be the two residuals, which you can adjust directly. Use half the sum of squared residuals in standard deviation units as the loss. Start at $w=(1,1)^T$.",
+  "method_terms": [
+    "weighted least squares",
+    "generalised least squares",
+    "WLS",
+    "GLS",
+    "whitening",
+    "inverse variance",
+    "maximum likelihood"
+  ],
+  "steps": [
+    {
+      "phase": "work",
+      "ask": "Write the loss as a quadratic in $w$ and evaluate it at the start. Why do the two equal residuals contribute different amounts?",
+      "hints": [
+        "Which measurement normally fluctuates less?",
+        "How many standard deviations does a residual of one represent for each measurement?"
+      ],
+      "reference": "A residual of one is one standard deviation for the first measurement and two for the second. Squaring these distances gives $J=(w_1^2+4w_2^2)/2$. The initial loss is $(1+4)/2=2.5$.",
+      "criteria": [
+        "Scale each residual before squaring, or use reciprocal variances as weights.",
+        "Explain why the more precise measurement receives more weight."
+      ],
+      "pitfall": "Halving the standard deviation doubles the scaled residual and quadruples its squared penalty.",
+      "numeric": {
+        "label": "Initial loss to three decimals",
+        "expected": 2.5,
+        "atol": 0.0005
+      }
+    },
+    {
+      "phase": "meaning",
+      "ask": "Predict which coordinate first alternates in sign as the gradient descent step size $\\eta$ increases from zero. At $\\eta=1/2$, will that oscillation shrink, persist or grow?",
+      "hints": [
+        "In which direction does the loss curve more sharply?",
+        "Write each new coordinate as its old value times a factor. Check the sign and magnitude of that factor separately."
+      ],
+      "reference": "The gradient is $(w_1,4w_2)^T$, so the factors are $1-\\eta$ and $1-4\\eta$. The second coordinate alternates first, for $\\eta>1/4$. At $\\eta=1/2$ its factor is $-1$, giving a persistent oscillation while the first coordinate halves. Try steps on either side of this boundary. What changes about the size of each bounce?",
+      "criteria": [
+        "Relate the first sign flip to the steeper direction.",
+        "Explain the boundary using a factor of −1 or a repeating pair of values."
+      ],
+      "pitfall": "A negative multiplier can still produce convergence if its magnitude is less than one."
+    }
+  ],
+  "sources": [
+    {
+      "locator": "original",
+      "skill": "Connect measurement uncertainty to curvature and the stability of a gradient update."
+    }
+  ],
+  "verification": "At the start the loss is half the squared length of $(1,2)^T$. From $(1,1)^T$ the second coordinate after two steps equals 0.36 at step 0.4, 1 at 0.5 and 1.96 at 0.6."
+}

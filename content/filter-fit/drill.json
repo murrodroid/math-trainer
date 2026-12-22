@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "filter-fit.drill",
+  "family": "filter-fit",
+  "role": "drill",
+  "revision": 1,
+  "area": "mlsp",
+  "skills": ["linear-algebra", "probability"],
+  "mode": "calculate",
+  "minutes": 2,
+  "scenario": "A recorder mixes two samples into $y_t=u_t+2u_{t-1}$. Its real, centred input has time-independent correlations $r(k)=E[u_t u_{t-k}]$ with $r(0)=5$, $r(1)=-2$ and $r(2)=0$.",
+  "method_terms": ["correlation matrix", "quadratic form"],
+  "steps": [
+    {
+      "phase": "work",
+      "ask": "For $x=(u_t,u_{t-1})^T$, build the matrix $R=E[xx^T]$ and find the output power $E[y_t^2]$.",
+      "hints": [
+        "How far apart are the two sample times in each entry of the matrix?",
+        "Expand the square of the mix. Which terms use the same off-diagonal entry?"
+      ],
+      "reference": "Both diagonal entries use lag zero. The other entries average the same product a sample apart. Thus $R=\\begin{pmatrix}5&-2\\\\-2&5\\end{pmatrix}$. With $w=(1,2)^T$, the power is $w^T Rw=5+4(-2)+4(5)=17$.",
+      "criteria": ["Place the zero-lag power on both diagonals and the lag-one value off the diagonal.", "Include both cross terms. Direct expansion gives the same power."],
+      "pitfall": "The older sample still has power 5. Its age matters only when comparing it with a different sample.",
+      "numeric": {"label": "Output power to three decimals", "expected": 17, "atol": 0.0005}
+    },
+    {
+      "phase": "meaning",
+      "ask": "A buffer delays only the second sample by one extra tick. Does the new mix become louder or quieter in mean power? Why?",
+      "hints": [
+        "Which terms in your expansion depend on the separation?",
+        "What sign did the cross contribution have before the delay, and which lag now replaces it?"
+      ],
+      "reference": "The power rises to $5+4(5)=25$. The samples now sit two ticks apart. Their zero correlation removes the negative contribution that used to reduce the power.",
+      "criteria": ["Use lag two for the new cross term.", "Explain the increase by the loss of cancellation."],
+      "pitfall": "A delay preserves the power in each branch, but the power of their sum also depends on how the branches vary together."
+    }
+  ],
+  "sources": [{"locator": "original", "skill": "Construct two-tap second moments from time lags."}],
+  "verification": "Take independent fair signs a_t and set u_t = 2a_t - a_(t-1). The mix has coefficients 2, 3, -2 on independent terms, giving power 4 + 9 + 4 = 17. With the extra delay they are 2, -1, 4, -2, giving 25."
+}

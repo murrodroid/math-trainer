@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "id": "invariance.case",
+  "family": "invariance",
+  "role": "case",
+  "revision": 1,
+  "area": "dynamical-systems",
+  "skills": [
+    "dynamics",
+    "reasoning"
+  ],
+  "mode": "prove",
+  "minutes": 5,
+  "scenario": "A cutter must follow the seam $y=x^2$ on an ideal sheet. Its programmed motion is $\\dot{x}=1+x$ and $\\dot{y}=2x+2y$. An engineer claims that placing the cutter anywhere on the seam keeps it there without further correction. Only sideways departure matters, even if the cutter stops.",
+  "method_terms": [
+    "tangency",
+    "tangent",
+    "chain rule",
+    "invariance",
+    "invariant",
+    "uniqueness",
+    "constraint derivative"
+  ],
+  "steps": [
+    {
+      "phase": "goal",
+      "ask": "What exactly must hold for the engineer's claim to be true?",
+      "hints": [
+        "Does one successful cut settle the claim?",
+        "How would you describe perfect tracking at an arbitrary time $t$?"
+      ],
+      "reference": "For every real $x_0$, start at $(x_0,x_0^2)$ and require $y(t)=x(t)^2$ at every $t\\ge 0$. The linear equations with constant forcing have solutions for all such times.",
+      "criteria": [
+        "Cover every start on the seam, including $x_0=-1$.",
+        "Require exact tracking throughout the motion."
+      ],
+      "pitfall": "Returning to the seam after a departure would still damage the sheet."
+    },
+    {
+      "phase": "method",
+      "ask": "What would you calculate to test the claim, and how could that give a conclusion for a whole trajectory?",
+      "hints": [
+        "Which single quantity could report a departure in either direction?",
+        "How could you use both velocity components to track that quantity as the cutter moves?"
+      ],
+      "reference": "Track the signed gap $g=y-x^2$ using the chain rule. If its evolution forces a gap starting at zero to remain zero, tracking follows. Another route is to construct a motion on the curve and use uniqueness of the affine system.",
+      "criteria": [
+        "Connect the velocity to the change in the constraint, or propose a solution satisfying both equations.",
+        "Explain why the argument would apply over an interval."
+      ],
+      "pitfall": "A velocity parallel to the seam at a single point says little about what happens farther along."
+    },
+    {
+      "phase": "work",
+      "ask": "Prove the claim or give a starting point and show how the cutter leaves.",
+      "hints": [
+        "Write $\\dot{g}$ before inserting the starting condition.",
+        "Can you express $\\dot{g}$ using just $g$?"
+      ],
+      "reference": "The gap satisfies $\\dot{g}=2x+2y-2x(1+x)=2g$. Thus $g(t)=g(0)e^{2t}$. With $g(0)=0$ the cutter stays on the seam. Equivalently, solve for $x$ and verify that $y=x^2$ satisfies the other equation with the correct initial value. Uniqueness then identifies the actual motion.",
+      "criteria": [
+        "Justify the change in both coordinates, including the moving target height.",
+        "Conclude for all future times with a solved gap equation or a valid uniqueness argument."
+      ],
+      "pitfall": "The term $2x\\dot{x}$ matters because the required height changes as the cutter advances."
+    },
+    {
+      "phase": "meaning",
+      "ask": "The cutter starts $0.01$ units above the seam at the same $x$. Does the command correct this error? Predict the gap after one time unit.",
+      "hints": [
+        "What initial value changes in your argument?",
+        "Use the evolution of the gap away from zero."
+      ],
+      "reference": "The error grows to $0.01e^2$, about $0.074$. Exact starts stay on the seam, but an offset gets amplified. A positioning error needs correction.",
+      "criteria": [
+        "Use a nonzero initial gap and predict its growth.",
+        "Distinguish preservation of exact tracking from correction of disturbances."
+      ],
+      "pitfall": "A preserved path can repel nearby motions."
+    }
+  ],
+  "sources": [
+    {
+      "locator": "original",
+      "skill": "Prove a graph is preserved and test what happens to nearby trajectories."
+    }
+  ],
+  "verification": "Solve the horizontal equation to obtain x(t) = (1 + x₀) exp(t) − 1. Substitution of y(t) = x(t)² + c exp(2t) gives the programmed vertical velocity for every constant c. The start x₀ = −1, c = 0 is stationary and also satisfies the claim."
+}

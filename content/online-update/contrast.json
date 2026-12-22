@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "id": "online-update.contrast",
+  "family": "online-update",
+  "role": "contrast",
+  "revision": 1,
+  "area": "mlsp",
+  "skills": ["linear-algebra", "optimisation", "reasoning"],
+  "mode": "derive",
+  "minutes": 5,
+  "scenario": "A microphone chip predicts $w^Tx$ and then sees the reference $d$. Input levels vary widely. For every nonzero input the engineer wants a correction that removes exactly 40% of the current signed error when retested on that input. Among corrections that work, choose the shortest change in the weights by Euclidean length. Each pair can be used once.",
+  "method_terms": ["NLMS", "normalised LMS", "normalized LMS", "orthogonal projection", "Cauchy Schwarz", "Lagrange multiplier"],
+  "steps": [
+    {
+      "phase": "goal",
+      "ask": "State the required relation between the errors before and after the step. What should distinguish two corrections that both satisfy it?",
+      "hints": [
+        "If the prediction starts too high, should it still be high after correction?",
+        "Express the error left over as a fraction of the original. Which quantity measures the size of the adjustment?"
+      ],
+      "reference": "With $e=d-w^Tx$, require $d-(w+\\Delta w)^Tx=0.6e$. Minimise $\\|\\Delta w\\|_2$ among feasible changes. Reversing both error signs leaves the same requirement.",
+      "criteria": ["Keep 60% of the signed error for each nonzero input.", "Minimise the size of the change, or its square."],
+      "pitfall": "Removing 40% of the squared error would leave a different fraction of the signed error."
+    },
+    {
+      "phase": "method",
+      "ask": "How can you choose the direction and size of the change? Explain why multiplying the error and input by a single fixed gain would fail across levels.",
+      "hints": [
+        "Could two changes of different lengths move the prediction by the same amount?",
+        "For a change proportional to the input, what happens to the output change if the input doubles while the initial error stays fixed?"
+      ],
+      "reference": "Only the component along $x$ changes the prediction. An orthogonal component adds length, so choose a parallel change and set its scale from the error requirement. With a fixed gain times $ex$, the prediction change per unit error scales with input energy. NLMS compensates for that dependence.",
+      "criteria": ["Justify the shortest direction by geometry, Cauchy–Schwarz or constrained optimisation.", "Explain the dependence on input level and choose an input-dependent scale."],
+      "pitfall": "Meeting the output target alone leaves many possible weight changes when the input has several components."
+    },
+    {
+      "phase": "work",
+      "ask": "Derive the update for nonzero $x$. Apply it to $w=(1,-0.5)^T$, $x=(3,4)^T$ and $d=6$. Check the remaining error.",
+      "hints": [
+        "What dot product must the weight change have with the input?",
+        "Write $\\Delta w=kx$. Solve for $k$ before inserting numbers."
+      ],
+      "reference": "We need $x^T\\Delta w=0.4e$, so $\\Delta w=0.4 e x/(x^Tx)$. Here $e=6-1=5$ and $x^Tx=25$. The change is $(0.24,0.32)^T$ and $w^+=(1.24,-0.18)^T$. The new prediction is 3, leaving error $3=0.6(5)$.",
+      "criteria": ["Derive the scale using the squared length or an equivalent unit-vector calculation.", "Find both updated weights and verify the signed fraction."],
+      "pitfall": "Dividing by length only once in the formula with $x$ leaves a dependence on input amplitude.",
+      "numeric": {"label": "Updated second weight to three decimals", "expected": -0.18, "atol": 0.0005}
+    },
+    {
+      "phase": "meaning",
+      "ask": "What should the chip do when $x=0$? If you add a small positive constant to the denominator for safety, what changes for weak nonzero inputs?",
+      "hints": [
+        "Can any weight change move the prediction at the zero vector?",
+        "Take the dot product of the modified update with the input. What fraction of the error does it remove?"
+      ],
+      "reference": "Skip the update at zero. The prediction is always zero there. Adding $\\epsilon>0$ gives a removed fraction $0.4(x^Tx)/(x^Tx+\\epsilon)$, below 40% and close to zero for very weak inputs. This limits large corrections but relaxes the exact requirement.",
+      "criteria": ["Give a defined zero-input rule that avoids division by zero.", "Explain the trade-off between limiting large changes and removing the requested fraction."],
+      "pitfall": "A stabiliser affects every nonzero input. Its effect is strongest when the input energy is small."
+    }
+  ],
+  "sources": [{"locator": "original", "skill": "Derive an energy-normalised correction from an exact output requirement."}],
+  "verification": "The post-update weights lie on 3a + 4b = 3. Their displacement (0.24, 0.32) is orthogonal to the line direction (4, -3). Adding any multiple t of that direction increases squared length by 25t squared."
+}

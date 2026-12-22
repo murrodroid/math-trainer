@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "id": "linear-flow.bridge",
+  "family": "linear-flow",
+  "role": "bridge",
+  "revision": 1,
+  "area": "dynamical-systems",
+  "skills": [
+    "dynamics",
+    "linear-algebra"
+  ],
+  "mode": "explore",
+  "minutes": 3,
+  "lab": "phase",
+  "scenario": "A controller moves a point according to $\\dot{x}=-x$ and $\\dot{y}=by$. You can choose a constant setting $b$ for the vertical response. The target is the origin.",
+  "method_terms": [
+    "phase portrait",
+    "eigenvalues",
+    "saddle"
+  ],
+  "steps": [
+    {
+      "phase": "work",
+      "ask": "Set $b=-1/2$. Starting at $(1,-1)$, where is the point at $t=\\ln 4$? Which coordinate loses half its magnitude first?",
+      "hints": [
+        "How does a quantity change when its rate is a constant times itself?",
+        "Compare the exponents in the two scalar solutions. Keep the initial sign of $y$."
+      ],
+      "reference": "The solutions are $x=e^{-t}$ and $y=-e^{-t/2}$. The position is $(1/4,-1/2)$ at $t=\\ln 4$. The horizontal magnitude halves first, at $t=\\ln 2$.",
+      "criteria": [
+        "Use the separate exponential rates and the starting signs.",
+        "Find both coordinates and justify which halves first."
+      ],
+      "pitfall": "Reading $-1/2$ as a half-life confuses a rate with a time. Halving the size of the decay rate doubles the half-life.",
+      "numeric": {
+        "label": "Vertical coordinate to three decimals",
+        "expected": -0.5,
+        "atol": 0.0005
+      }
+    },
+    {
+      "phase": "meaning",
+      "ask": "Before exploring, predict what happens to points on and off the horizontal axis as you change $b$ from negative to zero to positive. Which starts still reach the target in the limit?",
+      "hints": [
+        "Can a point with $y_0=0$ acquire a vertical component?",
+        "For $y_0$ nonzero, consider the size of $e^{bt}$ in each of the three cases."
+      ],
+      "reference": "Try each sign in the plot and compare the two paths. The horizontal coordinate always decays. If $b<0$, every point approaches the target. At $b=0$, the height stays at $y_0$. With $b>0$, any nonzero height grows in magnitude. A point on the horizontal axis keeps $y=0$ for every setting.",
+      "criteria": [
+        "Explain the change using $y(t)=y_0 e^{bt}$ or the direction of the vertical velocity.",
+        "Address the zero setting and the starts on the horizontal axis."
+      ],
+      "pitfall": "A growing direction only matters if the starting point has a component in it."
+    }
+  ],
+  "sources": [
+    {
+      "locator": "original",
+      "skill": "Connect the signs of two real eigenvalues to the paths of different starting states."
+    }
+  ],
+  "verification": "With b = −1/2, y²/x stays at 1 for the given start, so x = 1/4 requires y = −1/2. At b = −1, 0 and 1, any initial vertical coordinate is multiplied by 1/2, 1 and 2 respectively after log 2 units of time."
+}

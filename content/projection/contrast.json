@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "id": "projection.contrast",
+  "family": "projection",
+  "role": "contrast",
+  "revision": 1,
+  "area": "machine-learning",
+  "skills": [
+    "linear-algebra",
+    "optimisation",
+    "reasoning"
+  ],
+  "mode": "derive",
+  "minutes": 5,
+  "scenario": "An image archive compresses two centred features to a single score $s=a y_1+b y_2$. A new file format records the first feature in tenths of its original unit and leaves the second alone. One original unit now reads as 10 on the first axis. The recorded covariance is $C_y=\\begin{pmatrix}500&20\\\\20&2\\end{pmatrix}$. Maximise score variance while keeping the coefficient vector at unit length when expressed in the original units.",
+  "method_terms": [
+    "PCA",
+    "principal component",
+    "eigenvector",
+    "eigenvalue",
+    "Rayleigh quotient",
+    "singular value",
+    "SVD"
+  ],
+  "steps": [
+    {
+      "phase": "goal",
+      "ask": "How would you write the objective and length restriction using the recorded coefficients?",
+      "hints": [
+        "What happens to the score when the original first feature increases by one unit?",
+        "Rewrite the score in terms of the two original features. Which coefficients measure its response to those features?"
+      ],
+      "reference": "Maximise $(a,b)C_y(a,b)^T$. Since $y_1=10x_1$ and $y_2=x_2$ for the original features, the score is $10a x_1+b x_2$. The required constraint is $100a^2+b^2=1$.",
+      "criteria": [
+        "Measure spread in the stated score.",
+        "Constrain the length in the original units, or first convert the data back and use a unit vector there."
+      ],
+      "pitfall": "A unit vector in the recorded coordinates can respond ten times as strongly to one original feature."
+    },
+    {
+      "phase": "method",
+      "ask": "How would you find the best coefficients? Explain whether giving both recorded features unit variance would implement the archive’s rule.",
+      "hints": [
+        "Which transformation undoes only the change in units?",
+        "Compare the factor that restores the original first feature with the factor that would give it variance one."
+      ],
+      "reference": "Recover the covariance in original units by dividing the first row and first column of $C_y$ by 10. Its leading eigenvector maximises variance at fixed original length. Convert those weights back for storage. Equivalently solve a generalised eigenvalue problem with metric $\\operatorname{diag}(100,1)$. Standardising each feature would also remove genuine differences in spread.",
+      "criteria": [
+        "Respect the original metric throughout the optimisation.",
+        "Distinguish undoing a unit conversion from dividing by each feature’s standard deviation."
+      ],
+      "pitfall": "Changing only the diagonal variance leaves the cross term in the wrong units."
+    },
+    {
+      "phase": "work",
+      "ask": "Find the coefficients for the recorded data and their ratio $b/a$. Check the original length.",
+      "hints": [
+        "What covariance do you get after converting the first feature back?",
+        "First find the relative weights in the original units. Which weight must be reduced to apply them to the new file?"
+      ],
+      "reference": "The restored covariance is $\\begin{pmatrix}5&2\\\\2&2\\end{pmatrix}$, with eigenvalues 6 and 1. A leading unit vector is $(2,1)^T/\\sqrt5$. For recorded data use $(a,b)=(1/5,1)/\\sqrt5$, so $b/a=5$ and $100a^2+b^2=4/5+1/5=1$. Reversing both signs is equivalent.",
+      "criteria": [
+        "Find the highest-variance direction in the intended units and convert it to recorded weights.",
+        "Check the required norm and obtain the ratio, allowing either common sign."
+      ],
+      "pitfall": "Multiplying the first weight by ten would apply the format change twice.",
+      "numeric": {
+        "label": "Ratio b/a to three decimals",
+        "expected": 5,
+        "atol": 0.0005
+      }
+    },
+    {
+      "phase": "meaning",
+      "ask": "Suppose a different client actually wants $a^2+b^2=1$ in the new file. Would rescaling your two weights by one common factor still give the best direction?",
+      "hints": [
+        "Can a common factor change the ratio of the two weights?",
+        "Apply the recorded covariance to a vector with your ratio. Does the output lie along the same line?"
+      ],
+      "reference": "No. The old weight direction is $(1,5)^T$, yet $C_y(1,5)^T=(600,30)^T$. These vectors are not parallel, so this direction cannot maximise the new unit-length problem. The client must optimise with the recorded covariance directly.",
+      "criteria": [
+        "Reject common rescaling with a proportionality check or a better unit vector.",
+        "Identify which change in the length constraint affects the optimum."
+      ],
+      "pitfall": "Rescaling a vector can fix its length without correcting its direction."
+    }
+  ],
+  "sources": [
+    {
+      "locator": "original",
+      "skill": "Choose a length constraint that preserves the intended feature units."
+    }
+  ],
+  "verification": "For $100a^2+b^2=1$, subtracting the variance from 6 gives $(10a-2b)^2$. Equality requires $b=5a$. Under the alternate recorded norm, the first axis has variance 500 while the normalised vector in the old direction gives only $750/26$."
+}

@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "id": "linear-flow.transfer",
+  "family": "linear-flow",
+  "role": "transfer",
+  "revision": 1,
+  "area": "dynamical-systems",
+  "skills": [
+    "dynamics",
+    "linear-algebra",
+    "reasoning"
+  ],
+  "mode": "model",
+  "minutes": 5,
+  "scenario": "Two neighbouring tiles cool after a heat pulse. Their temperature offsets from ambient, $u$ and $v$, begin at $(4,1)$ degrees. Each tile's temperature changes at two additive rates in degrees per minute. Air contributes the negative of its own offset. Contact contributes the other tile's offset minus its own. A display shows the direction of $(u,v)$ by rescaling the pair to unit length while it is nonzero. Ignore measurement noise.",
+  "method_terms": [
+    "eigenvalue",
+    "eigenvalues",
+    "eigenvector",
+    "eigenvectors",
+    "diagonalisation",
+    "slow mode",
+    "sum and difference",
+    "symmetric mode",
+    "antisymmetric mode"
+  ],
+  "steps": [
+    {
+      "phase": "goal",
+      "ask": "What limit describes where the display points long after the pulse?",
+      "hints": [
+        "What information does the display discard?",
+        "If both readings become small, how can the display still distinguish their relative sizes and signs?"
+      ],
+      "reference": "Find the limit of $(u,v)/\\sqrt{u^2+v^2}$ as time grows. Finding the ratio together with the signs also determines the displayed unit vector.",
+      "criteria": [
+        "Preserve the relative magnitudes and signs as the pair shrinks.",
+        "Take the limit after rescaling."
+      ],
+      "pitfall": "Rescaling a final zero vector would entail division by zero."
+    },
+    {
+      "phase": "method",
+      "ask": "How would you turn the heat exchange rule into a way to predict this direction? Explain which feature of the coupling helps.",
+      "hints": [
+        "Write the rate of each tile using both the loss to air and the gain through the contact.",
+        "What happens to the contact terms if you track the total offset of both tiles?"
+      ],
+      "reference": "The rates are $\\dot{u}=-2u+v$ and $\\dot{v}=u-2v$. The tiles exchange equal and opposite amounts, so compare the evolution of their total and their difference. Equivalently, resolve the initial pair into the two eigenvectors of this symmetric system.",
+      "criteria": [
+        "Account for coupling in both directions.",
+        "Identify a way to compare decay rates and check which contributions are present."
+      ],
+      "pitfall": "Treating the tiles as isolated preserves their initial ratio and discards the contact effect."
+    },
+    {
+      "phase": "work",
+      "ask": "Derive the limiting display direction and show that the term controlling it is present in this pulse.",
+      "hints": [
+        "Write separate rates for $s=u+v$ and $d=u-v$.",
+        "Rebuild $(u,v)$ from $s$ and $d$. Factor out the slower exponential before normalising."
+      ],
+      "reference": "Adding and subtracting gives $\\dot{s}=-s$ and $\\dot{d}=-3d$. Hence $s=5e^{-t}$ and $d=3e^{-3t}$. The pair is $(s+d,s-d)/2$. Since $s>0$ and $d/s\\to0$, the display approaches $(1,1)/\\sqrt{2}$.",
+      "criteria": [
+        "Derive both rates or equivalent eigendirections.",
+        "Use the nonzero positive coefficient of the slower term and give the unit direction."
+      ],
+      "pitfall": "The slowest rate controls the limit only when its coefficient is nonzero."
+    },
+    {
+      "phase": "meaning",
+      "ask": "Suppose one tile is chilled so the start is now $(4,-4)$. Where will the display point?",
+      "hints": [
+        "Which part of your previous expression vanishes exactly?",
+        "How does the ratio change if the total offset stays zero?"
+      ],
+      "reference": "The total is zero throughout. The pair is $4e^{-3t}(1,-1)$, so the display stays at $(1,-1)/\\sqrt{2}$.",
+      "criteria": [
+        "Eliminate the common contribution using the new data.",
+        "Keep the orientation, including the negative second coordinate."
+      ],
+      "pitfall": "Choosing the same direction for every pulse overlooks cancellation in the initial data."
+    }
+  ],
+  "sources": [
+    {
+      "locator": "original",
+      "skill": "Infer the direction of a decaying signal using the rates actually excited by a thermal pulse."
+    }
+  ],
+  "verification": "For u positive, the ratio r = v/u satisfies r' = 1 − r² by the quotient rule. It increases from 1/4 toward 1, with u remaining positive since its rate is (r − 2)u. Starting at r = −1 instead gives a constant ratio and rate −3."
+}

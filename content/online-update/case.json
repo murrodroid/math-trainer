@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "id": "online-update.case",
+  "family": "online-update",
+  "role": "case",
+  "revision": 1,
+  "area": "mlsp",
+  "skills": ["matrix-calculus", "optimisation", "linear-algebra"],
+  "mode": "derive",
+  "minutes": 5,
+  "scenario": "A microphone’s response drifts as it warms up. Each tick, a chip predicts a reference amplitude as $w^T x$, then receives the true value $d$. It can use the pair once, with time and memory linear in the number of inputs. Error costs grow quadratically, with a unit error costing $0.5$. The chip must adjust each weight in proportion to how strongly it affects this tick’s cost, using a fixed gain of $0.1$.",
+  "method_terms": ["LMS", "least mean squares", "gradient", "gradient descent", "SGD", "steepest descent"],
+  "steps": [
+    {
+      "phase": "goal",
+      "ask": "What cost can the chip measure on each tick to guide a correction? Define your sign convention and which weights it uses.",
+      "hints": [
+        "Which prediction did the chip actually make before the reference arrived?",
+        "What function of the discrepancy treats both signs equally and has the stated cost for a unit error?"
+      ],
+      "reference": "Use $e=d-w^Tx$ with the weights from the original prediction and $L(w)=e^2/2$. This gives one observation of how costly the current rule is. The opposite error sign works if carried through consistently.",
+      "criteria": ["Measure the discrepancy before changing any weights.", "Match both the quadratic penalty and its scale."],
+      "pitfall": "Scoring the prediction after using its target to adjust the weights can conceal the error the chip actually made."
+    },
+    {
+      "phase": "method",
+      "ask": "How would you turn this one pair into a correction? Explain why your approach fits the hardware and why an alternative might fail.",
+      "hints": [
+        "Can the chip revisit earlier pairs or keep a table for every pair of input channels?",
+        "How could a tiny change to just one weight tell you which way to move it?"
+      ],
+      "reference": "Take a step opposite the gradient of this pair’s loss, using the fixed gain. This is an LMS update. The error is shared by every component, so one dot product and one vector correction suffice. A full input correlation matrix needs quadratic storage, and refitting a batch needs old pairs.",
+      "criteria": ["Use the local sensitivity of this loss to choose a downhill direction. An equivalent componentwise argument is valid.", "Explain the linear cost and identify a resource a plausible alternative would need."],
+      "pitfall": "Drift alone does not select an algorithm. The available pair, fixed gain and resource limits constrain this choice."
+    },
+    {
+      "phase": "work",
+      "ask": "Derive the correction and apply it once with $w=(1,-0.5)^T$, $x=(2,1)^T$ and $d=0.5$. What are the new weights?",
+      "hints": [
+        "Differentiate the loss with respect to the error, then the error with respect to each weight.",
+        "Compute one prediction and one signed error. Reuse that same error for every component."
+      ],
+      "reference": "Since $\\nabla_w e=-x$, the loss gradient is $-e x$. The step is $w^+=w+0.1 e x$. Here $w^Tx=1.5$ and $e=-1$, so $w^+=(0.8,-0.6)^T$. The new prediction on that input is $1$, closer to $0.5$.",
+      "criteria": ["Derive the sign and factor from the chosen error and cost.", "Update both entries from the original prediction. Subtracting the prediction-minus-target error times the input gives the same weights."],
+      "pitfall": "Recomputing the error after changing just the first weight gives a different second step.",
+      "numeric": {"label": "Updated first weight to three decimals", "expected": 0.8, "atol": 0.0005}
+    },
+    {
+      "phase": "meaning",
+      "ask": "The chip now fits this tick better. Is a lower cost guaranteed on the next tick? Give a reason or a concrete counterexample.",
+      "hints": [
+        "What does this tick tell you about the next reference value?",
+        "Keep the same input but choose a new reference that favours the earlier prediction."
+      ],
+      "reference": "No. For the same input and a new reference of $1.5$, the old weights give zero cost. The new prediction is $1$, costing $0.125$. Improving one observed pair can hurt a different pair.",
+      "criteria": ["Separate improvement on the current example from future performance.", "Give a valid counterexample or explain how a changing reference can reverse the comparison."],
+      "pitfall": "A lower loss after replaying a known pair measures fit to that pair, while the next prediction uses new information."
+    }
+  ],
+  "sources": [{"locator": "original", "skill": "Derive a constant-gain online correction from one quadratic loss."}],
+  "verification": "Perturb each coordinate by plus and minus one. The centred differences of the loss are 2 and 1, exact for a quadratic. After subtracting 0.1 times those differences the current loss changes from 0.5 to 0.125."
+}

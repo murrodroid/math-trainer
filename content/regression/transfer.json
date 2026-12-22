@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "id": "regression.transfer",
+  "family": "regression",
+  "role": "transfer",
+  "revision": 1,
+  "area": "machine-learning",
+  "skills": [
+    "probability",
+    "linear-algebra",
+    "optimisation"
+  ],
+  "mode": "model",
+  "minutes": 5,
+  "scenario": "A lake survey needs the temperature change per metre of depth. Over the first two metres the mean temperature follows $T(d)=\\alpha+\\beta d$ with an unknown surface temperature. At depths 0, 1 and 2 metres the probes report 10, 14 and 14 degrees Celsius. The first two reports each average four pulses. The deepest probe sent a single pulse. All pulses have independent, zero-mean Gaussian errors with standard deviation 2 degrees. Fit the line that makes these reports most plausible.",
+  "method_terms": [
+    "weighted least squares",
+    "generalised least squares",
+    "WLS",
+    "GLS",
+    "whitening",
+    "inverse variance",
+    "maximum likelihood"
+  ],
+  "steps": [
+    {
+      "phase": "goal",
+      "ask": "What should the fit reward, and which unknowns have to be considered even though the survey wants only one number?",
+      "hints": [
+        "Can you treat the surface report as an exact temperature?",
+        "Which reports would fluctuate less if the survey were repeated?"
+      ],
+      "reference": "Use the joint density of the three reports, or minimise squared discrepancies measured in each report’s own noise units. The slope $\\beta$ is the target, but the intercept $\\alpha$ must also be fitted or eliminated with its uncertainty accounted for.",
+      "criteria": [
+        "Model the reported temperatures and their different precisions.",
+        "Allow both a slope and an uncertain surface temperature."
+      ],
+      "pitfall": "Forcing the line through the surface reading treats a noisy measurement as exact."
+    },
+    {
+      "phase": "method",
+      "ask": "How would you combine the reports into one estimate? Explain how your route uses the pulse counts.",
+      "hints": [
+        "How does the error in an average depend on the number of independent pulses?",
+        "Express the error of one four-pulse report as a sum of four errors divided by four. What happens to its variance?"
+      ],
+      "reference": "A mean of $n$ pulses has variance $4/n$. Independence and Gaussian errors give weighted least squares with relative weights $4,4,1$. Fit the intercept and slope together. Fitting every individual pulse would give the same line because within-depth scatter is constant in the line parameters.",
+      "criteria": [
+        "Derive the precisions from the averaging process.",
+        "Use the weighted line fit or an equivalent elimination of the intercept. Give the deepest probe less influence per report."
+      ],
+      "pitfall": "Using the same weight for every report discards the gain from averaging independent pulses."
+    },
+    {
+      "phase": "work",
+      "ask": "Write the loss or fitting equations, then estimate the temperature rise per metre.",
+      "hints": [
+        "What values does the line predict at the three depths?",
+        "Balance the weighted residuals, then balance those same residuals multiplied by depth."
+      ],
+      "reference": "Minimise $4(10-\\alpha)^2+4(14-\\alpha-\\beta)^2+(14-\\alpha-2\\beta)^2$. Differentiation gives $9\\alpha+6\\beta=110$ and $6\\alpha+8\\beta=84$. Solving gives $\\alpha=94/9$ and $\\beta=8/3$ degrees per metre. Distinct depths and positive weights make the solution unique.",
+      "criteria": [
+        "Set up both equations, or centre depth and temperature using the same weights.",
+        "Recover the slope in degrees per metre. A common positive factor in the loss is harmless."
+      ],
+      "pitfall": "Subtracting the endpoint readings discards the relatively precise middle observation.",
+      "numeric": {
+        "label": "Degrees per metre to three decimals",
+        "expected": 2.6666666666666665,
+        "atol": 0.0005
+      }
+    },
+    {
+      "phase": "meaning",
+      "ask": "The probe logs reveal that each four-pulse average used four copies of one pulse. The three actual pulses are independent. How should the slope change?",
+      "hints": [
+        "Would copying one noisy number four times reduce its uncertainty?",
+        "With equal precision and equally spaced depths, centre the depths at the middle probe."
+      ],
+      "reference": "All three reports now have equal variance. With centred depths $(-1,0,1)$ the fitted slope is $(14-10)/2=2$ degrees per metre. It falls because the deepest reading now carries as much weight as either of the others.",
+      "criteria": [
+        "Remove the precision advantage of copied readings.",
+        "Find the equal-weight slope or give an equivalent geometric calculation."
+      ],
+      "pitfall": "A count of four entries does not establish four independent measurements."
+    }
+  ],
+  "sources": [
+    {
+      "locator": "original",
+      "skill": "Infer precision from the acquisition process and fit a line with an unknown intercept."
+    }
+  ],
+  "verification": "The weighted mean depth is 2/3. The sum of weighted squared depth deviations is 4. The sum of temperatures times weighted depth deviations is 32/3. Their ratio is 8/3. With one independent observation at each depth the ratio becomes 4/2."
+}

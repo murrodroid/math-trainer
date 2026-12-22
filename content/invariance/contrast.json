@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "id": "invariance.contrast",
+  "family": "invariance",
+  "role": "contrast",
+  "revision": 1,
+  "area": "dynamical-systems",
+  "skills": [
+    "dynamics",
+    "reasoning"
+  ],
+  "mode": "prove",
+  "minutes": 5,
+  "scenario": "A cutter must stay on the seam $y=x^2$. A software change reduces the vertical response. The equations are now $\\dot{x}=1+x$ and $\\dot{y}=2x+y$. A test from $(0,0)$ found the right velocity at launch. The supplier says any placement on the seam will work for the whole cut.",
+  "method_terms": [
+    "tangency",
+    "tangent",
+    "chain rule",
+    "invariance",
+    "invariant",
+    "constraint derivative",
+    "counterexample"
+  ],
+  "steps": [
+    {
+      "phase": "goal",
+      "ask": "What would be enough evidence to reject the supplier's guarantee?",
+      "hints": [
+        "What does the guarantee require of each placement?",
+        "If one admissible release leaves the seam for only a short time, can the guarantee still hold?"
+      ],
+      "reference": "It suffices to find one $x_0$ with $y_0=x_0^2$ for which $y(t)\\ne x(t)^2$ at some positive time. This contradicts the claim about every release.",
+      "criteria": [
+        "Start on the seam.",
+        "Show a departure at some later time for at least one such start."
+      ],
+      "pitfall": "A bad cut from a point already off the seam would say nothing about the guarantee."
+    },
+    {
+      "phase": "method",
+      "ask": "How could you use the programmed rates to test the guarantee without tracing a full cut?",
+      "hints": [
+        "What vertical speed would the seam demand at a moving horizontal position?",
+        "Why might testing only $x=0$ miss the effect of the changed term?"
+      ],
+      "reference": "Compare $\\dot{y}$ with the required rate $2x\\dot{x}$ on the seam. A mismatch gives a nonzero derivative of a gap starting at zero, ensuring a departure. Solving an exact trajectory from a chosen point also works.",
+      "criteria": [
+        "Connect the field at a point on the seam to the required motion there.",
+        "Explain why one mismatch is decisive."
+      ],
+      "pitfall": "A matching launch velocity at one point makes that particular test inconclusive."
+    },
+    {
+      "phase": "work",
+      "ask": "Give a concrete starting point and prove the guarantee fails.",
+      "hints": [
+        "Evaluate $\\dot{y}-2x\\dot{x}$ when $y=x^2$.",
+        "Try a starting point with $x$ nonzero. What is the sign of the gap rate?"
+      ],
+      "reference": "On the seam, $\\dot{y}-2x\\dot{x}=2x+x^2-2x(1+x)=-x^2$. At $(1,1)$ the gap $y-x^2$ starts at zero with rate $-1$. It is negative for all sufficiently small positive times. That single cut disproves the guarantee.",
+      "criteria": [
+        "Use a valid starting point and compute the mismatch or a departing trajectory.",
+        "Link a nonzero derivative to an actual departure. Any point with nonzero initial horizontal coordinate works."
+      ],
+      "pitfall": "Substituting the seam equation before differentiating the gap assumes the very tracking you need to test."
+    },
+    {
+      "phase": "meaning",
+      "ask": "What about the launch from $(0,0)$ itself? Is the matching velocity enough to keep this cut on track?",
+      "hints": [
+        "As soon as $x$ becomes positive, could a trajectory still on the seam meet the required velocity?",
+        "Solve the horizontal equation, then ask what the gap rate would have to be if the cutter stayed on the seam."
+      ],
+      "reference": "No. Here $x=e^t-1>0$ for $t>0$. If tracking held over any initial interval, the gap would stay zero there. Yet on the seam its rate would be $-x^2<0$ at every positive time in that interval.",
+      "criteria": [
+        "Use the horizontal motion to leave the exceptional position.",
+        "Explain the contradiction with continued tracking or give an explicit departing solution."
+      ],
+      "pitfall": "An initially flat gap can become negative at higher order in time."
+    }
+  ],
+  "sources": [
+    {
+      "locator": "original",
+      "skill": "Construct a counterexample to a universal tracking guarantee after a rate changes."
+    }
+  ],
+  "verification": "At (−1,1), x stays −1 and y = 2 − exp(t), so even a vertical path supplies a counterexample. At (0,0), x = exp(t) − 1 and y = 2t exp(t) − 2 exp(t) + 2. Thus the gap is 2t exp(t) + 1 − exp(2t), negative for t positive since sinh(t) exceeds t."
+}

@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "id": "linear-flow.case",
+  "family": "linear-flow",
+  "role": "case",
+  "revision": 1,
+  "area": "dynamical-systems",
+  "skills": [
+    "dynamics",
+    "linear-algebra"
+  ],
+  "mode": "derive",
+  "minutes": 5,
+  "scenario": "A camera mount has two alignment errors, $x$ and $y$. After a bump the controller obeys $\\dot{x}=-2x+3y$ and $\\dot{y}=-y$. The operator can skip manual realignment if both errors eventually die away. Assume the model holds for all future times.",
+  "method_terms": [
+    "eigenvalue",
+    "eigenvalues",
+    "eigenvector",
+    "eigenvectors",
+    "diagonalisation",
+    "integrating factor",
+    "triangular system",
+    "matrix exponential"
+  ],
+  "steps": [
+    {
+      "phase": "goal",
+      "ask": "What condition on the motion would qualify a starting pair $(x_0,y_0)$ for automatic recovery?",
+      "hints": [
+        "Is the operator concerned with a single instant or with the eventual behaviour?",
+        "If the errors stop changing at a nonzero offset, is the camera aligned?"
+      ],
+      "reference": "Find all starts for which $(x(t),y(t))\\to(0,0)$ as $t\\to\\infty$. The model need only approach perfect alignment.",
+      "criteria": [
+        "Require both errors to tend to zero, or equivalently their norm to tend to zero.",
+        "Allow any starting pair that meets this condition."
+      ],
+      "pitfall": "A small speed can also mean the mount has stopped at the wrong angle."
+    },
+    {
+      "phase": "method",
+      "ask": "How would you decide this for every possible start? Explain which feature of the equations makes your approach work.",
+      "hints": [
+        "Which errors affect each rate?",
+        "If you knew one error's full time course, what would remain to solve?"
+      ],
+      "reference": "Solve the second equation on its own and use its solution as the input to the first. Alternatively, the matrix is triangular. Its eigenvalues are the diagonal entries, so their signs can tell us whether all starts converge.",
+      "criteria": [
+        "Identify an equation that evolves independently, or justify an equivalent test for the full system.",
+        "Explain how the approach covers arbitrary initial values."
+      ],
+      "pitfall": "A simulation from one starting pair may miss a direction that behaves differently."
+    },
+    {
+      "phase": "work",
+      "ask": "Find the full set of starts that recover. As a check, from $(0,4)$ what is $x$ at $t=\\ln 2$?",
+      "hints": [
+        "Solve for $y(t)$ first. How does it enter the equation for $x$?",
+        "Differentiate $e^{2t}x(t)$ and use the initial value to fix the integration constant."
+      ],
+      "reference": "First $y=y_0e^{-t}$. Then $(e^{2t}x)'=3y_0 e^t$, so $x=(x_0-3y_0)e^{-2t}+3y_0e^{-t}$. Both exponentials vanish, so every pair recovers. From $(0,4)$, $x(\\ln 2)=12(1/2-1/4)=3$.",
+      "criteria": [
+        "Justify recovery for every pair, for example by the two negative eigenvalues $-2,-1$.",
+        "Account for the effect of $y$ on $x$ when computing the check."
+      ],
+      "pitfall": "Solving $\\dot{x}=-2x$ discards the drive from the other axis.",
+      "numeric": {
+        "label": "First error at the stated time, to three decimals",
+        "expected": 3,
+        "atol": 0.0005
+      }
+    },
+    {
+      "phase": "meaning",
+      "ask": "A new stop cuts power if $|x|$ ever exceeds $0.6$. Would starting at $(0,1)$ still be safe?",
+      "hints": [
+        "What can happen before the limiting position is reached?",
+        "Try the time used in the previous check with the new starting pair."
+      ],
+      "reference": "No. At $t=\\ln 2$, the uninterrupted motion would give $x=3(1/2-1/4)=0.75$. The stop must trip even though the controller would eventually realign the camera.",
+      "criteria": [
+        "Exhibit one time over the limit or compute the maximum.",
+        "Distinguish a limit from a bound over the whole motion."
+      ],
+      "pitfall": "Eventual recovery allows a temporary increase in one error."
+    }
+  ],
+  "sources": [
+    {
+      "locator": "original",
+      "skill": "Distinguish long-run decay in a coupled linear system from a bound on a transient."
+    }
+  ],
+  "verification": "The matrix maps (1,0) to −2(1,0) and (3,1) to −(3,1). These independent vectors span the plane. The start (0,4) has coefficients −12 and 4, so the first coordinate at log 2 is −12/4 + 12/2 = 3. Scaling the start by a quarter gives 0.75."
+}

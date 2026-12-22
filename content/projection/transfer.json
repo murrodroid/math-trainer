@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "id": "projection.transfer",
+  "family": "projection",
+  "role": "transfer",
+  "revision": 1,
+  "area": "machine-learning",
+  "skills": [
+    "linear-algebra",
+    "optimisation",
+    "reasoning"
+  ],
+  "mode": "derive",
+  "minutes": 5,
+  "scenario": "A robot can transmit one number to describe a three-axis displacement $x$ in millimetres. Its four equally likely displacements are $p$, $-p$, $q$ and $-q$, where $p=(2,-1,2)^T$ and $q=(1,2,0)^T$. The transmitter sends $s=u^T x$. The receiver reconstructs $su$ using the same fixed unit vector $u$. A missed displacement costs the square of its Euclidean length.",
+  "method_terms": [
+    "PCA",
+    "principal component",
+    "eigenvector",
+    "eigenvalue",
+    "Rayleigh quotient",
+    "singular value",
+    "SVD"
+  ],
+  "steps": [
+    {
+      "phase": "goal",
+      "ask": "Which quantity measures how well the link works across all four movements? State the design constraint.",
+      "hints": [
+        "What vector is missing after reconstruction?",
+        "How should opposite movements contribute to the cost if they are reconstructed equally well?"
+      ],
+      "reference": "Minimise $E[\\|x-(u^Tx)u\\|_2^2]$ subject to $\\|u\\|_2=1$. The expectation averages the four squared errors. Each opposite pair contributes the same cost for either sign.",
+      "criteria": [
+        "Compare each displacement with its reconstruction and average the squared lengths.",
+        "Use one fixed unit vector for all four movements."
+      ],
+      "pitfall": "Averaging the error vectors before squaring gives zero for every direction because opposite displacements cancel."
+    },
+    {
+      "phase": "method",
+      "ask": "How would you search for the best direction? Explain whether choosing the most active of the three physical axes is sufficient.",
+      "hints": [
+        "Which part of each movement can the receiver reproduce exactly?",
+        "Check the angle between the two distinct movement lines. What does it imply for how much of a unit vector can lie along both?"
+      ],
+      "reference": "The reconstruction and the missed part are perpendicular. Minimising error therefore maximises $E[(u^Tx)^2]$. Use the leading eigenvector of the second moment or resolve $u$ along the perpendicular lines of $p$ and $q$. A physical axis ignores the coordinated motion of several components.",
+      "criteria": [
+        "Relate the error to the captured squared length or minimise the error directly.",
+        "Consider arbitrary unit directions and explain the limitation of restricting the search to coordinate axes."
+      ],
+      "pitfall": "The largest individual coordinate need not identify the line that captures the most motion."
+    },
+    {
+      "phase": "work",
+      "ask": "Choose an optimal unit vector and compute the minimum mean squared error in square millimetres. Explain why no tilted direction can improve it.",
+      "hints": [
+        "Find the squared lengths and dot product of the two movement vectors.",
+        "Write the two components of a unit vector along the normalised movement lines. What bound applies to the sum of their squares?"
+      ],
+      "reference": "Since $p^Tq=0$, let $a,b$ be the components of $u$ along $p/3$ and $q/\\sqrt5$. Then $a^2+b^2\\le1$. The captured mean square is $(9a^2+5b^2)/2\\le9/2$, attained by $u=\\pm p/3$. The receiver then misses only the two movements along $q$, so the mean squared error is $5/2$.",
+      "criteria": [
+        "Establish optimality using the bound or the full spectrum of the second moment.",
+        "Give a unit direction up to sign and average the missed costs across all four movements."
+      ],
+      "pitfall": "Five is the cost of each missed movement. Only half the movements incur that cost.",
+      "numeric": {
+        "label": "Error in mm² to three decimals",
+        "expected": 2.5,
+        "atol": 0.0005
+      }
+    },
+    {
+      "phase": "meaning",
+      "ask": "A new route uses the pair $\\pm q$ twice as often as the pair $\\pm p$, with either sign equally likely. Should the robot keep its current direction?",
+      "hints": [
+        "Have the movement lines changed, or only their probabilities?",
+        "Compare each squared length multiplied by the probability of its movement line."
+      ],
+      "reference": "Switch to $u=\\pm q/\\sqrt5$. Its captured mean square is $2\\cdot5/3=10/3$, exceeding $9/3$ along $p$. The same orthogonal decomposition rules out an improvement by tilting.",
+      "criteria": [
+        "Use probabilities 2/3 and 1/3 for the two lines.",
+        "Explain the switch by comparing the weighted squared lengths."
+      ],
+      "pitfall": "Choosing the longest individual movement ignores how often it occurs."
+    }
+  ],
+  "sources": [
+    {
+      "locator": "original",
+      "skill": "Minimise the expected reconstruction cost of a scalar transmission."
+    }
+  ],
+  "verification": "The second moment is $(pp^T+qq^T)/2$. Applying it to p, q and their cross product yields eigenvalues 9/2, 5/2 and 0, respectively. Total power is 7, leaving a minimum error of 5/2. Reweighting the pairs changes the nonzero eigenvalues to 3 and 10/3."
+}

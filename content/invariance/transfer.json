@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "id": "invariance.transfer",
+  "family": "invariance",
+  "role": "transfer",
+  "revision": 1,
+  "area": "dynamical-systems",
+  "skills": [
+    "dynamics",
+    "reasoning"
+  ],
+  "mode": "prove",
+  "minutes": 5,
+  "scenario": "A culture contains two species with nonnegative densities $p$ and $q$, measured in units of the tank capacity. Their model is $\\dot{p}=p(2-2p-q)$ and $\\dot{q}=q(1-2p-q)$. A technician wants to store only $p$ and reconstruct $q$ as $1-p$ whenever the tank starts exactly full. Pure cultures are allowed.",
+  "method_terms": [
+    "invariance",
+    "invariant",
+    "conservation law",
+    "uniqueness",
+    "tangent",
+    "tangency",
+    "logistic equation",
+    "first integral"
+  ],
+  "steps": [
+    {
+      "phase": "goal",
+      "ask": "What must the model guarantee for this compression to be exact and physically meaningful?",
+      "hints": [
+        "What relationship must reconstructed and actual densities maintain?",
+        "What bounds must still hold for a pure culture or a mixture?"
+      ],
+      "reference": "For every $p_0,q_0\\ge0$ with $p_0+q_0=1$, the solution must keep $p+q=1$ and both densities nonnegative for all future times. This includes the two endpoints.",
+      "criteria": [
+        "Require equality for the entire evolution.",
+        "Include the allowed range of both populations and the pure starts."
+      ],
+      "pitfall": "The infinite line with total one also contains impossible negative densities."
+    },
+    {
+      "phase": "method",
+      "ask": "How would you decide this for every mixture, including a tank holding just one species?",
+      "hints": [
+        "Which quantity would signal an error in the reconstruction?",
+        "How do the two rates combine, and what happens to a species' rate if its density reaches zero?"
+      ],
+      "reference": "Find the dynamics of the total and test whether a full tank stays full. Check the boundaries as well. Alternatively, substitute $q=1-p$ into one equation, verify the other, and invoke uniqueness of the smooth model.",
+      "criteria": [
+        "Choose a way to verify compatibility with both equations.",
+        "Account for possible loss of nonnegativity."
+      ],
+      "pitfall": "Substitution in only one equation can force agreement with an incorrect reconstruction."
+    },
+    {
+      "phase": "work",
+      "ask": "Prove or disprove the proposed rule. As a check, find the initial rate of $p$ from $(1/4,3/4)$.",
+      "hints": [
+        "For $s=p+q$, factor the expression for $\\dot{s}$ using $2p+q$.",
+        "Track $1-s$ as a scalar linear equation along the solution. Can a density governed by its own value times a smooth factor change sign?"
+      ],
+      "reference": "Put $s=p+q$. Addition gives $\\dot{s}=(2p+q)(1-s)$. Thus $1-s$ solves a homogeneous linear equation and stays zero from zero. Each density is its initial value times a positive exponential of the integrated growth rate, so both stay nonnegative. They remain bounded in $[0,1]$, hence the smooth solution continues for all future times. On this segment $\\dot{p}=pq$, giving $3/16=0.1875$.",
+      "criteria": [
+        "Prove exact reconstruction, for instance by restricting to the segment and checking both equations.",
+        "Justify nonnegativity, pure starts and continuation for all future time.",
+        "Use the given mixture in the first rate."
+      ],
+      "pitfall": "Showing that the total has zero rate at the initial instant alone would leave later behaviour open.",
+      "numeric": {
+        "label": "Initial rate of the first species to four decimals",
+        "expected": 0.1875,
+        "atol": 0.00005
+      }
+    },
+    {
+      "phase": "meaning",
+      "ask": "The initial total is actually $0.98$, with both species present. How far off is the reconstructed $q$ at the start? Which way does the total move initially?",
+      "hints": [
+        "Compare the true second density with the one the shortcut reports.",
+        "What are the signs of both factors in the rate of the total?"
+      ],
+      "reference": "The shortcut overstates $q$ by $0.02$. The total initially rises because $2p+q>0$ and $1-s>0$. A trend towards a full tank does not remove the initial error.",
+      "criteria": [
+        "Quantify the bias and its sign.",
+        "Use the model to justify the initial change in the total."
+      ],
+      "pitfall": "Growth towards capacity cannot justify imposing exact capacity at the start."
+    }
+  ],
+  "sources": [
+    {
+      "locator": "original",
+      "skill": "Prove that a population model preserves an entire closed segment, including its endpoints."
+    }
+  ],
+  "verification": "For 0 < p₀ < 1 and q₀ = 1 − p₀, let p(t) = p₀ exp(t)/(q₀ + p₀ exp(t)) and q(t) = q₀/(q₀ + p₀ exp(t)). Their derivatives are pq and −pq as required. At either endpoint the field vanishes. The field is polynomial, so the constructed solutions are unique."
+}

@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "id": "regression.case",
+  "family": "regression",
+  "role": "case",
+  "revision": 1,
+  "area": "machine-learning",
+  "skills": [
+    "probability",
+    "optimisation",
+    "linear-algebra"
+  ],
+  "mode": "model",
+  "minutes": 5,
+  "scenario": "A workshop needs a time estimate for each laser cut. A run of $x$ cuts takes $y=\\beta x+\\varepsilon$ seconds, with no setup time. For runs of 1 and 3 cuts the recorded times were 2 and 15 seconds. The recording errors are independent, zero-mean Gaussian variables with known variances 1 and 4 seconds squared, respectively. Choose the rate that makes these recordings most plausible.",
+  "method_terms": [
+    "weighted least squares",
+    "generalised least squares",
+    "WLS",
+    "GLS",
+    "whitening",
+    "inverse variance",
+    "maximum likelihood"
+  ],
+  "steps": [
+    {
+      "phase": "goal",
+      "ask": "What quantity would you optimise over $\\beta$? Explain how the accuracy of each recording enters it.",
+      "hints": [
+        "Would an error of two seconds be equally surprising in both runs?",
+        "How far is each recording from its predicted time, measured in units of its own typical error?"
+      ],
+      "reference": "Maximise the joint density of the two times given $\\beta$. Equivalently, minimise the sum of squared residuals measured in standard deviations. A two-second miss on the noisier run is only one standard deviation.",
+      "criteria": [
+        "Compare each recorded time with the model prediction.",
+        "Account for both noise levels via the joint density or an equivalent objective."
+      ],
+      "pitfall": "Giving every second of error the same penalty treats both recordings as equally precise."
+    },
+    {
+      "phase": "method",
+      "ask": "How would you combine the two runs to estimate the rate? Explain why simply averaging the two observed times per cut might fail.",
+      "hints": [
+        "How does dividing a time by the number of cuts change its uncertainty?",
+        "If a run lasts $x$ cuts, what is the variance of $\\varepsilon/x$?"
+      ],
+      "reference": "Independence lets the Gaussian densities multiply. Taking minus their log gives weighted least squares with each squared time residual divided by its variance. Alternatively, combine the rates with inverse variance weights. Their variances are $1$ and $4/9$, so an equal average wastes precision.",
+      "criteria": [
+        "Derive the weights from the noise model or scale each equation to unit error variance.",
+        "Explain how the run lengths affect the precision of the two rates."
+      ],
+      "pitfall": "Weighting a rate by the precision of its raw time ignores how many cuts the clock timed."
+    },
+    {
+      "phase": "work",
+      "ask": "Write the objective with the observed values. Find the best rate in seconds per cut and check it is a minimum of the loss.",
+      "hints": [
+        "Which recorded time is being compared with three times the unknown rate?",
+        "Set the derivative of the sum of scaled squares to zero. Check the coefficient of the squared rate."
+      ],
+      "reference": "Drop constant terms and minimise $J=(2-\\beta)^2+(15-3\\beta)^2/4$. Setting its derivative to zero gives $4(\\beta-2)+3(3\\beta-15)=0$, so $\\hat\\beta=53/13$ seconds per cut. The second derivative is $13/2>0$.",
+      "criteria": [
+        "Use the stated time variances or equivalent rate weights in ratio $4:9$.",
+        "Find $53/13$ and justify optimality by positive curvature or completing the square."
+      ],
+      "pitfall": "Dividing squared residuals by standard deviations only partly corrects for noise.",
+      "numeric": {
+        "label": "Seconds per cut to three decimals",
+        "expected": 4.076923076923077,
+        "atol": 0.0005
+      }
+    },
+    {
+      "phase": "meaning",
+      "ask": "A clock audit doubles both error standard deviations. Keeping the observed times fixed, what changes about your estimate and its uncertainty?",
+      "hints": [
+        "Does the audit favour either recording over the other?",
+        "Compare the old and new loss functions, then consider the noise in a fixed linear combination of times."
+      ],
+      "reference": "Both variances quadruple. The new loss is $J/4$, so the rate stays the same. The estimator still uses the same combination of independent times, each with four times the variance. Its standard deviation doubles.",
+      "criteria": [
+        "Explain why a common scale leaves the optimum fixed.",
+        "Distinguish the unchanged estimate from its increased uncertainty."
+      ],
+      "pitfall": "Stable fitted values can conceal much wider uncertainty."
+    }
+  ],
+  "sources": [
+    {
+      "locator": "original",
+      "skill": "Fit a through-origin model with unequal recording precision."
+    }
+  ],
+  "verification": "Divide the times by 1 and 3 to get rates 2 and 5. Their independent errors have variances 1 and 4/9. The blend with weight a on the first has variance $a^2+4(1-a)^2/9$, minimised at $a=4/13$. The resulting rate is 53/13."
+}

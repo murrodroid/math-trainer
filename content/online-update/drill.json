@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "online-update.drill",
+  "family": "online-update",
+  "role": "drill",
+  "revision": 1,
+  "area": "mlsp",
+  "skills": ["linear-algebra", "optimisation"],
+  "mode": "calculate",
+  "minutes": 2,
+  "scenario": "A test bench reports the signed excess $q=w^Tx-d$. Its controller uses $w^+=w-0.05qx$. Today’s readings are $x=(3,-1)^T$, $d=0.25$ and the starting weights are $w=(0.5,-0.25)^T$.",
+  "method_terms": ["LMS", "gradient descent"],
+  "steps": [
+    {
+      "phase": "work",
+      "ask": "Find the signed excess and both updated weights after one step. Show the correction before applying it.",
+      "hints": [
+        "What sign does the product of the two negative second entries have?",
+        "Compute the scalar $0.05q$ once. Multiply the entire input vector by it before subtracting."
+      ],
+      "reference": "The prediction is $1.5+0.25=1.75$, so $q=1.5$. The change is $-0.075(3,-1)^T=(-0.225,0.075)^T$. Thus $w^+=(0.275,-0.175)^T$.",
+      "criteria": ["Compute the excess from the initial prediction.", "Apply the signed vector correction to both old weights. A componentwise calculation is equivalent."],
+      "pitfall": "The second input is negative, so subtracting the scaled input moves the second weight towards zero.",
+      "numeric": {"label": "Updated second weight to three decimals", "expected": -0.175, "atol": 0.0005}
+    },
+    {
+      "phase": "meaning",
+      "ask": "A replacement bench reports $e=d-w^Tx$ instead. Which change to the controller preserves the same update, and why?",
+      "hints": [
+        "Compare the two readings for the same prediction.",
+        "Substitute the new reading into the old correction. Which sign changes?"
+      ],
+      "reference": "The replacement reports $e=-q$. Use $w^+=w+0.05 e x$ or negate the reading before passing it to the old controller. Either gives the same displacement.",
+      "criteria": ["Explain the reversal of the signed error.", "Change exactly one sign to preserve the correction."],
+      "pitfall": "Changing only the error convention reverses the correction, moving this prediction further from its target."
+    }
+  ],
+  "sources": [{"locator": "original", "skill": "Carry a residual convention through a two-component update."}],
+  "verification": "The original excess is 1.5. The update must leave the same-input excess multiplied by 1 - 0.05(9 + 1) = 0.5. Substitution gives 3(0.275) + 0.175 - 0.25 = 0.75. The displacement is parallel to the input."
+}

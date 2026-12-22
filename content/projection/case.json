@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "id": "projection.case",
+  "family": "projection",
+  "role": "case",
+  "revision": 1,
+  "area": "machine-learning",
+  "skills": [
+    "linear-algebra",
+    "optimisation",
+    "probability"
+  ],
+  "mode": "model",
+  "minutes": 5,
+  "scenario": "An image archive can keep just one number per image. Each image has a centred two-feature embedding $x$ with covariance $C=\\begin{pmatrix}5&2\\\\2&2\\end{pmatrix}$. Store $s=u^T x$ with $\\|u\\|_2=1$. The archive wants the largest possible average squared spread of scores around their mean.",
+  "method_terms": [
+    "PCA",
+    "principal component",
+    "eigenvector",
+    "eigenvalue",
+    "Rayleigh quotient",
+    "singular value",
+    "SVD"
+  ],
+  "steps": [
+    {
+      "phase": "goal",
+      "ask": "What would you maximise, and what purpose does the limit on the weights serve?",
+      "hints": [
+        "Where is the centre of the scores if both features are centred?",
+        "What would multiplying both weights by ten do to the proposed measure?"
+      ],
+      "reference": "Maximise $\\operatorname{Var}(s)=E[(u^T x)^2]$ over unit vectors. The mean score is zero. Fixing the length forces a choice of direction, since scaling alone could make the spread arbitrarily large.",
+      "criteria": [
+        "Use the variance or an equivalent mean squared score.",
+        "Explain why the scale of the weights must be controlled."
+      ],
+      "pitfall": "The average signed score vanishes in every direction."
+    },
+    {
+      "phase": "method",
+      "ask": "How can the archive find the best weights from these summaries? Explain why keeping the feature with the larger spread could lose information.",
+      "hints": [
+        "What do the two off-diagonal entries tell you about the features?",
+        "Expand the squared score. Which product of the features disappears if you use only one feature?"
+      ],
+      "reference": "The score variance is $u^T C u$. In an orthonormal eigenbasis of the symmetric covariance, this is a weighted average of eigenvalues with weights summing to one. Choose a leading eigenvector. The cross term can reward combining both features. Constrained differentiation or a sharp bound on the quadratic works too.",
+      "criteria": [
+        "Use all the covariance entries to compare directions.",
+        "Justify a route to the maximum and explain what a single feature can miss."
+      ],
+      "pitfall": "A large diagonal entry measures spread along one axis only."
+    },
+    {
+      "phase": "work",
+      "ask": "Give a unit vector that attains the best spread. Calculate the score variance and show why no direction does better.",
+      "hints": [
+        "How do you turn the condition that the covariance maps a vector onto its own line into a scalar equation?",
+        "Set the determinant of the shifted matrix to zero. Use the larger root to find the ratio of the two weights."
+      ],
+      "reference": "The characteristic polynomial is $\\lambda^2-7\\lambda+6$, with roots 6 and 1. Solving $Cu=6u$ gives $u=\\pm(2,1)^T/\\sqrt5$. The variance is 6. Equivalently, for a unit vector, $6-u^TCu=(u_1-2u_2)^2\\geq0$.",
+      "criteria": [
+        "Normalise the weights. Either overall sign works.",
+        "Establish a global bound and attain it."
+      ],
+      "pitfall": "Using the unnormalised vector inflates the variance and breaks the storage rule.",
+      "numeric": {
+        "label": "Maximum score variance to three decimals",
+        "expected": 6,
+        "atol": 0.0005
+      }
+    },
+    {
+      "phase": "meaning",
+      "ask": "The archive must retain at least 80% of the original total variance. Would the best single feature pass? Would your score pass?",
+      "hints": [
+        "What two contributions add to the total spread around the centre?",
+        "Compare the best coordinate variance and your score variance with the sum of both diagonal entries."
+      ],
+      "reference": "The total is $E[\\|x\\|_2^2]=5+2=7$. Keeping the first feature retains $5/7$, about 71%. The combined score retains $6/7$, about 86%, so only the combined score passes.",
+      "criteria": [
+        "Use total variance as the denominator.",
+        "Compare both shares with the threshold, or compare the variances with 5.6."
+      ],
+      "pitfall": "Counting the number of retained coordinates assumes the variance is distributed equally."
+    }
+  ],
+  "sources": [
+    {
+      "locator": "original",
+      "skill": "Find the direction that retains the most spread under a length constraint."
+    }
+  ],
+  "verification": "Take independent centred signs a and b with unit variance. Set $x=((2\\sqrt6 a-b),(\\sqrt6 a+2b))^T/\\sqrt5$. The covariance is C. The proposed score equals $\\sqrt6 a$ up to sign, leaving variance 1 along the perpendicular direction."
+}

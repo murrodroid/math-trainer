@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "id": "online-update.transfer",
+  "family": "online-update",
+  "role": "transfer",
+  "revision": 1,
+  "area": "mlsp",
+  "skills": ["linear-algebra", "matrix-calculus", "optimisation", "reasoning"],
+  "mode": "model",
+  "minutes": 5,
+  "scenario": "A robot estimates the torque needed to hold a tray by adding each pocket’s force times its estimated lever arm. The tray shifts in the gripper, changing the true arms. After each lift the drive reports only how much the estimate exceeded the required torque, with negative values for shortfalls. The robot retains just the arm estimates between lifts. It can scan the current forces once more before discarding them. The penalty is quadratic in the mismatch and equals $0.5$ for a unit discrepancy.",
+  "method_terms": ["LMS", "least mean squares", "stochastic gradient", "gradient descent", "SGD", "chain rule"],
+  "steps": [
+    {
+      "phase": "goal",
+      "ask": "Write a loss for one lift in terms of the estimated arms, forces and required torque. Can the robot score it without receiving that torque separately?",
+      "hints": [
+        "What does each loaded pocket contribute to the total estimate?",
+        "Which difference is already available in the drive’s report?"
+      ],
+      "reference": "Let $a$ be the estimated arms, $f$ the forces and $T$ the required torque. The drive reports $q=a^Tf-T$. The cost $q^2/2$ can be computed directly from that report.",
+      "criteria": ["Express the estimate as a sum of products and identify the signed discrepancy.", "Use the specified penalty scale and explain why the report suffices."],
+      "pitfall": "Subtracting the report from the estimated torque reconstructs the required torque. Squaring that value would penalise heavy loads even with perfect predictions."
+    },
+    {
+      "phase": "method",
+      "ask": "Propose a way to adjust each arm after one lift. Why does it fit the memory limit, and why might fitting all previous lifts be a poor choice?",
+      "hints": [
+        "Which pockets could have influenced the discrepancy on this lift?",
+        "If one estimated arm moved a tiny distance, how much would the torque estimate move? Which sign would help?"
+      ],
+      "reference": "Use the dependence of torque on each arm to take a downhill step on this lift’s penalty. The same signed excess drives each correction, so one pass through the forces suffices. A batch refit requires old data or extra statistics and can give stale loads too much influence as the grip shifts.",
+      "criteria": ["Relate the adjustment to both the reported sign and each pocket’s force. A justified scaled or normalised downhill step is valid.", "Explain the single-pass memory use and a limitation of a historical fit."],
+      "pitfall": "Moving every arm equally changes the estimates of empty pockets even though this lift gives no information about them."
+    },
+    {
+      "phase": "work",
+      "ask": "For a test lift, move each estimate by minus $0.1$ times its partial derivative of the penalty. With $a=(0.6,0.2,0.3)^T$, $f=(2,0,1)^T$ and reported excess $0.5$, find the new arms and check the new excess on this load.",
+      "hints": [
+        "How fast does the excess change with one arm while the actual required torque stays fixed?",
+        "Use the change in estimated torque to update the reported excess. You need no new measurement."
+      ],
+      "reference": "For arm $i$, the derivative is $q f_i$ because the report is estimate minus requirement. Thus $a^+=a-0.1qf=(0.5,0.2,0.25)^T$. Estimated torque falls by $0.1(2)+0.05(1)=0.25$, leaving excess $0.25$.",
+      "criteria": ["Derive the direction using the report’s sign and the force in each pocket.", "Compute all three arms and check the new excess, directly or by reconstructing the required torque."],
+      "pitfall": "Adding the reported excess times the force would increase an overestimate.",
+      "numeric": {"label": "Updated third arm to three decimals", "expected": 0.25, "atol": 0.0005}
+    },
+    {
+      "phase": "meaning",
+      "ask": "The first and third pockets are always loaded in the ratio $2:1$. Can accurate torque predictions on these lifts establish both lever arms separately? Explain how to test them.",
+      "hints": [
+        "Which combination of the two arms is multiplied by the third pocket’s force?",
+        "Can you increase one arm and decrease the other while preserving every observed prediction?"
+      ],
+      "reference": "No. Those loads expose only $2a_1+a_3$ for the pair. Adding $h$ to the first arm and subtracting $2h$ from the third leaves every prediction unchanged. Vary their load ratio with the middle pocket empty and the grip fixed to separate the two effects.",
+      "criteria": ["Show the ambiguity with a combination of coefficients or two indistinguishable settings.", "Propose independent loading patterns under a fixed grip. Testing each pocket alone also works."],
+      "pitfall": "Changing only the total load repeats the same constraint and cannot separate the individual arms."
+    }
+  ],
+  "sources": [{"locator": "original", "skill": "Recover an online correction from signed feedback and identify uninformative load patterns."}],
+  "verification": "The original estimate is 1.5, so the hidden requirement is 1. The updated estimate is 1.25, reducing the penalty from 0.125 to 0.03125. The perturbation (0.01, 0, -0.02) has zero dot product with every force vector of the form (2t, u, t)."
+}

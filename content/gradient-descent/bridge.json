@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "id": "gradient-descent.bridge",
+  "family": "gradient-descent",
+  "role": "bridge",
+  "revision": 1,
+  "area": "machine-learning",
+  "skills": [
+    "optimisation",
+    "matrix-calculus",
+    "reasoning"
+  ],
+  "mode": "model",
+  "minutes": 3,
+  "scenario": "A training script takes one plain gradient descent step per batch. For eight examples, the old loss was the mean of the eight individual losses. A rewrite sums them instead. Both versions use the same examples, starting weights and learning rate $0.04$. There is no penalty term or momentum.",
+  "method_terms": [
+    "gradient descent",
+    "step size",
+    "learning rate"
+  ],
+  "steps": [
+    {
+      "phase": "work",
+      "ask": "The update points in the right direction but training now overshoots. What changed about the step? Which learning rate would reproduce the original update?",
+      "hints": [
+        "Do the minimiser and the gradient respond in the same way when the entire loss is multiplied by a positive constant?",
+        "Compare the two gradients at the same weights. Which product must stay fixed for the parameter change to match?"
+      ],
+      "reference": "The summed loss is eight times the mean, so its gradient is eight times as large. Any nonzero step points the same way but travels eight times as far. Use $0.04/8=0.005$ with the sum to reproduce the original step.",
+      "criteria": [
+        "Link the aggregation rule to the gradient scale.",
+        "Compensate with the reciprocal change in learning rate, or restore the original averaging."
+      ],
+      "pitfall": "An unchanged minimiser does not imply the same behaviour from a finite step."
+    },
+    {
+      "phase": "meaning",
+      "ask": "The last batch has only two examples. If the rewrite still uses $0.005$, how large is its update compared with the original mean-based update on those two examples?",
+      "hints": [
+        "Which batch size determines the relation between the two gradients on this step?",
+        "Compare twice the new learning rate with the old one."
+      ],
+      "reference": "The new update is one quarter of the old one because $2\\cdot0.005/0.04=1/4$. For an exact match, use $0.02$ on this batch or return to batch means at $0.04$.",
+      "criteria": [
+        "Use the actual batch size.",
+        "Obtain the factor of one quarter or an equivalent comparison of step formulas."
+      ],
+      "pitfall": "Dividing every sum by the usual batch size underweights a shorter final batch."
+    }
+  ],
+  "sources": [
+    {
+      "locator": "original",
+      "skill": "Relate aggregation of per-example losses to gradient step length."
+    }
+  ],
+  "verification": "For identical individual losses $w^2/2$ at $w=1$, the old update reaches 0.96. Summing eight terms at rate 0.04 reaches 0.68. Rate 0.005 reaches 0.96 with eight terms and 0.99 with two."
+}
