@@ -7,7 +7,7 @@ from playwright.sync_api import expect
 @pytest.fixture
 def page(local_page, server):
     page = local_page
-    page.goto(server)
+    page.goto(server + "/session")
     button(page, "Start 10 minutes").click()
     expect(button(page, "I have an answer")).to_be_visible()
     return page

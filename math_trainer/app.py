@@ -3,11 +3,14 @@ from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
 
+from fastapi import Request
 from nicegui import ui
 
+from . import hub
 from .items import load_bank
 from .practice import Event, advance, learner_view
-from .store import Stale, Store
+from .review import choose, quick_items
+from .store import Session, Stale, Store
 from .ui import render_attempt
 from .validate import validate_bank
 
@@ -31,6 +34,7 @@ def main() -> None:
     if errors := validate_bank(bank):
         parser.error("\n".join(errors))
     store = Store(args.db)
+    guided = quick_items(bank)
 
     def end(session):
         try:
@@ -39,25 +43,56 @@ def main() -> None:
             pass
         ui.navigate.to("/")
 
+    def launch(family, role):
+        item = guided[f"{family}.{role}"]
+        try:
+            store.begin(item.area, item.minutes, now(), item=item, quick=True)
+        except Stale:
+            ui.notify("Resume or end your current session first.")
+            return
+        ui.navigate.to("/practice")
+
+    def begin(area, minutes):
+        stamp = now()
+        item = choose(bank, store.history(), Session(area, minutes), stamp)
+        if not item:
+            ui.navigate.reload()
+            return
+        try:
+            store.begin(area, minutes, stamp, item=item)
+        except Stale:
+            ui.navigate.reload()
+            return
+        ui.navigate.to("/practice")
+
     @ui.page("/")
-    def home():
+    @ui.page("/concepts")
+    @ui.page("/trainer")
+    @ui.page("/learn")
+    @ui.page("/session")
+    def home(request: Request, topic: str = ""):
+        path = request.url.path
         style()
-        session = store.resume()
-
-        def begin():
-            try:
-                store.begin(None, 10, now(), item=bank["filter-fit.case"])
-            except Stale:
-                pass
-            ui.navigate.to("/practice")
-
-        with ui.element("main").classes("sheet"):
-            ui.html("Math Trainer", tag="h1")
-            if session and session.attempt.screen != "finished":
-                ui.button("Resume", on_click=lambda: ui.navigate.to("/practice")).props("no-caps")
-                ui.button("End session", on_click=lambda: end(session)).props("flat no-caps")
+        with ui.element("main").classes("hub"):
+            hub.header(path)
+            pending = hub.resume(store.resume(), end)
+            if path == "/session":
+                with ui.element("section").classes("sheet schedule"):
+                    hub.scheduled(bank, store.history(), now, begin, pending)
             else:
-                ui.button("Start 10 minutes", on_click=begin).props("no-caps")
+                hub.catalogue(path, guided, launch, topic)
+
+    @ui.page("/learn/{key}")
+    def learn(key: str):
+        style()
+        with ui.element("main").classes("hub"):
+            hub.header("/learn")
+            hub.resume(store.resume(), end)
+            if key not in hub.LESSONS or f"{key}.bridge" not in guided or f"{key}.drill" not in guided:
+                ui.label("Lesson unavailable.")
+                ui.link("Browse lessons", "/learn")
+                return
+            hub.lesson(key, launch)
 
     @ui.page("/practice")
     def practice():
@@ -89,7 +124,20 @@ def main() -> None:
                     return
                 display.refresh()
 
+            def another():
+                stamp = now()
+                following = choose(bank, store.history(), current, stamp)
+                if following:
+                    try:
+                        store.another(current, following, stamp)
+                    except Stale:
+                        pass
+                ui.navigate.reload()
+
             render_attempt(learner_view(item, current.attempt), dispatch)
+            if current.attempt.screen == "finished":
+                with ui.element("section").classes("sheet follow-up"):
+                    hub.follow_up(current, bank, store.history(), now(), another, launch)
             with ui.row().classes("sheet actions"):
                 if current.attempt.screen != "finished":
                     ui.button("Save and leave", on_click=lambda: ui.navigate.to("/")).props("flat no-caps")
