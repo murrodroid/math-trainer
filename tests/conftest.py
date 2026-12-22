@@ -80,6 +80,12 @@ def local_page(browser):
             route.continue_()
 
     context.route("**/*", local_only)
-    yield page
-    context.close()
+    try:
+        yield page
+        # A URL can change before NiceGUI finishes serving the new page's assets.
+        # Let those requests finish before disconnecting Chromium from the server.
+        for tab in context.pages:
+            tab.wait_for_load_state("networkidle", timeout=5000)
+    finally:
+        context.close()
     assert not external

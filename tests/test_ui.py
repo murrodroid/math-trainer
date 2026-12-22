@@ -5,7 +5,7 @@ from playwright.sync_api import expect
 
 
 @pytest.fixture
-def page(local_page, server):
+def page(server, local_page):
     page = local_page
     page.goto(server + "/session")
     button(page, "Start 10 minutes").click()

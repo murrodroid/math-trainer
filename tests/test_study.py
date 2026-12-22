@@ -85,6 +85,8 @@ def test_next_steps_and_paper(server, local_page):
     assert "correct on the first try" not in page.locator("main").inner_text()
     page.get_by_role("button", name="Next quiz").click()
     expect(page).to_have_url(server + "/quizzes/state-and-horizon")
+    expect(page.get_by_role("heading", name="Build a Markov state")).to_be_visible()
+    expect(page.get_by_text("Question 1 of 3")).to_be_visible()
 
 
 def test_quiz_links():
@@ -180,6 +182,9 @@ def test_browse_and_open_path(server, local_page):
     page.get_by_role("link", name="Search the quiz library").click()
     expect(page.get_by_role("searchbox")).to_have_value("svd")
     expect(page.get_by_text("Singular values and lost information")).to_be_visible()
+    page.wait_for_load_state("networkidle")
     page.goto(server + "/?topic=counting")
     page.get_by_role("button", name="Quiz", exact=True).click()
     expect(page).to_have_url(server + "/quizzes/graph-walks?topic=counting")
+    expect(page.get_by_role("heading", name="Walks and reachable endpoints")).to_be_visible()
+    expect(page.get_by_text("Question 1 of 3")).to_be_visible()
