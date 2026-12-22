@@ -37,6 +37,10 @@ TOPICS = {
         "Logistic regression", "ssid_chart",
         "Translate a linear score into a probability and measure the cost of a confident mistake.",
         "Compare two equally accurate classifiers", "Calculate log loss and its derivative"),
+    "risk-decision": Topic(
+        "Decision costs", "balance",
+        "Use a predicted probability and the costs of two mistakes to choose an action.",
+        "Compare accuracy with time saved", "Find the cutoff for merging records"),
     "filter-fit": Topic(
         "Linear filters", "graphic_eq",
         "Combine noisy measurements to recover a signal using their shared variation.",
@@ -82,6 +86,7 @@ RELATED = {
     "projection": "svd",
     "regression": "orthogonal-fit",
     "logistic-regression": "decision-costs",
+    "risk-decision": "decision-costs",
     "filter-fit": "covariance-and-prediction",
     "online-update": "shared-features",
     "linear-flow": "ode-modes",
@@ -96,6 +101,10 @@ RELATED = {
 # Other quizzes which directly rehearse the decision in a reserved transfer.
 EXTRA_GUIDANCE = {
     "projection": ("spectrum", "distance-and-features", "latent-semantics"),
-    "filter-fit": ("conditional-means",),
-    "regression": ("likelihood-and-loss", "averages-and-approximation", "tail-bounds", "curvature"),
+    "filter-fit": ("conditional-means", "gaussian-conditioning"),
+    "regression": ("likelihood-and-loss", "averages-and-approximation", "tail-bounds",
+                   "metric-fit", "shared-noise", "line-fit"),
+    "risk-decision": ("outcome-mass",),
+    "linear-flow": ("spectrum", "jordan-chains", "oscillators"),
+    "online-update": ("shared-gradients",),
 }

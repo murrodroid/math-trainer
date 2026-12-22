@@ -1,9 +1,11 @@
 import os
+import signal
 import socket
 import subprocess
 import sys
 import time
 from contextlib import contextmanager
+from tempfile import TemporaryFile
 from urllib.parse import urlparse
 
 import pytest
@@ -17,12 +19,15 @@ def running_server(db):
         port = sock.getsockname()[1]
     command = [sys.executable, "-m", "math_trainer.app", "--no-browser", "--port", str(port),
                "--db", str(db)]
-    env = {**os.environ, "NICEGUI_SCREEN_TEST_PORT": str(port)}
-    with subprocess.Popen(command, env=env) as process:
+    env = dict(os.environ, PYTHONUNBUFFERED="1")
+    env.pop("PYTEST_CURRENT_TEST", None)  # Exercise the normal terminal startup and shutdown.
+    with TemporaryFile(mode="w+") as log, subprocess.Popen(
+            command, env=env, stdout=log, stderr=subprocess.STDOUT) as process:
         try:
             for _ in range(150):
                 if process.poll() is not None:
-                    pytest.fail("Practice server exited before startup")
+                    log.seek(0)
+                    pytest.fail(log.read())
                 try:
                     with socket.create_connection(("127.0.0.1", port), timeout=.2):
                         break
@@ -32,8 +37,19 @@ def running_server(db):
                 pytest.fail("Practice server did not start")
             yield f"http://127.0.0.1:{port}"
         finally:
-            process.terminate()
-            process.wait(timeout=10)
+            if process.poll() is None:
+                process.send_signal(signal.SIGINT)
+                try:
+                    process.wait(timeout=10)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+                    process.wait()
+                    raise
+        log.seek(0)
+        output = log.read()
+        assert process.returncode == 0, output
+        assert "Traceback" not in output and "KeyboardInterrupt" not in output, output
+        assert "Ctrl+C" in output and "Progress saved" in output, output
 
 
 @pytest.fixture
@@ -52,7 +68,8 @@ def browser():
 
 @pytest.fixture
 def local_page(browser):
-    page = browser.new_page()
+    context = browser.new_context()
+    page = context.new_page()
     external = []
 
     def local_only(route):
@@ -62,7 +79,7 @@ def local_page(browser):
         else:
             route.continue_()
 
-    page.route("**/*", local_only)
+    context.route("**/*", local_only)
     yield page
-    page.close()
+    context.close()
     assert not external

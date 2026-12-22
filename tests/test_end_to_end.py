@@ -22,6 +22,7 @@ def test_restart_after_hint(tmp_path, local_page):
         expect(page.get_by_label("Scratchpad")).to_have_value("")
         assert b"a private note" not in path.read_bytes()
         page.get_by_role("button", name="End session").click()
+        page.get_by_role("button", name="Abandon exercise").click()
         expect(page.get_by_role("heading", name="Choose a topic")).to_be_visible()
 
 

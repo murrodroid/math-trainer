@@ -74,4 +74,13 @@ Three reviewers each examined two proposals independently of the authors. Round 
 | 3 and 4 | Cover all search outcomes, accessible quiz titles, returning to a paper task and first-question givens. Keep help and correctness distinct after restarting. |
 | 5 and 6 | Use the scheduler for repair advice. Account for a quiz with no successor and require a decision reversal, a tied cost and a different representation on transfer. |
 
-The initial review concerns and approvals are design judgements. The implementation and tests must still establish the behaviour.
+## Implementation checks
+
+- [x] [Home and review timing](../../../tests/test_review.py) cover competing priorities, empty sessions, delayed guidance and the first transfer. [Restart tests](../../../tests/test_shutdown.py) interrupt the actual server.
+- [x] [Practice flows](../../../tests/test_learning_flow.py) cover the first move, both abandonment prompts, a previously opened tab and unrelated reading.
+- [x] The same browser tests walk both prerequisite routes at phone width, reload each step and return to the intended paper task.
+- [x] [Quiz tests](../../../tests/test_study.py) cover accessible titles, retries, incorrect choices and paper comparison. Help and results persist across restarts.
+- [x] Guided follow-ups use saved outcomes and the live schedule. Browser checks cover a final quiz without a successor, no available mixed exercise and a pending attempt.
+- [x] [Decision costs](../../../tests/test_risk_content.py) has independent calculations and a scheduled transfer. A separate [curriculum audit](../../curriculum-audit.md) expanded the library from 80 to 126 quizzes.
+
+An independent implementation review requested fixes to progress visibility, quiz titles, guidance across tabs and unavailable recommendations. The reviewer approved all six changes after those revisions.

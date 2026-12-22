@@ -1,5 +1,95 @@
 [
   {
+    "id": "penalty-step",
+    "title": "Switch from mean loss to sum with a fixed penalty",
+    "source": "02451 weeks 5, 8",
+    "idea": "With $n$ samples, replacing the mean data loss by its sum multiplies the data gradient by $n$. An unchanged regularisation penalty keeps its own gradient. Track these terms separately before adjusting the learning rate.",
+    "example": "For three samples, suppose the mean data gradient is 2 and the penalty gradient is $-2$. Their sum is zero. Summing the data losses gives total gradient $3(2)-2=4$. A stationary point for the first objective can move under the second.",
+    "questions": [
+      {
+        "ask": "A batch of eight gives a mean data gradient $g$ and penalty gradient $p$. Replace the mean data loss by a sum but keep the same penalty once per batch. What is the new gradient?",
+        "choices": [
+          "$8(g+p)$",
+          "$g+8p$",
+          "$8g+p$"
+        ],
+        "answer": 2,
+        "why": "The sum of eight data gradients is eight times their mean. The penalty still contributes $p$ once.",
+        "hint": [
+          "How many times does the revised objective contain the penalty?",
+          "Which part of the objective previously divided by eight?",
+          null
+        ]
+      },
+      {
+        "ask": "A constant model predicts $w$ for targets 4 and 8. The loss is the sum of half squared errors plus one fixed penalty $w^2/2$. Starting at $w=2$, what is the new weight after one gradient descent step of size 0.1?",
+        "answer": 2.6,
+        "why": "At 2 the gradient is $(2-4)+(2-8)+2=-6$. The new value is $2-0.1(-6)=2.6$. The penalty pulls back towards zero.",
+        "hint": "Add both signed prediction errors and differentiate the penalty once. Subtract the scaled total from the old weight."
+      },
+      {
+        "ask": "A gradient step subtracts $\\eta(g+p)$, where $\\eta>0$, $g$ is the mean data gradient and $p$ is the penalty gradient. Four data losses are now summed with the same penalty added once. Can a single new learning rate reproduce the old updates for every possible pair of gradients?",
+        "choices": [
+          "Yes, use $\\eta/4$.",
+          "No, matching the two contributions requires incompatible rates.",
+          "Yes, use $4\\eta$."
+        ],
+        "answer": 1,
+        "why": "The data term requires $\\eta/4$ and the penalty term requires $\\eta$. With no penalty the first adjustment would work. Scaling the penalty by four as well would also restore equivalence at $\\eta/4$.",
+        "hint": [
+          "Try a zero data gradient and a nonzero penalty gradient.",
+          null,
+          "Try a zero penalty gradient. How large is the new data gradient already?"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "outcome-mass",
+    "title": "From individual outcomes to events",
+    "source": "Pitman §§1.1, 1.3, 3.1–3.2",
+    "idea": "Assign probabilities to the distinct outcomes first. A label collects the mass of all outcomes that carry it. For overlapping events, add each outcome in their union once. Equal chances for individual outcomes can produce unequal chances for labels.",
+    "example": "A dial stops on sectors A, B and C with probabilities 0.1, 0.3 and 0.6. A and B pay one token each. C pays two. The chance of one token is $0.1+0.3=0.4$, so the two possible payouts have different chances. Its expected payout is $1(0.4)+2(0.6)=1.6$ tokens.",
+    "questions": [
+      {
+        "ask": "Record two coin tosses in order, writing H for heads and T for tails. Which list separates all possible histories into mutually exclusive individual outcomes?",
+        "choices": [
+          "At least one H, at least one T",
+          "HH, HT, TH, TT",
+          "Two heads, one head, zero heads"
+        ],
+        "answer": 1,
+        "why": "Each pair gives one ordered record. Both HT and TH have one head, so grouping by the number of heads merges two outcomes.",
+        "hint": [
+          "Where does the history HT belong in that list?",
+          null,
+          "Do HT and TH have different records when order matters?"
+        ]
+      },
+      {
+        "ask": "Route A handles 60% of parcels and B the remaining 40%. Inspectors flag half of A’s parcels and a quarter of B’s. Each flagged parcel takes 3 minutes to process and each other parcel takes 1 minute. What is the expected processing time in minutes?",
+        "answer": 1.8,
+        "why": "The three-minute outcomes have total probability $0.6(0.5)+0.4(0.25)=0.4$. The other outcomes have mass $0.6$, giving $3(0.4)+1(0.6)=1.8$ minutes.",
+        "hint": "Group the route outcomes by processing time, then weight each time by its probability."
+      },
+      {
+        "ask": "A spinner has four equally likely numbered stops. Red covers stops 1 and 2. A star marks stops 2 and 3. The star on 2 moves to 4. How does the chance of red or a star change?",
+        "choices": [
+          "It rises by $1/4$.",
+          "It stays the same.",
+          "It falls by $1/4$."
+        ],
+        "answer": 0,
+        "why": "Initially the union contains stops 1, 2 and 3. Stop 2 stays red and stop 4 gains a star. The union now covers all four.",
+        "hint": [
+          null,
+          "Compare the overlap before and after the move.",
+          "Does stop 2 lose its red label when the star moves?"
+        ]
+      }
+    ]
+  },
+  {
     "id": "event-dependence",
     "title": "What changes after a flag?",
     "source": "Pitman §§1.3–1.6",
@@ -73,7 +163,7 @@
         "hint": "List both orders that give one green token. Update the bag after the first draw."
       },
       {
-        "ask": "A bag has two marked and four plain tokens. What happens to the chance of two marked draws if you replace and reshuffle the first token before drawing again?",
+        "ask": "A bag has two marked and four plain tokens. Draw twice uniformly without replacement. How does the chance of two marked draws change if you instead replace and reshuffle the first token before drawing again?",
         "choices": [
           "It falls because more tokens are available.",
           "It stays the same because the first draw is unchanged.",
@@ -135,6 +225,96 @@
     ]
   },
   {
+    "id": "success-counts",
+    "title": "Wait for the third success",
+    "source": "Pitman §3.4",
+    "idea": "On independent trials with the same success probability, the geometric waiting time counts trials through the first success. The negative binomial waiting time through success number $r$ must end in success, with exactly $r-1$ successes among the preceding trials.",
+    "example": "In independent tosses of a fair coin, the second head occurs on toss four for HTTH, THTH or TTHH. These are three of the sixteen equally likely four-toss histories. HHTT has two heads but reaches the target too early.",
+    "questions": [
+      {
+        "ask": "A machine tests parts until the third pass. Its log shows two failures by the time it stops. How many tests did it run, counting the final pass?",
+        "choices": [
+          "Two",
+          "Three",
+          "Five"
+        ],
+        "answer": 2,
+        "why": "Three passes and two failures account for all five tests. The last pass counts as a trial.",
+        "hint": [
+          "The failed tests account for only one type of outcome.",
+          "The stopping target counts passes. Which other tests took place?",
+          null
+        ]
+      },
+      {
+        "ask": "Each independent transmission succeeds with probability 0.4. What is the probability that the third success occurs on transmission five? Give three decimal places.",
+        "answer": 0.13824,
+        "why": "The fifth transmission must succeed. Choose the two earlier successes among the first four in six ways. Each history has probability $0.4^3(0.6)^2$, so the total is $6(0.4)^3(0.6)^2=0.13824$.",
+        "hint": "Reserve the last transmission. Count the placements of the required earlier successes."
+      },
+      {
+        "ask": "A player now needs four wins in independent games with constant win probability strictly between 0 and 1. Given two wins in the first five games, what is the earliest game on which the player could finish?",
+        "choices": [
+          "Game 6",
+          "Game 9",
+          "Game 7"
+        ],
+        "answer": 2,
+        "why": "Two wins remain. Winning games 6 and 7 has positive probability. The waiting time through two more wins follows a negative binomial distribution.",
+        "hint": [
+          "Could the next game alone supply all the missing wins?",
+          "How many wins have already been banked?",
+          null
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rare-counts",
+    "title": "Compare approximations for rare counts",
+    "source": "Pitman §§2.2, 2.4, 3.5",
+    "idea": "For $n$ independent trials with the same success probability $p$, the binomial count is exact. For small $p$ and large $n$, compare a Poisson count of mean $np$ with a normal approximation of variance $np(1-p)$ and the same mean. Near zero, a symmetric curve can miss the skew.",
+    "example": "Among 200 independent parts with defect probability $0.005$, the exact chance of no defects is $0.995^{200}\\approx0.367$. Poisson gives $e^{-1}\\approx0.368$. The continuity-corrected normal estimate uses the area below $0.5$, about $0.308$.",
+    "questions": [
+      {
+        "ask": "Which shift best supports a Poisson approximation for the number of faulty scans, with mean two in each case?",
+        "choices": [
+          "2,000 independent scans with fault probability 0.001 each",
+          "Four independent scans with fault probability 0.5 each",
+          "2,000 scans that all fail together with probability 0.001"
+        ],
+        "answer": 0,
+        "why": "Many independent trials with a small common fault probability support the approximation. The four-scan count is tightly bounded and the batch count has only two possible values.",
+        "hint": [
+          null,
+          "How rare is a fault on any one of the four scans?",
+          "What counts can occur when every fault arrives in the same batch?"
+        ]
+      },
+      {
+        "ask": "Each of 100 independent tags has probability 0.01 of being unreadable. Using the exact count law, what is the probability that at least two are unreadable? Give three decimal places.",
+        "answer": 0.26423802107704375,
+        "why": "Zero failures have probability $0.99^{100}$. One has probability $100(0.01)0.99^{99}$. Subtract both from one to get about $0.264$.",
+        "hint": "Start from the two excluded counts. How many ways can just one tag fail?"
+      },
+      {
+        "ask": "In $n=1000$ independent trials with success probability $p=0.0001$, the binomial probability of zero successes and its Poisson approximation with mean $np$ both round to 0.905. Which is larger before rounding? You may use $1-p<e^{-p}$ for $0<p<1$.",
+        "choices": [
+          "The probabilities are equal.",
+          "The Poisson estimate is larger.",
+          "The binomial probability is larger."
+        ],
+        "answer": 1,
+        "why": "Zero successes has probability $(1-p)^n$ under the binomial model. The Poisson estimate is $e^{-np}$. Raising the given inequality to the power $n$ gives $(1-p)^n<e^{-np}$. The difference is about $0.0000045$.",
+        "hint": [
+          "What can rounding hide when two probabilities are very close?",
+          null,
+          "Does taking a positive integer power reverse the inequality between these positive numbers?"
+        ]
+      }
+    ]
+  },
+  {
     "id": "waiting-times",
     "title": "Waiting for the next arrival",
     "source": "Pitman §§3.4–3.5, 4.2–4.3",
@@ -180,6 +360,51 @@
     ]
   },
   {
+    "id": "hazard",
+    "title": "Failure rates among survivors",
+    "source": "Pitman §§4.2–4.3 and 02405 course description",
+    "idea": "For a continuous lifetime $T$ with density $f$, survival is $S(t)=P(T>t)$. Among survivors, the chance of lasting another $u$ is $S(t+u)/S(t)$ when $S(t)>0$. The hazard $f(t)/S(t)$ measures the instantaneous failure rate per unit time among those survivors.",
+    "example": "At age six months, 80% of bulbs survive and the lifetime density is 0.04 per month. The hazard is $0.04/0.8=0.05$ per month. Over the next 0.1 month, a nearly constant rate gives a failure probability of roughly $0.005$ among surviving bulbs.",
+    "questions": [
+      {
+        "ask": "A continuous failure model gives a hazard of 1.4 per year at age two years. What does 1.4 describe?",
+        "choices": [
+          "The probability of failing by age two",
+          "The probability of failing between ages two and three",
+          "The instantaneous annualised failure rate among units still working at age two"
+        ],
+        "answer": 2,
+        "why": "A rate can exceed one per year. For a small interval of length $h$ years starting at age two, the conditional failure probability is approximately $1.4h$.",
+        "hint": [
+          "What range is possible for a cumulative probability?",
+          "Does a rate measured at one instant specify a full year of risk?",
+          null
+        ]
+      },
+      {
+        "ask": "A bearing has probability 0.8 of lasting beyond day 20 and 0.5 of lasting beyond day 30. Given that it lasted beyond day 20, what is the probability it lasts beyond day 30?",
+        "answer": 0.625,
+        "why": "Survival to day 30 implies survival to day 20. Of the 80 expected to reach day 20 per 100, 50 reach day 30. The conditional probability is $50/80=0.625$.",
+        "hint": "Imagine 100 bearings at the start. Which ones remain in the comparison group?"
+      },
+      {
+        "ask": "A homogeneous Poisson process has rate one per hour. The wait $T$ for the second arrival has survival $S(t)=e^{-t}(1+t)$ for $t$ in hours. Knowing only that $T>1$, how does the chance of waiting another full hour compare with $P(T>1)$ at the start?",
+        "choices": [
+          "It is smaller.",
+          "It is unchanged.",
+          "It is larger."
+        ],
+        "answer": 0,
+        "why": "The conditional chance is $S(2)/S(1)=3/(2e)$, below $S(1)=2/e$. The wait for the first arrival is memoryless. The second may be closer because one arrival may already have occurred.",
+        "hint": [
+          null,
+          "Does the extra factor multiplying the exponential cancel in the survival ratio?",
+          "Some surviving histories already contain one arrival. How many more do those need?"
+        ]
+      }
+    ]
+  },
+  {
     "id": "order-statistics",
     "title": "When is the second result ready?",
     "source": "Pitman §§4.4–4.6 · 02405 course description",
@@ -220,6 +445,51 @@
           null,
           "How many distinct jobs must now finish? Trace what happens to each display when the job ends.",
           "Can the displayed completion events still be multiplied as independent events?"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "normal-scores",
+    "title": "Standardise an individual reading",
+    "source": "Pitman §§4.1, 4.5",
+    "idea": "Subtract the mean and divide by the standard deviation of the quantity being measured. For a normal observation this gives a standard normal score $z$. Its cumulative distribution $\\Phi(z)$ gives the area to the left. Subtract two cumulative values to find interval probability.",
+    "example": "A fill volume has mean 500 mL and standard deviation 8 mL under a normal model. A 512 mL fill has score $(512-500)/8=1.5$. With $\\Phi(1.5)\\approx0.9332$, about 6.68% of fills exceed that volume.",
+    "questions": [
+      {
+        "ask": "A log contains 25 independent readings from a normal population with known mean 70 and standard deviation 10. To standardise one reading of 78, what should divide the difference 78 minus 70?",
+        "choices": [
+          "2",
+          "10",
+          "100"
+        ],
+        "answer": 1,
+        "why": "An individual reading has standard deviation 10 and score 0.8. The mean of 25 readings has standard deviation 2. The variance of one reading is 100.",
+        "hint": [
+          "Which quantity has its spread reduced by averaging 25 values?",
+          null,
+          "Check whether the divisor has the same units as a single reading."
+        ]
+      },
+      {
+        "ask": "A normal observation has mean 34 and standard deviation 4. What is the probability it lies between 30 and 38? Use the standard normal cumulative values $\\Phi(-1)\\approx0.158655$ and $\\Phi(1)\\approx0.841345$. Give three decimal places.",
+        "answer": 0.6826894921370859,
+        "why": "The scores are $-1$ and $1$. The interval has probability $\\Phi(1)-\\Phi(-1)\\approx0.68269$, which rounds to 0.683.",
+        "hint": "Convert each endpoint to a signed distance in standard deviations. Which area lies below both?"
+      },
+      {
+        "ask": "A normally distributed length is converted from metres to centimetres. What happens to the density height at a corresponding point and the probability of a corresponding interval?",
+        "choices": [
+          "Both multiply by 100.",
+          "Both stay fixed.",
+          "Height divides by 100 and probability stays fixed."
+        ],
+        "answer": 2,
+        "why": "The interval becomes 100 times as wide in numerical units. To preserve its probability, density per centimetre is one hundredth of density per metre. Both endpoint scores stay fixed.",
+        "hint": [
+          "Could converting units turn a probability of 0.2 into 20?",
+          "Track the new width of the same interval on the horizontal axis.",
+          null
         ]
       }
     ]
@@ -310,6 +580,51 @@
           "If the first delay is 1.5 minutes, how long is the combined wait?",
           "How many independent draws are available to vary while keeping the sum fixed?",
           null
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ratios",
+    "title": "What values can a ratio reach?",
+    "source": "Pitman §5.4",
+    "idea": "For a positive denominator $Y$, draw the line $x=ry$ to locate outcomes with $X/Y>r$. Intersect the chosen side with the possible pairs. Under a uniform joint density, divide that area by the full area. Check whether the denominator can approach zero.",
+    "example": "Independent uniforms $X$ on $(0,4)$ and $Y$ on $(1,2)$ fill a rectangle of area 4. For $X/Y<1$, the allowed width in $x$ is $y$. Its average over the unit height is 1.5, giving probability $1.5/4=0.375$.",
+    "questions": [
+      {
+        "ask": "A job produces $X$ units in $Y$ hours with $Y>0$. Which event means its output rate exceeds 3 units per hour?",
+        "choices": [
+          "$X>3Y$",
+          "$X>3/Y$",
+          "$Y>3X$"
+        ],
+        "answer": 0,
+        "why": "Multiplying $X/Y>3$ by positive $Y$ keeps the inequality direction. For a two-hour job the output must exceed six units.",
+        "hint": [
+          null,
+          "What happens to the required total output when the job runs twice as long?",
+          "Try a job making ten units in one hour. Should it pass the threshold?"
+        ]
+      },
+      {
+        "ask": "Independent $X$ and $Y$ are uniform on $(0,1)$. What is the probability that $X/Y>2$?",
+        "answer": 0.25,
+        "why": "The region $x>2y$ is a triangle with base 1 and height $1/2$. Its area is $1/4$ of the square.",
+        "hint": "Sketch the unit square. At what value of the denominator does the required numerator reach one?"
+      },
+      {
+        "ask": "Independent $X$ and $Y$ are uniform on $(1,2)$ and $(0,1)$ respectively. Which upper bound holds for $X/Y$?",
+        "choices": [
+          "The ratio is at most 2.",
+          "There is no finite upper bound.",
+          "The ratio is at most 4."
+        ],
+        "answer": 1,
+        "why": "For any $M>1$, the event $Y<1/M$ has positive probability and forces $X/Y>M$. The denominator need never equal zero.",
+        "hint": [
+          "Test a denominator smaller than one.",
+          null,
+          "Is the mean of the denominator also its smallest possible value?"
         ]
       }
     ]
@@ -495,6 +810,51 @@
     ]
   },
   {
+    "id": "shared-noise",
+    "title": "Which noise survives averaging?",
+    "source": "Pitman §§2.2, 3.3, 6.4",
+    "idea": "In readings $X_i=\\mu+B+E_i$, a single random offset $B$ enters every reading. If the offset has finite variance and the private errors are independent of each other and of the offset, with common variance $v$, the variance of the average is $\\mathrm{Var}(B)+v/n$. More readings shrink only the private term.",
+    "example": "A scale has a shared daily offset of variance 1 and independent jitter of variance 16, independent of the offset. Averaging four readings in one day gives variance $1+16/4=5$. With sixteen readings it falls to 2, still above the shared variance.",
+    "questions": [
+      {
+        "ask": "A meter draws one random calibration error per session. Each reading adds fresh independent noise. What happens to the calibration error when you average ten readings from one session?",
+        "choices": [
+          "It enters the average once at full strength.",
+          "Its variance divides by ten.",
+          "Its contribution vanishes if its population mean is zero."
+        ],
+        "answer": 0,
+        "why": "The same offset is added ten times and the total is divided by ten. A zero mean across sessions still permits a nonzero offset in this session.",
+        "hint": [
+          null,
+          "How many independent calibration draws are in the session?",
+          "Does one particular session have to realise the population mean?"
+        ]
+      },
+      {
+        "ask": "Four readings of a fixed voltage share one offset of variance 4 square volts. Each has additional noise of variance 9 square volts, independent across readings and independent of the offset. What is the variance of their mean in square volts?",
+        "answer": 6.25,
+        "why": "Only the private variance divides by four. The total is $4+9/4=6.25$ square volts. Dividing the entire single-reading variance by four would treat the offsets as fresh draws.",
+        "hint": "Write the mean as a single offset plus an average of four private errors."
+      },
+      {
+        "ask": "Every reading is $X_i=\\mu+B+E_i$. One shared offset $B$ is equally likely to be $-1$ or $1$. The independent, identically distributed $E_i$ have mean zero, finite positive variance and are independent of $B$. As the number of readings grows, what do the law of large numbers and central limit theorem imply?",
+        "choices": [
+          "The average converges to $\\mu$ and ordinary independent-sample errors apply.",
+          "The average converges to $\\mu+B$ and its unscaled fluctuations become standard normal.",
+          "The average converges to $\\mu+B$ and the private average has a normal limit after appropriate scaling."
+        ],
+        "answer": 2,
+        "why": "The law of large numbers sends the average private error to zero. If $\\sigma$ is the standard deviation of one private error, the central limit theorem gives $\\sqrt{n}\\,\\bar E/\\sigma$ a standard normal limit. The common offset survives.",
+        "hint": [
+          "Check whether two readings have independent offsets.",
+          "What happens to the variance of the unscaled private average?",
+          null
+        ]
+      }
+    ]
+  },
+  {
     "id": "tail-bounds",
     "title": "A guarantee for the mean",
     "source": "Pitman §§2.2, 3.3 · 02405 course description",
@@ -547,7 +907,7 @@
     "example": "Two centred sensor errors are $S+U$ and $S+V$, where $S,U,V$ are independent centred noises. Only $S^2$ survives in the expected product. If $S$ has variance 3, the covariance is 3. Reversing its sign in just one sensor changes the covariance to $-3$.",
     "questions": [
       {
-        "ask": "A reading $X$ is equally likely to be $-1,0,1$. Another sensor reports $Y=X^2$. Which conclusion is correct?",
+        "ask": "A reading $X$ is equally likely to be $-1,0,1$. Another sensor reports $Y=X^2$. Are the readings independent? What is their covariance?",
         "choices": [
           "Zero covariance and independence",
           "Positive covariance because the relation is exact",
@@ -580,6 +940,231 @@
           "Predicting X gives a slope of one. Check the covariance divided by the variance of X.",
           null,
           "A decreasing line has negative slope. What sign of covariance would produce that?"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gaussian-conditioning",
+    "title": "Predict from a correlated Gaussian reading",
+    "source": "Pitman §§6.4–6.5",
+    "idea": "For jointly normal $X,Y$ with positive standard deviations, observing $X$ one standard deviation above its mean shifts the conditional mean of $Y$ by $\\rho$ of its own standard deviations. Correlation $\\rho$ leaves conditional variance $\\sigma_Y^2(1-\\rho^2)$.",
+    "example": "A Gaussian pair has means 6 and 20, standard deviations 2 and 5, and correlation 0.4. Observing the first value at 10 gives a score of 2. The second then has conditional mean $20+5(0.4)(2)=24$ and variance $25(1-0.16)=21$.",
+    "questions": [
+      {
+        "ask": "Jointly normal readings $X$ in seconds and $Y$ in metres have standard deviations 3 seconds and 12 metres and correlation 0.5. How much does the conditional mean of $Y$ rise per extra second of $X$?",
+        "choices": [
+          "0.125 metres",
+          "0.5 metres",
+          "2 metres"
+        ],
+        "answer": 2,
+        "why": "Three extra seconds amount to one standard deviation of $X$, implying half a standard deviation of $Y$, or six metres. The slope is $6/3=2$ metres per second.",
+        "hint": [
+          "Which variable is being predicted? Check the units of your ratio.",
+          "Correlation gives the change in standard-deviation units. Convert back to metres and seconds.",
+          null
+        ]
+      },
+      {
+        "ask": "Jointly normal $X$ and $Y$ have standard deviations 2 and 4 respectively and correlation $-0.75$. What is the conditional variance of $Y$ given an exact reading of $X$?",
+        "answer": 7,
+        "why": "The explained variance is $4^2(0.75)^2=9$. Subtracting from 16 leaves 7. The sign of the correlation affects the slope.",
+        "hint": "Start with the marginal variance of the response. What fraction does its squared correlation explain?"
+      },
+      {
+        "ask": "For a jointly normal pair with positive standard deviations, fix $X$ above its mean. Change the correlation from 0.6 to $-0.6$, keeping the marginals fixed. What changes in the conditional distribution of $Y$?",
+        "choices": [
+          "The mean stays fixed and the variance rises.",
+          "The mean crosses the marginal mean and the variance stays fixed.",
+          "Both mean and variance reverse sign."
+        ],
+        "answer": 1,
+        "why": "The conditional shift is proportional to the signed correlation. The variance depends on its square, which remains 0.36.",
+        "hint": [
+          "Check how the sign of the predictive slope depends on correlation.",
+          null,
+          "Can a variance ever be negative?"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "prediction-time",
+    "title": "Define the prediction before fitting",
+    "source": "02451 week 1",
+    "idea": "Describe one decision, its deadline and the outcome to predict. Use one row per decision and only features available by the deadline. Compare the model with a simple baseline fitted on training data and scored on the same held-out decisions.",
+    "example": "A bakery plans tomorrow’s bread at closing time. Each row represents one shop and one forecast date. Yesterday’s demand is available, tomorrow’s receipts arrive too late. For absolute error, training demands of 14, 16 and 40 loaves give a constant median forecast of 16.",
+    "questions": [
+      {
+        "ask": "At dispatch, a courier must give each parcel its own chance of arriving within 24 hours of dispatch. What should one training row and its target represent?",
+        "choices": [
+          "One parcel and whether it arrived within 24 hours",
+          "One driver and the fraction of that driver’s parcels delivered on time",
+          "One parcel and whether it arrived before midnight"
+        ],
+        "answer": 0,
+        "why": "Each forecast is made for one parcel. Its target is a yes or no outcome measured from that parcel’s dispatch time. A driver average combines distinct decisions.",
+        "hint": [
+          null,
+          "Could two parcels with the same driver require different forecasts?",
+          "Compare the available time for parcels dispatched just before and just after midnight."
+        ]
+      },
+      {
+        "ask": "A baseline predicts a constant trip duration equal to the training mean. Training trips took 2, 3 and 7 minutes. Held-out trips took 3 and 9 minutes. What is the mean squared error per held-out trip in square minutes?",
+        "answer": 13,
+        "why": "The training mean is 4 minutes. The test errors squared are $(3-4)^2=1$ and $(9-4)^2=25$. Their average is 13 square minutes.",
+        "hint": "Estimate the constant before looking at test trips. How many squared errors belong in the test average?"
+      },
+      {
+        "ask": "A workshop moves its repair-time prediction from the end of inspection to booking. The machine model is recorded at booking, the fault code at inspection and the parts used after repair. Which inputs can the earlier forecast use?",
+        "choices": [
+          "Machine model alone",
+          "Machine model and fault code",
+          "All three fields once the historical record is complete"
+        ],
+        "answer": 0,
+        "why": "At booking only the machine model exists. Training on later observations would give the historical predictions information absent in live use.",
+        "hint": [
+          null,
+          "When is the fault code first recorded on a new repair?",
+          "Which fields would be blank if you paused the record at booking?"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "data-audit",
+    "title": "Inspect missing values, outliers and units",
+    "source": "02451 weeks 1–2",
+    "idea": "Check feature definitions, missing-value codes and units before calculating summaries or distances. A plot can reveal a remote group or a single extreme value. Compare the mean with the median. Rescaling one feature changes its contribution to squared Euclidean distance.",
+    "example": "A plot of parcel masses labelled kilograms shows 1.8, 2.1 and 1900. The log confirms that the last value is in grams. Converting it to 1.9 kg gives a mean of about 1.93 kg. A unit check saved a valid observation.",
+    "questions": [
+      {
+        "ask": "A distance model receives ages in years of 2, 6, 8 and 99. The export guide defines 99 as missing. What should happen before using the values as distances along the age axis?",
+        "choices": [
+          "Keep 99 as the oldest age.",
+          "Mark 99 as missing and choose a missing-data rule using training data.",
+          "Replace 99 by zero to remove its contribution."
+        ],
+        "answer": 1,
+        "why": "A missing code carries no measured age. Zero is itself a coordinate and would impose an artificial distance. One option is to fit median imputation in the training fold.",
+        "hint": [
+          "Which ages are actually observed, according to the export guide?",
+          null,
+          "How far apart would a zero and an observed age of eight be?"
+        ]
+      },
+      {
+        "ask": "A valid slow response of 43 seconds joins four responses of 2, 3, 3 and 4 seconds. By how many seconds does the new mean exceed the new median?",
+        "answer": 8,
+        "why": "The middle value stays at 3. The mean becomes $(2+3+3+4+43)/5=11$, so the difference is 8 seconds.",
+        "hint": "Sort the five values to find the middle one. The mean uses all five, including the slow response."
+      },
+      {
+        "ask": "A query is at $(0,0)$ and the only candidates are A at $(1,4)$ and B at $(3,1)$. Under Euclidean distance, which is nearest before and after multiplying the first coordinate of every point by 2?",
+        "choices": [
+          "A then B",
+          "B then A",
+          "B both times"
+        ],
+        "answer": 1,
+        "why": "The original squared distances are 17 and 10. After rescaling they are $4+16=20$ and $36+1=37$. The nearest neighbour switches from B to A.",
+        "hint": [
+          "Which candidate has the smaller original sum of squared coordinates?",
+          null,
+          "When a coordinate doubles, what happens to its squared contribution?"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "array-axes",
+    "title": "Centre a feature table along the right axis",
+    "source": "02451 course description and week 3",
+    "idea": "Label the observation and feature axes before calculating a mean. In a two-dimensional NumPy array, mean(axis=0) averages down the rows. For one sample per row, centre each feature by subtracting its training mean. Apply the saved means to new samples and keep track of units.",
+    "example": "Training rows give length in cm and mass in g as (2, 50) and (6, 70). Their feature means are (4, 60). The centred training rows are (−2, −10) and (2, 10), whose columns each sum to zero. A new row (3, 80) becomes (−1, 20).",
+    "questions": [
+      {
+        "ask": "A NumPy training array X has 40 rows of samples and 3 columns of features. Which expression subtracts each feature’s training mean from every sample?",
+        "choices": [
+          "X - X.mean(axis=0)",
+          "X - X.mean(axis=1, keepdims=True)",
+          "X - X.mean()"
+        ],
+        "answer": 0,
+        "why": "Averaging over axis 0 leaves three feature means. NumPy subtracts that vector from each row. The second expression removes a different mean from every sample.",
+        "hint": [
+          null,
+          "Which values are averaged together in a single row?",
+          "Would one overall mean give each of three features its own zero average?"
+        ]
+      },
+      {
+        "ask": "A training array records time in seconds and temperature in degrees Celsius. Its rows are (1, 10), (3, 12) and (5, 20). Centre each column by its own mean. What is the sum of squared centred temperatures in squared degrees Celsius?",
+        "answer": 56,
+        "why": "The temperature mean is 14 degrees Celsius. The deviations are $-4,-2,6$, and the squared sum is $16+4+36=56$. Dividing by three would give a mean square.",
+        "hint": "Follow the temperature column alone. Check that the signed deviations sum to zero before squaring."
+      },
+      {
+        "ask": "After transposing a NumPy training table, its rows are features and its columns are observations. The rows are (2, 6) and (10, 14), all in seconds. A program subtracts X.mean(axis=0) from X. What is the first entry it produces, compared with correct feature centring?",
+        "choices": [
+          "It produces −2 seconds instead of −4 seconds.",
+          "It produces −4 seconds instead of −2 seconds.",
+          "Both calculations produce −2 seconds."
+        ],
+        "answer": 1,
+        "why": "The first column mean is 6, giving $2-6=-4$ seconds. The first feature mean is 4, giving $2-4=-2$ seconds. Use X.mean(axis=1, keepdims=True) for the transposed table.",
+        "hint": [
+          "Which two values are in the first column after transposition?",
+          null,
+          "Does transposition preserve the axis number that holds observations?"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "line-fit",
+    "title": "Fit a slope and an intercept",
+    "source": "02451 week 5",
+    "idea": "At an ordinary least-squares line $a+bx$, residuals are orthogonal to the constant and input columns. With nonconstant inputs, centre the observed inputs $x$ and responses $y$ and divide their cross-product by the sum of squared centred inputs to get the slope. The line passes through the sample means.",
+    "example": "For points $(1,2),(2,5),(3,6)$, the centred inputs are $-1,0,1$. The slope is $(6-2)/2=2$ and the intercept is $13/3-2(2)=1/3$. Residuals $(-1,2,-1)/3$ sum to zero and their dot product with the inputs vanishes.",
+    "questions": [
+      {
+        "ask": "An ordinary unweighted least-squares line has a free intercept and slope. For residuals $e_i=y_i-a-bx_i$, which two sums must vanish at the fit?",
+        "choices": [
+          "$\\sum e_i$ and $\\sum e_i^2$",
+          "$\\sum e_i$ and $\\sum x_i e_i$",
+          "$\\sum x_i e_i$ and $\\sum y_i e_i$"
+        ],
+        "answer": 1,
+        "why": "Changing the intercept shifts every prediction equally. Changing the slope shifts each by a multiple of $x_i$. The two derivatives of squared error are $-2\\sum e_i$ and $-2\\sum x_i e_i$.",
+        "hint": [
+          "Can a line pass through every point in a noisy cloud?",
+          null,
+          "Which two columns multiply the adjustable coefficients?"
+        ]
+      },
+      {
+        "ask": "Fit $y=a+bx$ to $(0,2),(1,2),(3,7)$ by ordinary unweighted least squares. What is $b$? Give three decimal places.",
+        "answer": 1.7857142857142858,
+        "why": "The means are $4/3$ and $11/3$. The centred cross-product is $23-4(11)/3=25/3$. The centred sum of squares is $10-16/3=14/3$. The slope is $25/14$ and the intercept is $9/7$.",
+        "hint": "Subtract the input and output means before forming the cross-product. Divide by the centred input sum of squares."
+      },
+      {
+        "ask": "A nonconstant feature $x$ is copied exactly into a second column. Fit $a+bx+cx$ by ordinary least squares with no penalty. What remains unique across all minimisers?",
+        "choices": [
+          "Every coefficient",
+          "Only the intercept, with multiple possible fitted vectors",
+          "The fitted vector and the sum of the two slopes"
+        ],
+        "answer": 2,
+        "why": "The fit depends only on $a$ and $b+c$. Nonconstant $x$ makes those two quantities unique, while the slope can split between the copies in infinitely many ways.",
+        "hint": [
+          "What happens if you add one to one slope and subtract one from the other?",
+          "Did duplicating the column enlarge the set of attainable predictions?",
+          null
         ]
       }
     ]
@@ -697,13 +1282,13 @@
         ]
       },
       {
-        "ask": "Three scores are $(1000,1000+\\ln 3,1000+\\ln 2)$. Class 2 is observed. What is the derivative of natural log loss with respect to the second score, holding the others fixed?",
+        "ask": "A softmax classifier has scores $(1000,1000+\\ln 3,1000+\\ln 2)$. The second class is observed. What is the derivative of natural log loss with respect to the second score, holding the others fixed?",
         "answer": -0.5,
         "why": "The weights are proportional to $(1,3,2)$, so $p_2=3/6$. Differentiating the log of the sum gives $p_2$. Differentiating the subtracted score gives $-1$. The total is $-0.5$.",
         "hint": "Remove the common offset before finding the class probability. Trace the observed score through both terms in the loss."
       },
       {
-        "ask": "A third class with a finite score joins two classes with distinct, unchanged scores. In exact arithmetic, what happens to the first two probabilities and their ratio?",
+        "ask": "A softmax classifier adds a third class with a finite score. The first two scores stay distinct and unchanged. In exact arithmetic, what happens to their probabilities and the ratio of those probabilities?",
         "choices": [
           "Both fall and their ratio stays fixed.",
           "Both stay fixed because the two scores are unchanged.",
@@ -715,6 +1300,51 @@
           null,
           "Where does the new class appear when normalising the original weights?",
           "Divide the two updated probabilities. Which terms survive the division?"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "network-output",
+    "title": "Choose a network output and trace a prediction",
+    "source": "02451 week 8",
+    "idea": "A binary outcome under a Bernoulli model calls for a probability and binary log loss. A real response with fixed Gaussian noise can use an unrestricted mean and squared error. Trace each hidden activation before computing the output. Composing affine layers alone yields another affine map.",
+    "example": "For $x=3$, a hidden unit $h=\\max(0,2-x)$ outputs zero. A binary classifier with logit $z=2h-1$ gives $z=-1$ and probability $1/(1+e)\\approx0.269$. Passing the negative preactivation straight through would give a different probability.",
+    "questions": [
+      {
+        "ask": "A machine either passes or fails. Training must minimise the Bernoulli negative log likelihood for one binary label per machine. Which output and loss match this requirement?",
+        "choices": [
+          "A sigmoid probability with squared error",
+          "An unrestricted real number used directly as a probability with binary log loss",
+          "A sigmoid probability with binary log loss"
+        ],
+        "answer": 2,
+        "why": "The sigmoid converts the logit to a probability $p$. For label $y$ the loss is $-y\\log p-(1-y)\\log(1-p)$. Squared error gives a different objective.",
+        "hint": [
+          "What is the negative log likelihood of observing a pass with probability p?",
+          "Could a raw real output be below zero?",
+          null
+        ]
+      },
+      {
+        "ask": "A regression network has $h_1=\\max(0,3x+1)$, $h_2=\\max(0,-x+2)$ and real output $1+2h_1-0.5h_2$. What output does $x=-2$ produce?",
+        "answer": -1,
+        "why": "The preactivations are $-5$ and 4. The hidden values are 0 and 4, so the prediction is $1+2(0)-0.5(4)=-1$. The output has no clipping.",
+        "hint": "Evaluate both expressions inside the maxima first. Which hidden unit is active?"
+      },
+      {
+        "ask": "Replace the hidden activation in $h=\\max(0,2x-3)$ by the identity. The output remains $y=4h+5$. Which function now describes the network for every real input?",
+        "choices": [
+          "$8x-7$",
+          "$8x+2$",
+          "$\\max(5,8x-7)$"
+        ],
+        "answer": 0,
+        "why": "The hidden value is now $2x-3$. Substitution gives $4(2x-3)+5=8x-7$. At zero the new prediction is $-7$, whereas the clipped network gave 5.",
+        "hint": [
+          null,
+          "Does the factor four act on the first layer’s bias too?",
+          "Which operation would still impose a lower bound of five?"
         ]
       }
     ]
@@ -787,7 +1417,7 @@
         ]
       },
       {
-        "ask": "On four independent devices sampled from the same population, fixed models A and B have losses $(5,11,4,8)$ and $(3,8,5,8)$ in matching order. Estimate the standard error of the mean paired difference using sample variance.",
+        "ask": "On four independent devices sampled from the same population, fixed models A and B have losses $(5,11,4,8)$ and $(3,8,5,8)$ in matching order. Estimate the standard error of the mean paired difference using sample variance with divisor $n-1$.",
         "answer": 0.9128709291752769,
         "why": "Differences $(2,3,-1,0)$ average to 1. Squared deviations sum to 10. The sample variance is $10/3$, so the estimated standard error is $\\sqrt{(10/3)/4}=\\sqrt{5/6}$.",
         "hint": "Subtract losses within each device. Centre those differences, then distinguish the variance divisor from the number of devices averaged."
@@ -1012,7 +1642,7 @@
         ]
       },
       {
-        "ask": "An unpenalised fit $X$ is equally likely to be 2 or 8. Minimise $(w-X)^2/2+w^2/2$. An independent test outcome has mean 5 and variance 4. What is the expected squared error of the penalised prediction?",
+        "ask": "An unpenalised prediction $X$ is equally likely to be 2 or 8. Choose a prediction $w$ to minimise $(w-X)^2/2+w^2/2$. An independent test outcome has mean 5 and variance 4. What is the expected squared error of the penalised prediction?",
         "answer": 12.5,
         "why": "The derivative $2w-X$ vanishes at $X/2$, giving predictions 1 and 4. Their mean is 2.5 and variance 2.25. Adding squared bias, prediction variance and noise gives $6.25+2.25+4=12.5$.",
         "hint": "Solve for the two possible fitted values. Average their squared distances from the test mean, then account for test noise."
@@ -1080,6 +1710,51 @@
     ]
   },
   {
+    "id": "cluster-starts",
+    "title": "Change the starting centres or the linkage",
+    "source": "02451 week 10",
+    "idea": "Squared-distance k-means assigns points to their nearest centres, then moves each centre with assigned points to their mean. Starting centres can change the assignments. Hierarchical clustering instead merges groups. Single linkage uses the nearest pair across groups and complete linkage uses the farthest pair.",
+    "example": "On a line, points 1, 3 and 8 with centres 1 and 8 split as $\\{1,3\\}$ and $\\{8\\}$. The updated centres are 2 and 8. Between those two groups the single-link distance is $8-3=5$ and the complete-link distance is $8-1=7$.",
+    "questions": [
+      {
+        "ask": "One-dimensional k-means uses squared distance. Starting centres are first 0 and 10, then 0 and 6 on a fresh run. Where is the point 4 assigned before any centre update in each run?",
+        "choices": [
+          "To 0 first, then to 6",
+          "To 0 both times",
+          "To 10 first, then to 6"
+        ],
+        "answer": 0,
+        "why": "In the first run the squared distances are 16 and 36. In the second they are 16 and 4. Changing just one starting centre moves the assignment boundary.",
+        "hint": [
+          null,
+          "Compare the point’s distances to zero and six on the second run.",
+          "In the first run, which side of the midpoint is four on?"
+        ]
+      },
+      {
+        "ask": "Start one-dimensional k-means at centres 0 and 10 with observations 0, 1, 4, 8 and 10. Assign by nearest centre and replace each centre by its group mean once. For those same groups, what is the total squared distance to the updated centres? Give three decimal places.",
+        "answer": 10.666666666666666,
+        "why": "The groups are $\\{0,1,4\\}$ and $\\{8,10\\}$ with means $5/3$ and 9. Their squared errors sum to $(25+4+49)/9+1+1=32/3$.",
+        "hint": "Split the points at the initial midpoint. Compute both new means before measuring any squared error."
+      },
+      {
+        "ask": "On a line the current groups are $A=\\{0,2\\}$, $B=\\{5\\}$ and $C=\\{9\\}$. Using absolute distances, which pair merges next under single linkage and which under complete linkage?",
+        "choices": [
+          "A with B under both rules",
+          "B with C first under single, A with B under complete",
+          "A with B first under single, B with C under complete"
+        ],
+        "answer": 2,
+        "why": "Between A and B the minimum distance is 3 and the maximum is 5. Between B and C both distances are 4. A and C are at least 7 apart. The preferred merge switches when the rule changes.",
+        "hint": [
+          "Does the farthest point of A lie as close to B as the nearest point?",
+          "Which rule compares the nearest pair across groups?",
+          null
+        ]
+      }
+    ]
+  },
+  {
     "id": "clusters-and-mixtures",
     "title": "Hard clusters and soft assignments",
     "source": "Herlau, Schmidt and Mørup (2023), §§18.2–18.3, 19.1–19.2",
@@ -1125,6 +1800,51 @@
     ]
   },
   {
+    "id": "mixture-update",
+    "title": "Update a Gaussian mixture mean",
+    "source": "02451 week 11",
+    "idea": "In expectation–maximisation (EM), a responsibility $r_i$ is the current probability that observation $i$ belongs to one component. To update that Gaussian component’s mean, hold the responsibilities fixed and minimise the weighted squared distances. Divide the weighted total by $\\sum r_i$ when this is positive.",
+    "example": "Two measurements, 2 and 8, carry responsibilities 0.6 and 0.2 for one component. Its new mean is $(0.6(2)+0.2(8))/(0.6+0.2)=3.5$. The second observation still pulls the mean upward despite its smaller weight.",
+    "questions": [
+      {
+        "ask": "A two-component Gaussian mixture gives observations 1, 2 and 3 responsibilities 0.2, 0.4 and 0.9 for component A. When updating A’s mean, what divides the weighted sum of the observations?",
+        "choices": [
+          "3",
+          "1.5",
+          "2"
+        ],
+        "answer": 1,
+        "why": "The effective count is $0.2+0.4+0.9=1.5$. Responsibilities sum to one across components for each observation, but their total across observations depends on the component.",
+        "hint": [
+          "How would dividing by three work if every observation had weight one half?",
+          null,
+          "Does the number of mixture components measure how much data belongs to A?"
+        ]
+      },
+      {
+        "ask": "In a Gaussian mixture, the observations 0, 4 and 10 have fixed responsibilities 0.2, 0.7 and 0.6 for one component. What is that component’s new mean in the EM update? Give three decimal places.",
+        "answer": 5.866666666666666,
+        "why": "The weighted total is $0+2.8+6=8.8$ and the effective count is $0.2+0.7+0.6=1.5$. The mean is $8.8/1.5=88/15$.",
+        "hint": "A zero-valued observation contributes weight even though it adds nothing to the weighted numerator."
+      },
+      {
+        "ask": "In a two-component Gaussian mixture, observations 0 and 10 initially have responsibilities 0.9 and 0.1 for A. As overlap increases these become 0.6 and 0.4. What happens to A’s mean update under soft weights and under hard assignment to the more probable component?",
+        "choices": [
+          "The soft mean rises and the hard mean stays at zero.",
+          "Both means stay fixed.",
+          "Both means rise to five."
+        ],
+        "answer": 0,
+        "why": "The soft mean moves from $0.9(0)+0.1(10)=1$ to $0.6(0)+0.4(10)=4$. Only the zero observation favours A in either case, giving hard mean zero.",
+        "hint": [
+          null,
+          "Even if the winning labels stay the same, which weight on 10 changes?",
+          "Are the two weights equal, and does 10 switch its winning component?"
+        ]
+      }
+    ]
+  },
+  {
     "id": "density-and-alerts",
     "title": "From local density to anomaly alerts",
     "source": "Herlau, Schmidt and Mørup (2023), §§20.1–20.2 · 02451 week 11",
@@ -1132,7 +1852,7 @@
     "example": "Observations 0, 2 and 9 have equal weight. At location 1 with $h=2$, two intervals contribute height $1/4$ each. The estimated density is $(1/4+1/4)/3=1/6$. Each interval has width four, so the three weighted areas sum to one.",
     "questions": [
       {
-        "ask": "A query is exactly at one isolated sample. You double the uniform kernel half-width and no other sample enters the window. How does the estimated density there change?",
+        "ask": "A query on the real line is exactly at one isolated sample. You double the uniform kernel half-width and no other sample enters the window. How does the estimated density there change?",
         "choices": [
           "It doubles.",
           "It halves.",

@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "id": "risk-decision.contrast",
+  "family": "risk-decision",
+  "role": "contrast",
+  "revision": 1,
+  "area": "machine-learning",
+  "skills": ["probability", "optimisation"],
+  "mode": "model",
+  "minutes": 5,
+  "scenario": "An archive must keep or discard a scan before anyone can read it. Given the scanner’s readings, the page has a 25% chance of containing text. Otherwise it is blank. Keeping a blank page wastes 2 minutes. Discarding a page with text costs 4 minutes to recover it. The other outcomes waste no time. The archive wants to lose as little time per page as possible on average. Either choice is fine in a tie.",
+  "method_terms": ["expected cost", "expected loss", "conditional risk", "Bayes", "threshold", "cutoff"],
+  "steps": [
+    {
+      "phase": "goal",
+      "ask": "What measure would tell you which choice works better for the archive?",
+      "hints": [
+        "Does the archive care only about how often it has to recover a page?",
+        "What would you record for a page kept needlessly and for a page recovered later?"
+      ],
+      "reference": "Compare the mean time lost per page at these scanner readings. Both unnecessary checks and recoveries consume staff time, so include both kinds of mistake when assessing the options.",
+      "criteria": ["Choose the smaller average loss of time for comparable pages.", "Include both kinds of error with their own durations."],
+      "pitfall": "Avoiding every recovery would still leave time wasted on blank pages."
+    },
+    {
+      "phase": "method",
+      "ask": "How would you compare the choices at this recovery time?",
+      "hints": [
+        "If you discard the scan, which pages would cause extra work?",
+        "In a batch with the stated proportions, how many recoveries would discarding every page cause?"
+      ],
+      "reference": "Start with $4p$ minutes for discarding, since only pages with text need recovery and their chance is $p$. Compare it with $2(1-p)$ for keeping. Both are conditional on the readings. Deriving the cutoff from these costs or comparing totals for identical batches works too.",
+      "criteria": ["Start a comparison with the correct duration attached to a possible mistake.", "Justify the weighting from the readings, whether using expected costs, representative counts or a threshold."],
+      "pitfall": "A recovery takes longer than checking a blank. Duration alone ignores how often each job arises."
+    },
+    {
+      "phase": "work",
+      "ask": "Choose an action and find the average time it loses per page.",
+      "hints": [
+        "Keep the scanner’s reading fixed for both choices.",
+        "Use one page with text and three blanks as a four-page check. Which action wastes fewer minutes in total?"
+      ],
+      "reference": "Discarding costs $0.25\\cdot4=1$ minute per page. Keeping costs $0.75\\cdot2=1.5$ minutes. Discard the scan. The equivalent condition for discarding is $4p<2(1-p)$, or $p<1/3$, which holds here.",
+      "criteria": ["Justify discarding by comparing costs or applying a derived cutoff.", "Give one minute lost per page."],
+      "pitfall": "Discarding happens to agree with the more likely page type. That observation alone cannot establish the time saving.",
+      "numeric": {"label": "Minimum average minutes lost per page", "expected": 1, "atol": 0}
+    },
+    {
+      "phase": "meaning",
+      "ask": "At what recovery time would both actions be equally good? Which would you choose on either side if only that time changed?",
+      "hints": [
+        "Which action’s average time remains fixed?",
+        "How long could one recovery take before it uses the time spent checking three blanks?"
+      ],
+      "reference": "For a recovery lasting $r$ minutes, equality requires $0.25r=1.5$, so $r=6$. Either choice works there. Discard below 6 minutes and keep above 6. Only the cost of discarding rises as recovery slows.",
+      "criteria": ["Find the tie at 6 minutes from equal losses or equivalent counts.", "Allow both actions there and justify the direction of the switch."],
+      "pitfall": "Equal time per mistake would still leave the more frequent mistake costing more in total."
+    }
+  ],
+  "sources": [
+    {"locator": "Elkan, The Foundations of Cost-Sensitive Learning, §1", "skill": "Locate indifference between actions when one error cost changes."}
+  ],
+  "verification": "For every four representative pages, keeping loses 6 minutes. Discarding loses the duration of one recovery. Recovery times 4, 6 and 10 give a strict preference for discarding, a tie and a strict preference for keeping, respectively."
+}

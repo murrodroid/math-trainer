@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 
 from .items import Item
-from .store import Entry, Session
+from .store import Entry, QuizProgress, Session
 
 CYCLE = {"case": ("contrast", 1), "contrast": ("transfer", 3), "transfer": ("case", 7)}
 GUIDED = ("bridge", "drill")
@@ -54,7 +54,7 @@ def _replay(history: list[Entry]):
     return progress
 
 
-def choose(bank: dict[str, Item], history: list[Entry], session: Session, now: datetime) -> Item | None:
+def _selection(bank, history, session, now) -> tuple[str, Item | None]:
     progress = _replay(history)
     used = {e.attempt.item_id.split(".")[0] for e in history if e.session_id == session.id}
     candidates = []
@@ -75,7 +75,43 @@ def choose(bank: dict[str, Item], history: list[Entry], session: Session, now: d
         else:
             continue
         candidates.append((*priority, item.family, item))
-    return min(candidates)[-1] if candidates else None
+    if not candidates:
+        return "empty", None
+    rank, _, _, item = min(candidates)
+    return ("repair", "due", "new")[rank], item
+
+
+def choose(bank: dict[str, Item], history: list[Entry], session: Session, now: datetime) -> Item | None:
+    return _selection(bank, history, session, now)[1]
+
+
+def home_action(bank: dict[str, Item], history: list[Entry], session: Session | None,
+                quizzes: dict[str, QuizProgress], now: datetime) -> tuple[str, str | None]:
+    """Prefer a saved checkpoint. Only a quiz needs a public destination ID."""
+    if session and session.attempt:
+        if session.attempt.screen != "finished":
+            return "resume", None
+        if not session.quick and session.available(bank) and choose(bank, history, session, now):
+            return "continue", None
+    for key, quiz in quizzes.items():
+        if quiz.in_progress:
+            return "quiz", key
+    action, _ = _selection(bank, history, Session(None, 10), now)
+    return action, None
+
+
+def scheduled_advice(bank: dict[str, Item], history: list[Entry], session: Session, now: datetime) -> str:
+    """Explain the finished decision's schedule without naming upcoming material."""
+    family, _ = session.attempt.item_id.split(".")
+    state = _replay(history)[family]
+    if state.due is None or f"{family}.{state.repair or state.role}" not in bank:
+        return "Further practice for this decision is currently unavailable."
+    if state.repair:
+        focus = "calculation" if state.repair == "drill" else "concept"
+        return f"A short repair focused on the {focus} is ready for your next mixed session."
+    if state.due > now:
+        return f"Revisit this decision in a mixed session from {state.due.astimezone():%a %d %b, %H:%M %Z}."
+    return "This decision is due again in a new mixed session."
 
 
 def next_due(bank, history, area, now):

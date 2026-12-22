@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "risk-decision.drill",
+  "family": "risk-decision",
+  "role": "drill",
+  "revision": 1,
+  "area": "machine-learning",
+  "skills": ["probability", "optimisation"],
+  "mode": "calculate",
+  "minutes": 2,
+  "scenario": "A catalogue can merge two records or keep them separate. Given their details, the probability they describe the same book is $p$. Merging different books costs 12 credits to undo. Leaving duplicates apart costs 4 credits. Correct decisions cost zero. Choose the smaller expected cost, allowing either action in a tie.",
+  "method_terms": ["expected cost", "threshold"],
+  "steps": [
+    {
+      "phase": "work",
+      "ask": "At what probability of a duplicate do the actions have equal expected cost? Give the cutoff as a decimal.",
+      "hints": [
+        "Which event makes a merge expensive?",
+        "Write the two costs using $p$ for the duplicate chance and $1-p$ for the chance of different books. Where do they meet?"
+      ],
+      "reference": "Merging costs $12(1-p)$ credits on average. Keeping separate costs $4p$. Equality gives $12=16p$, so $p=0.75$. Each action then costs 3 credits on average.",
+      "criteria": ["Balance the two expected costs or use the equivalent ratio of three duplicates to one distinct pair.", "Give 0.75 as the probability of a duplicate."],
+      "pitfall": "A cutoff of 0.25 here describes the chance of different books. The question asks for the chance of a match.",
+      "numeric": {"label": "Duplicate probability as a decimal", "expected": 0.75, "atol": 0}
+    },
+    {
+      "phase": "meaning",
+      "ask": "A pair has a 70% chance of being a duplicate. Which action should the catalogue take, and why?",
+      "hints": [
+        "Which choice would be cheaper if a match were certain?",
+        "Check whether 70% is on that side of the cutoff."
+      ],
+      "reference": "Keep the records separate. The chance of a match is below 0.75, where the more expensive false merge still matters more. Keeping separate costs $4(0.7)=2.8$ credits against $12(0.3)=3.6$ for merging.",
+      "criteria": ["Choose separate records using the direction of the cutoff or a direct cost comparison."],
+      "pitfall": "A match is more likely, but the cost of undoing a bad merge is triple the cost of leaving a duplicate."
+    }
+  ],
+  "sources": [
+    {"locator": "Elkan, The Foundations of Cost-Sensitive Learning, §1, eq. 2", "skill": "Find a probability cutoff from unequal error costs."}
+  ],
+  "verification": "In twenty pairs with fifteen duplicates, five false merges and fifteen missed matches each cost 60 credits in total. With fourteen duplicates, merging costs 72 and separating costs 56. With sixteen, merging costs 48 and separating costs 64."
+}

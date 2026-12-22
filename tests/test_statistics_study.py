@@ -58,7 +58,7 @@ def scalar_checks():
 
 def test_statistics_calculations():
     rows = json.loads(Path("study/statistics.json").read_text(encoding="utf-8"))
-    assert len(rows) == 26
+    assert len(rows) == 42
     checks = scalar_checks()
     units = [Unit.model_validate(row) for row in rows if row["id"] in checks]
     assert len(units) == 16

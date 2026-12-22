@@ -57,6 +57,14 @@ def _geometry(key):
                  for col in range(10) for row in range(4)]
         parts.append(_path([(111, 21), (264, 21), (264, 94), (192, 94), (192, 131),
                             (111, 131), (111, 21)], INK))
+    elif key == "risk-decision":
+        # The lower envelope is the expected loss of the better choice.
+        parts = [_path([(100, 30), (100, 158), (500, 158)], "#84ab97", 1.6),
+                 _path([(100, 158), (500, 18)], "#84ab97", 2),
+                 _path([(100, 98), (500, 158)], "#84ab97", 2),
+                 _path([(220, 116), (220, 158)], INK, 1.5),
+                 _path([(100, 158), (220, 116), (500, 158)], INK, 4),
+                 _dot(220, 116, 7, GOLD)]
     elif key == "rank":
         for i in range(-3, 4):
             parts.append(_path([(100, 95+i*22), (245, 95+i*22), (405, 95)], INK))

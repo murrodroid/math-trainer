@@ -48,6 +48,8 @@ def render_attempt(view: dict, dispatch: Callable[[Event], None]) -> None:
             title = phase.capitalize() + ("  /  Review" if screen == "review" else "")
             ui.label(title).classes("eyebrow")
             ui.html(render_math(view["ask"]), tag="h1").props("aria-live=polite")
+            if "first_step" in view:
+                ui.label(view["first_step"]).classes("method-note")
             with ui.column().classes("draft").bind_visibility_from(mode, "value", lambda v: v == "Type here"):
                 draft = ui.textarea("Scratchpad", value=memory.get(phase, ""),
                                     on_change=lambda e: memory.update({phase: e.value}))
@@ -119,10 +121,8 @@ def _summary(view: dict) -> None:
     difficulty = view["difficulty"]
     if difficulty:
         ui.label(f"Earliest difficulty · {difficulty.capitalize()}").classes("rating")
-        ui.label("Practise the calculation next." if difficulty == "work"
-                 else "Revisit the assumptions behind your choice next.")
     else:
-        ui.label("All stages independent. Try the problem again later from memory.")
+        ui.label("All stages independent on this attempt.")
     ui.label("Skills and sources").classes("eyebrow")
     ui.label(" · ".join(view["skills"]))
     ui.label(" · ".join(view["sources"])).classes("note")

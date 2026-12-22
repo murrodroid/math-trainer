@@ -64,6 +64,7 @@ def answers():
         "linear-maps": f"({x},{y})^T",
         "gradient-descent": str(step),
         "logistic-regression": str(odds / (1 + odds)),
+        "risk-decision": str(Fraction(6 * 2, 4)),
         "regression": str(count),
         "projection": f"{variance:g}",
         "filter-fit": str(gain),

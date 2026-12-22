@@ -82,3 +82,23 @@ def test_quiz_save_checks_revision_and_version(tmp_path):
     assert not db.quizzes({unit.id: revised})
     db.save_quiz(revised, initial)
     assert db.quizzes({unit.id: unit})[unit.id] == updated
+
+
+def test_old_quiz_schema_migrates_without_losing_results(tmp_path):
+    import sqlite3
+    from math_trainer.study import load_units
+
+    path = tmp_path / "existing.db"
+    unit = load_units(Path("study"))["foundations"][0]
+    db = sqlite3.connect(path)
+    with db:
+        db.execute("""CREATE TABLE quizzes(unit TEXT, revision INTEGER, version INTEGER, updated TEXT,
+                      screen TEXT, results TEXT, previous TEXT, PRIMARY KEY(unit, revision))""")
+        db.execute("INSERT INTO quizzes VALUES(?,?,?,?,?,?,?)",
+                   (unit.id, 1, 7, NOW.isoformat(), "feedback", '["first","missed"]', "[]"))
+    db.close()
+    states = Store(path).quizzes({unit.id: unit})
+    saved = states[unit.id]
+    assert saved.version == 7 and saved.position == 1 and not saved.used_help
+    assert saved.results == ("first", "missed")
+    assert Store(path).quizzes({unit.id: unit}) == states

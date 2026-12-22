@@ -5,8 +5,11 @@ from functools import partial
 
 from nicegui import ui
 
+from . import hub
 from .maths import render_math
-from .store import QuizProgress, Stale
+from .paths import PATHS, step_url
+from .review import choose
+from .store import QuizProgress, Session, Stale
 from .study import GROUPS, ROUTES, SUBJECT, Unit
 from .ui import FEEDBACK
 
@@ -33,8 +36,7 @@ def library(groups, progress, query=""):
             hits = []
             for key in route:
                 unit, group = index[key]
-                keywords = (key.replace("-", " "), unit.title, unit.idea, title, GROUPS[group])
-                if filters.value in ("all", group) and query in " ".join(keywords).casefold():
+                if filters.value in ("all", group) and unit.matches(query, group):
                     hits.append(unit)
             if not hits:
                 continue
@@ -49,7 +51,11 @@ def library(groups, progress, query=""):
                     with ui.element("div").classes("unit-row"):
                         ui.label(unit.title).classes("action-title").props(f"id=title-{unit.id}")
                         state = progress.get(unit.id)
-                        action = "View results" if state and state.screen == "summary" else "Resume quiz" if state else "Start quiz"
+                        action = "Start quiz"
+                        if state and state.screen == "summary":
+                            action = "View results"
+                        elif state and state.in_progress:
+                            action = "Resume quiz"
                         ui.button(action, on_click=partial(ui.navigate.to, f"/quizzes/{unit.id}")).props(
                             f"outline no-caps aria-describedby=title-{unit.id}")
         if not any_hits:
@@ -57,13 +63,26 @@ def library(groups, progress, query=""):
     listing()
 
 
-def quiz(unit: Unit, following: Unit | None, store):
+def _review_answers(unit, results, viewed):
+    with ui.element("details").classes("worked") as review:
+        review.on("toggle", viewed, js_handler="e => { if (e.target.open) emit() }")
+        ui.html("Review answers", tag="summary")
+        for i, (q, result) in enumerate(zip(unit.questions, results), start=1):
+            label = {"first": "Correct first try", "retry": "Correct after a retry",
+                     "paper": "Compared on paper", "missed": "Missed"}[result]
+            ui.label(f"{i} · {label}").classes("rating")
+            ui.html(render_math(q.ask))
+            ui.html(render_math(q.why))
+
+
+def quiz(unit: Unit, following: Unit | None, store, topic, units, launch, bank, clock, viewed):
     state = store.quizzes({unit.id: unit}).get(unit.id, QuizProgress())
 
     def save(**fields):
         nonlocal state
         try:
-            state = store.save_quiz(unit, replace(state, **fields))
+            state = store.save_quiz(unit, replace(state, topic=topic, **fields))
+            viewed()
             return True
         except Stale:
             ui.navigate.reload()
@@ -73,13 +92,16 @@ def quiz(unit: Unit, following: Unit | None, store):
         ui.link("Quiz library", "/quizzes")
         ui.label(unit.title).classes("display").props("role=heading aria-level=1")
         ui.label(SUBJECT[unit.id]).classes("note")
-        ui.html(render_math(unit.idea))
-        with ui.element("details").classes("worked"):
-            ui.html("Worked example", tag="summary")
-            ui.html(render_math(unit.example))
 
         @ui.refreshable
         def display():
+            session = store.resume()
+            pending = session and session.attempt.screen != "finished"
+            questions(pending)
+            if topic:
+                hub.application(topic, unit.id, units, launch, pending)
+
+        def questions(pending):
             results = state.results
             index = state.position
             if state.screen == "summary":
@@ -87,24 +109,50 @@ def quiz(unit: Unit, following: Unit | None, store):
                 checked = index - results.count("paper")
                 if checked:
                     ui.label(f"{results.count('first')} of {checked} correct on the first try").classes("rating")
+                    ui.label("The first valid answer counts, including answers after opening help.").classes("note")
+                if state.used_help:
+                    ui.label("Help used this run").classes("note")
                 ui.label(f"{results.count('retry')} after a retry · {results.count('missed')} missed · "
                          f"{results.count('paper')} compared on paper")
                 ui.label("Saved locally. Guided practice is separate from delayed checks.").classes("note")
+                revisit = state.used_help or any(result in ("missed", "retry") for result in results)
+                mixed = (not pending and not topic and not following
+                         and choose(bank, store.history(), Session(None, 10), clock()))
+                if revisit:
+                    ui.label("Review the steps you needed help with, then try them from memory.").classes("rating")
+                elif not checked:
+                    ui.label("Use the explanations to check your paper reasoning.").classes("rating")
+                elif pending:
+                    ui.label("Resume your unfinished exercise before starting another.").classes("rating")
+                elif topic:
+                    ui.label("Apply this idea in a different problem.").classes("rating")
+                elif following:
+                    ui.label(f"Up next · {following.title}").classes("rating")
+                elif mixed:
+                    ui.label("Practise choosing a method without a topic hint.").classes("rating")
+                else:
+                    ui.label("Review your reasoning or choose another skill in the quiz library.").classes("rating")
+                _review_answers(unit, results, viewed)
                 ui.label(unit.source).classes("note")
 
                 def restart():
-                    if state.screen == "summary" and save(screen="prompt", previous=results, results=()):
+                    if state.screen == "summary" and save(screen="prompt", previous=results, results=(), used_help=False):
                         display.refresh()
 
                 with ui.row().classes("actions"):
-                    ui.button("Retry quiz", on_click=restart).props("outline no-caps")
+                    if pending:
+                        ui.link("Resume exercise", "/practice")
+                    ui.button("Retry quiz", on_click=restart).props("no-caps " + ("unelevated" if revisit else "outline"))
                     if following:
-                        ui.label(f"Up next · {following.title}").classes("note")
-                        ui.button("Next quiz", on_click=partial(ui.navigate.to, f"/quizzes/{following.id}")).props(
-                            "unelevated no-caps")
+                        next_topic = topic if topic and following.id in PATHS[topic] else None
+                        ui.button("Next quiz", on_click=partial(ui.navigate.to, step_url(following.id, next_topic))).props(
+                            "no-caps " + ("flat" if revisit or topic else "unelevated"))
+                    elif mixed:
+                        ui.link("Mixed session", "/session")
                 return
 
             q = unit.questions[index]
+
             def respond(value=None):
                 if state.screen in ("feedback", "summary") or state.position != index:
                     return
@@ -150,6 +198,27 @@ def quiz(unit: Unit, following: Unit | None, store):
             with ui.element("section").classes("check"):
                 ui.label(f"Question {index + 1} of {len(unit.questions)}").classes("note")
                 ui.html(render_math(q.ask)).classes("prompt").props("aria-live=polite")
+                if state.previous and not index:
+                    ui.label(f"Previous run · {state.previous.count('first')} first-try successes · "
+                             f"{state.previous.count('paper')} compared on paper").classes("note")
+                used = ui.label("Help used this run").classes("note")
+                used.set_visibility(state.used_help)
+
+                def show_help(text):
+                    if state.used_help:
+                        viewed()
+                    elif not save(used_help=True):
+                        return
+                    used.set_visibility(True)
+                    support.clear()
+                    with support:
+                        ui.html(render_math(text))
+                        ui.button("Close help", on_click=support.clear).props("flat no-caps")
+
+                with ui.row().classes("help-actions"):
+                    ui.button("Show principle", on_click=partial(show_help, unit.idea)).props("flat no-caps")
+                    ui.button("Worked example", on_click=partial(show_help, unit.example)).props("flat no-caps")
+                support = ui.element("div").classes("quiz-help")
                 with ui.element("details"):
                     ui.html("Optional scratchpad", tag="summary")
                     ui.textarea("Scratchpad").props("outlined rows=2 autocomplete=off")

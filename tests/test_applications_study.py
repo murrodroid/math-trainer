@@ -80,7 +80,7 @@ def units():
 
 
 def test_application_coverage(units):
-    assert len(units) == 26
+    assert len(units) == 35
     assert units.keys() >= targets().keys()
 
 

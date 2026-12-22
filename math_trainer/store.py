@@ -49,6 +49,13 @@ class QuizProgress:
     results: tuple[str, ...] = ()
     previous: tuple[str, ...] = ()
     version: int = 0
+    used_help: bool = False
+    topic: str | None = None
+
+    @property
+    def in_progress(self):
+        return (self.screen != "summary" and
+                (self.screen != "prompt" or bool(self.results) or self.used_help))
 
     @property
     def position(self):
@@ -129,6 +136,11 @@ class Store:
         path.parent.mkdir(parents=True, exist_ok=True)
         with self._connect() as db:
             db.executescript(SCHEMA)
+            columns = {r["name"] for r in db.execute("PRAGMA table_info(quizzes)")}
+            if "used_help" not in columns:
+                db.execute("ALTER TABLE quizzes ADD COLUMN used_help INTEGER NOT NULL DEFAULT 0")
+            if "topic" not in columns:
+                db.execute("ALTER TABLE quizzes ADD COLUMN topic TEXT")
 
     @contextmanager
     def _connect(self):
@@ -206,7 +218,8 @@ class Store:
         with self._connect() as db:
             return {
                 row["unit"]: QuizProgress(row["screen"], tuple(json.loads(row["results"])),
-                                          tuple(json.loads(row["previous"])), row["version"])
+                                          tuple(json.loads(row["previous"])), row["version"],
+                                          bool(row["used_help"]), row["topic"])
                 for row in db.execute("SELECT * FROM quizzes ORDER BY updated DESC")
                 if (unit := units.get(row["unit"])) and unit.revision == row["revision"]
             }
@@ -218,10 +231,12 @@ class Store:
                 db.execute("INSERT OR IGNORE INTO quizzes(unit, revision, version) VALUES(?, ?, 0)",
                            (unit.id, unit.revision))
             result = db.execute("""
-                UPDATE quizzes SET version=version+1, updated=?, screen=?, results=?, previous=?
+                UPDATE quizzes SET version=version+1, updated=?, screen=?, results=?, previous=?,
+                                   used_help=?, topic=?
                 WHERE unit=? AND revision=? AND version=?
             """, (datetime.now(timezone.utc).isoformat(), progress.screen, json.dumps(progress.results),
-                  json.dumps(progress.previous), unit.id, unit.revision, progress.version))
+                  json.dumps(progress.previous), progress.used_help, progress.topic, unit.id,
+                  unit.revision, progress.version))
             if not result.rowcount:
                 raise Stale
             return replace(progress, version=progress.version + 1)

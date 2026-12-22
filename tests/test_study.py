@@ -10,7 +10,7 @@ def test_study_scope():
     groups = load_units(Path("study"))
     assert set(groups) == {"foundations", "statistics", "applications"}
     units = [u for group in groups.values() for u in group]
-    assert len({u.id for u in units}) == len(units) == 80
+    assert len({u.id for u in units}) == len(units) == 126
     for unit in units:
         assert len(unit.questions) == 3
         assert sum(q.choices is None for q in unit.questions) == 1
@@ -72,8 +72,10 @@ def test_quiz_flow(server, local_page):
 def test_next_steps_and_paper(server, local_page):
     page = local_page
     page.goto(server + "/learn/counting")
+    expect(page.get_by_role("link", name="Related quiz")).to_have_accessible_description(
+        "Walks and reachable endpoints")
     page.get_by_role("link", name="Related quiz").click()
-    expect(page).to_have_url(server + "/quizzes/graph-walks")
+    expect(page).to_have_url(server + "/quizzes/graph-walks?topic=counting")
     page.get_by_text("Worked example", exact=True).click()
     for i in range(3):
         page.get_by_role("button", name="Compare on paper").click()
@@ -180,4 +182,4 @@ def test_browse_and_open_path(server, local_page):
     expect(page.get_by_text("Singular values and lost information")).to_be_visible()
     page.goto(server + "/?topic=counting")
     page.get_by_role("button", name="Quiz", exact=True).click()
-    expect(page).to_have_url(server + "/quizzes/graph-walks")
+    expect(page).to_have_url(server + "/quizzes/graph-walks?topic=counting")

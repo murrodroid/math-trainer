@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "id": "risk-decision.case",
+  "family": "risk-decision",
+  "role": "case",
+  "revision": 1,
+  "area": "machine-learning",
+  "skills": ["probability", "optimisation"],
+  "mode": "model",
+  "minutes": 5,
+  "scenario": "An archive must keep or discard a scan before anyone can read it. Given the scanner’s readings, the page has a 25% chance of containing text. Otherwise it is blank. Keeping a blank page wastes 2 minutes. Discarding a page with text costs 10 minutes to recover it. The other outcomes waste no time. The archive wants to lose as little time per page as possible on average. Either choice is fine in a tie.",
+  "method_terms": ["expected cost", "expected loss", "conditional risk", "Bayes", "threshold", "cutoff"],
+  "steps": [
+    {
+      "phase": "goal",
+      "ask": "How would you measure how well a choice serves the archive?",
+      "hints": [
+        "What does the archive lose when it makes a mistake?",
+        "Would a count of misfiled pages tell you how much work they caused?"
+      ],
+      "reference": "Minimise the mean minutes lost per page with these readings. The fraction of mistakes treats a wasted check and a recovery as equally serious.",
+      "criteria": ["Measure time lost per page among scans like this one.", "Prefer the smaller average, allowing a total over the same number of pages."],
+      "pitfall": "The most frequent page type can still be the more expensive one to assume."
+    },
+    {
+      "phase": "method",
+      "ask": "How can you judge both actions before anyone reads the page?",
+      "hints": [
+        "Which fact about the page will still be unknown when you choose?",
+        "Imagine four pages with these readings in the stated proportions. When would keeping one waste time?"
+      ],
+      "reference": "For a chance $p$ of text, keeping incurs a loss only on blank pages, so start with $2(1-p)$. Compare this expected loss with $10p$ for discarding. The given probability applies to this scan. Solving the same comparison for a probability threshold or counting minutes on a representative batch also works.",
+      "criteria": ["Show a first calculation pairing a mistake with its frequency and duration.", "Explain why the available readings support that comparison before the page is read. An equivalent threshold or frequency argument counts."],
+      "pitfall": "Choosing after seeing the page would avoid both mistakes, but that information arrives too late."
+    },
+    {
+      "phase": "work",
+      "ask": "Which action do you recommend, and how many minutes per page would it lose on average?",
+      "hints": [
+        "What fraction of these pages are blank?",
+        "For each choice, count the minutes lost across three blanks and one page of text. Convert to minutes per page."
+      ],
+      "reference": "Keeping costs $0.75\\cdot2=1.5$ minutes on average. Discarding costs $0.25\\cdot10=2.5$. Keep the scan. Equivalently, $2(1-p)<10p$ when $p>1/6$, and $1/4$ clears that threshold.",
+      "criteria": ["Justify keeping by comparing both losses or using the derived threshold.", "Give 1.5 minutes per page."],
+      "pitfall": "A cutoff of 0.5 would discard this scan, losing an extra minute per page on average.",
+      "numeric": {"label": "Minimum average minutes lost per page", "expected": 1.5, "atol": 0}
+    },
+    {
+      "phase": "meaning",
+      "ask": "A replacement scanner reports 0.25 only as a ranking score. Can you defend the same choice from that score alone?",
+      "hints": [
+        "Which interpretation of the old number did your calculation use?",
+        "Could two systems rank pages identically but use different numbers for the same page?"
+      ],
+      "reference": "No. A ranking tells us which scans are more likely to contain text. It leaves the actual frequency at this score unknown. Use labelled scans from the same setting to estimate whether the frequency is above or below $1/6$. At equality either action works.",
+      "criteria": ["Explain why ordering alone leaves the action undecided.", "Identify a missing probability, a bound that settles the comparison or a direct check of both losses on comparable labelled pages."],
+      "pitfall": "Even a score between zero and one can give a misleading estimate of how often text appears."
+    }
+  ],
+  "sources": [
+    {"locator": "Elkan, The Foundations of Cost-Sensitive Learning, §1", "skill": "Compare the consequences of two actions given the available evidence."}
+  ],
+  "verification": "In a batch representing three blanks and one page of text, keeping costs 6 minutes and discarding costs 10. Divide by four. A score of 0.25 could encode probability 0.25 or its square 0.0625 under two increasing mappings. These lie on opposite sides of 1/6."
+}

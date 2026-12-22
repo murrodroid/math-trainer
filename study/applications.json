@@ -97,7 +97,7 @@
     "example": "Suppose the previous error was 1 and the current error is 3. With $h=0.5$ and old integral 2, the new integral is $2+0.5(3)=3.5$ and the derivative is $2/0.5=4$. Unit gains give command 10.5. If the error stays at 3 for another interval, the derivative falls to zero while the integral reaches 5.",
     "questions": [
       {
-        "ask": "A valve is stuck and the measured flow stays two units below the reference. Once the error is constant, which contribution keeps increasing with every sample?",
+        "ask": "A PID controller uses positive gains and has no limits. A stuck valve keeps measured flow two units below the reference. With error defined as reference minus measurement, which contribution keeps increasing with every sample?",
         "choices": [
           "The integral term",
           "The proportional term",
@@ -112,13 +112,13 @@
         ]
       },
       {
-        "ask": "The error falls from 4 to 2 in 0.25 seconds. The integral before the sample is 1.5. Use $K_P=2$, $K_I=0.5$ and $K_D=0.75$. What command follows the integral update?",
+        "ask": "A PID controller samples every 0.25 seconds. The error falls from 4 to 2 and the previous integral is 1.5. Use the current error for the whole interval in the integral update and a backward difference for the derivative. With $K_P=2$, $K_I=0.5$ and $K_D=0.75$, what command follows the update?",
         "answer": -1,
         "why": "The updated integral is $1.5+0.25(2)=2$. The rate is $(2-4)/0.25=-8$. The contributions sum to $4+1-6=-1$. A rapidly falling positive error can give a negative command.",
         "hint": "Multiply the current error by the interval for accumulation. Divide the signed change by the interval for the rate."
       },
       {
-        "ask": "A measurement error alternates between equal positive and negative offsets on successive samples. Halve the sampling interval and keep that same sequence of offsets. What happens to the magnitude of the derivative contribution from this noise?",
+        "ask": "A PID controller estimates the derivative by an unfiltered backward difference with fixed positive gain. Measurement noise alternates between equal positive and negative offsets. Halve the sampling interval and keep the same sequence of offsets. What happens to the magnitude of the derivative contribution from this noise?",
         "choices": [
           "It halves.",
           "It doubles.",
@@ -187,7 +187,7 @@
     "example": "Let $f(x,u)=x^2+u$. At $(1,-1)$ the nominal next state is 0 and the slopes are 2 and 1. Changes $(0.2,-0.4)$ cancel to first order. The true next state is $1.2^2-1.4=0.04$. Expanding the square shows the omitted term is $(\\Delta x)^2$.",
     "questions": [
       {
-        "ask": "For $f(x,u)=x^2+u$, a proposed step changes both the state and command. You halve both changes while keeping the same nominal point. How does the absolute next-state prediction error change for a nonzero state change?",
+        "ask": "For $f(x,u)=x^2+u$, use a first-order model at a fixed nominal point. A proposed step changes both the state and command. If you halve both changes, how does the absolute next-state prediction error change for a nonzero state change?",
         "choices": [
           "It falls by half.",
           "It stays fixed because the slopes are unchanged.",
@@ -225,6 +225,51 @@
     ]
   },
   {
+    "id": "learning-curves",
+    "title": "Choose a training epoch for new cameras",
+    "source": "02462 · lecture 3, slides 27–30 · Bishop & Bishop §9.3",
+    "idea": "A learning curve tracks a loss as training progresses. Save checkpoints and choose one using validation data that reflect deployment. Training loss can keep falling after validation loss begins to rise. Reserve a separate test set for the final estimate.",
+    "example": "After 2, 4 and 6 passes over a training set, a detector’s training errors are 12%, 8% and 5%. Errors on separate cameras are 15%, 11% and 14%. Restoring the four-pass checkpoint saves three percentage points on validation compared with using the last one.",
+    "questions": [
+      {
+        "ask": "A defect detector saves epochs 3, 5 and 7. Their training losses are 0.30, 0.18 and 0.09. Losses on validation cameras are 0.32, 0.24 and 0.28. Which checkpoint minimises validation loss while keeping test cameras untouched?",
+        "choices": [
+          "Epoch 5",
+          "Epoch 7",
+          "Epoch 3"
+        ],
+        "answer": 0,
+        "why": "The lowest validation loss is 0.24 at epoch 5. Further training reduces the training loss but increases the observed validation loss. The smallest gap also need not give the lowest validation loss.",
+        "hint": [
+          null,
+          "Which set supplied the loss that keeps decreasing through the last epoch?",
+          "Are you comparing the two losses within each epoch or comparing validation losses across epochs?"
+        ]
+      },
+      {
+        "ask": "At epoch 4, mean loss is 0.18 on training frames and 0.43 on validation frames. At epoch 8 the respective means are 0.10 and 0.47. What is the signed gap at epoch 4, defined as validation loss minus training loss?",
+        "answer": 0.25,
+        "why": "At the requested checkpoint the difference is $0.43-0.18=0.25$ loss units. Subtracting losses from different epochs would mix the gap with a change over time.",
+        "hint": "Underline the two means for the same requested epoch. Start with the held-out mean."
+      },
+      {
+        "ask": "A fixed detector trained on cameras A and B performs well on new frames from A and B but poorly on frames from C and D. Deployment uses new cameras. What does the larger gap on C and D tell you?",
+        "choices": [
+          "It proves the network has too many parameters.",
+          "The camera split exposes a transfer problem whose cause still needs investigation.",
+          "A random frame split across all cameras would best measure transfer to unseen cameras."
+        ],
+        "answer": 1,
+        "why": "The detector has seen the backgrounds and optics of A and B. Differences in lighting, hardware or scene mix could hurt transfer to C and D. A comparison on these cameras alone cannot isolate excess model capacity.",
+        "hint": [
+          "Could a change in lighting make a model with very few parameters fail too?",
+          null,
+          "After a random split, which camera identities might appear in both training and validation?"
+        ]
+      }
+    ]
+  },
+  {
     "id": "fourier-bins",
     "title": "Read a spectrum and its phase",
     "source": "02462 · lectures 4–5",
@@ -247,7 +292,7 @@
         ]
       },
       {
-        "ask": "A recorder samples at 160 Hz and takes a 16-point transform. What signed frequency in Hz does bin 13 represent in the interval from $-80$ inclusive to 80 exclusive?",
+        "ask": "A recorder samples at 160 Hz and takes a 16-point DFT, with bin 0 at zero frequency and bin 1 positive. What signed frequency in Hz does bin 13 represent in the interval from $-80$ inclusive to 80 exclusive?",
         "answer": -30,
         "why": "Each bin spans $160/16=10$ Hz. Bin 13 is three bins below the wrap at 16, so its signed frequency is $(13-16)10=-30$ Hz. The equivalent 130 Hz lies outside the requested interval.",
         "hint": "Count backwards from the wrap at bin 16. How many hertz does each step represent?"
@@ -270,6 +315,51 @@
     ]
   },
   {
+    "id": "fft-scaling",
+    "title": "Recover a tone’s amplitude from FFT bins",
+    "source": "01020 · Fourier methods · 02462 · lectures 4–5",
+    "idea": "An FFT is a fast way to compute a discrete Fourier transform (DFT). With an unscaled forward sum, a real cosine of peak amplitude $A$ exactly on an interior bin contributes magnitude $NA/2$ to each of two conjugate bins. A constant or a real alternating sequence occupies just one bin.",
+    "example": "Four samples $(2,0,-2,0)$ trace one cycle. The unscaled coefficient at bin 1 is $2+(-2)(-1)=4$. Bin 3 also gives 4. Inverting with a factor of $1/4$ gives $(4+4)/4=2$ at the peak.",
+    "questions": [
+      {
+        "ask": "Two programs analyse the same 16 samples. One sums the DFT directly, the other uses an FFT. Both use the same sign, bin order and unscaled forward sum. How should the outputs compare?",
+        "choices": [
+          "Every FFT bin should be smaller by a factor of 16.",
+          "Each positive-frequency FFT bin should be twice as large.",
+          "Corresponding bins should agree up to numerical roundoff."
+        ],
+        "answer": 2,
+        "why": "The FFT reorganises the same sum into smaller calculations. Dividing by the record length or combining a frequency pair would be a separate scaling or display choice.",
+        "hint": [
+          "Which of the stated forward conventions includes a division by the record length?",
+          "Does either program say it has folded negative frequencies into a one-sided display?",
+          null
+        ]
+      },
+      {
+        "ask": "Eight samples in volts are $x_n=A\\cos(2\\pi\\,2n/8)$ for $n=0,\\ldots,7$ and $A>0$. The unscaled forward sum $X_k=\\sum_{n=0}^7 x_n e^{-2\\pi i kn/8}$ gives $|X_2|=12$. What is the peak amplitude in volts?",
+        "answer": 3,
+        "why": "A cosine splits equally into two complex exponentials at bins 2 and 6. At bin 2 the matching exponential contributes $8A/2$ and the other sums to zero. Thus $A=2(12)/8=3$ volts.",
+        "hint": "Write the cosine as two rotating terms. How much of its amplitude multiplies the term matching bin 2?"
+      },
+      {
+        "ask": "An eight-sample record is $x_n=5(-1)^n$ for $n=0,\\ldots,7$. With an unscaled forward DFT using bins 0 through 7, how is its magnitude distributed?",
+        "choices": [
+          "Magnitude 40 at bin 4 alone",
+          "Magnitude 20 at each of bins 2 and 6",
+          "Magnitude 40 at bin 0 alone"
+        ],
+        "answer": 0,
+        "why": "Bin 4 multiplies the samples by $(-1)^n$, giving eight terms of 5. Its negative-frequency partner is the same bin since $8-4=4$. The alternating samples sum to zero at DC.",
+        "hint": [
+          null,
+          "How many complete cycles does a sign change every sample produce over eight samples?",
+          "At frequency zero the coefficient is the sum of the signed samples. Pair consecutive terms."
+        ]
+      }
+    ]
+  },
+  {
     "id": "frequency-filtering",
     "title": "Keep Fourier filtering from wrapping around",
     "source": "02462 · lecture 6, slides 19–24",
@@ -277,7 +367,7 @@
     "example": "A click at index 3 of a four-sample record, counting from zero, has amplitude 2. A causal filter $(1,3)$ puts 2 at index 3 and 6 at index 4. A four-point transform sends the 6 to index 0, producing a false early response. Pad both inputs to length 5 to keep the tail.",
     "questions": [
       {
-        "ask": "A sensor records isolated trials with silence on both sides. A causal filter produces an apparent response before the only pulse, near the end of one trial. Which check directly tests for circular wraparound?",
+        "ask": "A sensor records isolated trials with silence on both sides. A trial has one pulse near its end. After applying a causal filter by multiplying DFTs, a response appears before the pulse. Which check directly tests for circular wraparound?",
         "choices": [
           "Double the pulse amplitude and repeat the same transform.",
           "Replace each spectral coefficient by its magnitude.",
@@ -292,13 +382,13 @@
         ]
       },
       {
-        "ask": "Use five-point transforms of $x=(1,0,0,2,3)$ and $h=(2,-1,3,0,0)$, indexed from zero. Multiply and invert. What is output sample 0?",
+        "ask": "Take unnormalised five-point DFTs of $x=(1,0,0,2,3)$ and $h=(2,-1,3,0,0)$, indexed from zero. Multiply corresponding coefficients and apply the inverse with scaling $1/5$. What is output sample 0?",
         "answer": 5,
         "why": "The nonzero products reaching index 0 have index sums 0 or 5. They contribute $1(2)+3(-1)+2(3)=5$. Zero-boundary linear filtering would give just 2 at the first sample.",
         "hint": "For each nonzero filter tap, find the signal index that brings the sum back to zero modulo five."
       },
       {
-        "ask": "A firmware designer must keep the entire linear convolution of any 64 samples with any 9-tap filter. What is the shortest common transform length that guarantees this in one product?",
+        "ask": "A firmware designer must keep the entire linear convolution of any 64 samples with any 9-tap filter. What is the shortest common DFT length that guarantees this in one product?",
         "choices": [
           "64, because only the signal length matters",
           "72, because the last possible index is 71",
@@ -405,6 +495,51 @@
     ]
   },
   {
+    "id": "image-histograms",
+    "title": "Remap grey levels with a histogram",
+    "source": "02462 · lecture 1, slides 15–24 and 30–37",
+    "idea": "A histogram counts pixels at each brightness. Add the counts through level $g$ and divide by the pixel count to get the cumulative fraction $F(g)$. Mapping this fraction onto a new scale can spread out common grey levels. The histogram alone loses the locations of edges.",
+    "example": "A scan contains levels $(0,0,2,3,3)$. Three of the five pixels are at or below 2. On an output scale from 0 to 10, the rule $g\\mapsto 10F(g)$ sends level 2 to 6. Both dark pixels map to 4 because they share the same level.",
+    "questions": [
+      {
+        "ask": "A camera patch has rows $(2,0,2)$ and $(1,2,0)$. What are its pixel counts in grey-level order 0, 1, 2, 3?",
+        "choices": [
+          "$(2,3,6,6)$",
+          "$(2,1,3,0)$",
+          "$(3,1,2,0)$"
+        ],
+        "answer": 1,
+        "why": "Two pixels have level 0, one has level 1 and three have level 2. The empty bin at level 3 still has a place. Each pixel contributes to exactly one count.",
+        "hint": [
+          "Add the entries. Does the total match the number of pixels, or did you accumulate counts?",
+          null,
+          "The first bin corresponds to the darkest level. Count its occurrences in both rows."
+        ]
+      },
+      {
+        "ask": "A strip contains $(0,2,3,1,0,3,2,1)$. For each grey level, multiply the fraction of pixels at or below that level by 7 and round down to a whole number. What output level replaces 1?",
+        "answer": 3,
+        "why": "The two zeros and two ones give $F(1)=4/8$. The scaled value is $7(4/8)=3.5$. Rounding down gives 3.",
+        "hint": "Include ties with the input level. Apply the rounding rule only after scaling the fraction."
+      },
+      {
+        "ask": "An RGB strip reads red, red, blue, blue. Swap the middle two whole pixels. Count a colour boundary wherever adjacent pixels differ. What changes in the three channel histograms and in the boundary count?",
+        "choices": [
+          "The histograms change and the boundary count stays at one.",
+          "The histograms stay fixed and the boundary count stays at one.",
+          "The histograms stay fixed and the boundary count rises to three."
+        ],
+        "answer": 2,
+        "why": "Each channel retains exactly the same four entries in a new order. The new strip alternates red and blue, so every neighbouring pair now differs.",
+        "hint": [
+          "Write just the red channel before and after the exchange. Has any value been added or lost?",
+          "Write the new colour order and mark every place where neighbours differ.",
+          null
+        ]
+      }
+    ]
+  },
+  {
     "id": "image-distance",
     "title": "Compare images under changing light",
     "source": "02462 · lecture 1, slides 40–48",
@@ -412,7 +547,7 @@
     "example": "A lamp doubles a patch from $(3,4)$ to $(6,8)$. The distance is $\\sqrt{3^2+4^2}=5$. The cosine is $(18+32)/(5\\cdot10)=1$, as expected for vectors on the same ray.",
     "questions": [
       {
-        "ask": "A camera doubles every pixel in a nonzero patch with no clipping. You need to detect that gain. Which quantity changes?",
+        "ask": "A camera doubles every pixel in a nonzero patch with no clipping. Compare the patch to the original before and after the gain change. Which of Euclidean distance and cosine similarity can detect the change?",
         "choices": [
           "Euclidean distance from the original",
           "Cosine similarity to the original",
@@ -457,14 +592,14 @@
     "example": "For a rising edge $(2,4,7)$ and kernel $(-1,0,1)$, correlation gives $-2+7=5$. Convolution gives $2-7=-5$. Reversing this kernel negates every weight, so opposite signs are a useful check.",
     "questions": [
       {
-        "ask": "Which kernel can distinguish the conventions on the window $(2,0,1)$ by producing different outputs?",
+        "ask": "On the complete window $(2,0,1)$, which real kernel gives different outputs for mathematical convolution and cross-correlation?",
         "choices": [
           "$(1,2,1)$",
           "$(1,0,-1)$",
           "$(-1,2,-1)$"
         ],
         "answer": 1,
-        "why": "Reversing the first kernel changes the output from $2-1=1$ to $-2+1=-1$. Both other kernels read the same backwards.",
+        "why": "Reversing $(1,0,-1)$ changes the output from $2-1=1$ to $-2+1=-1$. Both other kernels read the same backwards.",
         "hint": [
           "Swap the two outer ones. Which pixel gets a different weight?",
           null,
@@ -472,13 +607,13 @@
         ]
       },
       {
-        "ask": "Use convolution on the complete patch $(3,1,5)$ with kernel $(2,-1,0)$ in the stated order. What is the single output?",
+        "ask": "A filter has impulse response $(2,-1,0)$ at lags 0, 1 and 2. A patch contains $(3,1,5)$ from oldest to newest. What single output does mathematical convolution give with the whole kernel inside the patch?",
         "answer": 9,
         "why": "The aligned weights after reversal are $(0,-1,2)$. Their dot product is $0-1+10=9$. Using the listed order directly would give 5.",
         "hint": "Write the weights from right to left before pairing each with a pixel."
       },
       {
-        "ask": "A library matches your convolution on every tested patch with kernel $(1,4,1)/6$. What can the tests establish about the library’s convention?",
+        "ask": "A library uses either mathematical convolution or cross-correlation. Its output matches your convolution on every complete patch tested with kernel $(1,4,1)/6$. What can the tests establish about the library’s convention?",
         "choices": [
           "It always flips the kernel.",
           "It never flips the kernel.",
@@ -585,6 +720,51 @@
     ]
   },
   {
+    "id": "sequence-counts",
+    "title": "Predict the next token from a log",
+    "source": "02462 · lecture 7 and fastText lecture",
+    "idea": "A pair of consecutive tokens records which came first. To estimate a next-token probability without smoothing, count the times the context was followed by the target and divide by all times that context had a successor. A context at the very end contributes only if an end marker is included.",
+    "example": "In the line ‘tap tap hold tap stop’, the three successors of ‘tap’ are ‘tap’, ‘hold’ and ‘stop’. Each gets probability $1/3$. For the longer context ‘hold tap’ only ‘stop’ occurs next, so its empirical probability rises to 1.",
+    "questions": [
+      {
+        "ask": "A controller receives ‘raise arm slowly’ or ‘slowly arm raise’. Which record of adjacent tokens, with no start or end markers, distinguishes these two commands?",
+        "choices": [
+          "Count ordered pairs such as (raise, arm).",
+          "Count each individual word.",
+          "Count neighbouring pairs after sorting the two words within each pair."
+        ],
+        "answer": 0,
+        "why": "The first command contains (raise, arm) while the second contains (arm, raise). The two commands have the same single-word counts and the same two unordered neighbour pairs.",
+        "hint": [
+          null,
+          "Tally each word separately in the two commands. Which tally changes on reversal?",
+          "After sorting, can a pair reveal which member came first?"
+        ]
+      },
+      {
+        "ask": "Three separate logs read ‘up down up up’, ‘up left up down’ and ‘down up’. Use only adjacent pairs within a log, without end markers or smoothing. What fraction of the observed successors of ‘up’ are ‘down’?",
+        "answer": 0.5,
+        "why": "The first log contributes ‘down’ and ‘up’, the second ‘left’ and ‘down’. The third ends at ‘up’. Two of the four observed successors are ‘down’, giving $2/4=0.5$.",
+        "hint": "Circle each ‘up’ that has a word immediately to its right on the same line. List those words."
+      },
+      {
+        "ask": "The only log is ‘open gate wait open gate close’. Estimate the probability of ‘open’ after each two-word context by dividing matching continuation counts by all observed continuation counts, without smoothing. What do ‘open gate’ and ‘wait gate’ give, respectively?",
+        "choices": [
+          "Zero and undefined",
+          "Zero and zero",
+          "One half and undefined"
+        ],
+        "answer": 0,
+        "why": "‘Open gate’ has two successors, ‘wait’ and ‘close’, so the fraction is $0/2$. ‘Wait gate’ never occurs, leaving $0/0$. An unseen continuation and an unseen context require different treatment.",
+        "hint": [
+          null,
+          "How many positions could contribute to the denominator for ‘wait gate’?",
+          "Check the word immediately after each complete ‘open gate’ pair. A later word does not count."
+        ]
+      }
+    ]
+  },
+  {
     "id": "word-representations",
     "title": "How much context does a vector keep?",
     "source": "02462 · lecture 7, word counts · fastText lecture, slides 27–30",
@@ -682,7 +862,7 @@
     "example": "For $(3,4)$ the two axis anchors give scores $(0.6,0.8)$. Rotate everything a quarter turn. The code becomes $(-4,3)$ and the anchors become $(0,1)$ and $(-1,0)$. The scores stay in their original order. Rotating only the code would give $(-0.8,0.6)$.",
     "questions": [
       {
-        "ask": "A new encoder applies the same reflection across a hyperplane through the origin to every code, including the anchors. Anchor identities and order are unchanged. What happens to the relative features passed to a frozen classifier?",
+        "ask": "A classifier uses cosine similarities between each nonzero code and an ordered set of nonzero anchors. A new encoder reflects all codes and anchors across the same hyperplane through the origin. Anchor order stays fixed. What happens to the scores passed to the classifier?",
         "choices": [
           "Every score changes sign.",
           "The score order reverses.",
@@ -697,13 +877,13 @@
         ]
       },
       {
-        "ask": "A code is $(-3,4)$ and a training anchor is $(5,-12)$. What is the corresponding relative coordinate to three decimals?",
+        "ask": "A code is $(-3,4)$ and a training anchor is $(5,-12)$. The relative coordinate is their cosine similarity. What is its value to three decimals?",
         "answer": -0.9692307692307692,
         "why": "The dot product is $-15-48=-63$ and the lengths are 5 and 13. The coordinate is $-63/65\\approx-0.969$. The vectors point in almost opposite directions.",
         "hint": "Keep the signs in both products. Divide their sum by the product of the two vector lengths."
       },
       {
-        "ask": "In the plane both anchors are now $(1,0)$. Which pair of distinct unit codes becomes indistinguishable?",
+        "ask": "Each relative coordinate is the cosine similarity to one anchor. In the plane both anchors are $(1,0)$. Which pair of distinct unit codes becomes indistinguishable?",
         "choices": [
           "$(0,1)$ and $(0,-1)$",
           "$(1,0)$ and $(-1,0)$",
@@ -720,6 +900,51 @@
     ]
   },
   {
+    "id": "embedding-transfer",
+    "title": "Test embeddings on new words and meanings",
+    "source": "02462 · fastText lecture, slides 27–30 · lecture 10, slides 24–34",
+    "idea": "A whole-word lookup needs an entry for the exact form. A subword model can build a vector from familiar character fragments. Measure how often this works on unseen forms, then test whether the resulting predictions capture the intended meaning in the new domain.",
+    "example": "A workshop log uses ‘grinders’ twice and ‘lathe’ once. Only ‘lathe’ has a whole-word entry. If learned fragments also cover ‘grinders’, token coverage rises from $1/3$ to $3/3$. A label check on workshop logs is still needed to see whether the new vector helps classify tools.",
+    "questions": [
+      {
+        "ask": "A fixed whole-word table maps all unknown spellings to the same fallback vector. ‘Unclip’ and ‘unclipped’ are both absent. A second model adds learned character-fragment vectors, with distinct sums for these two spellings. Which model can distinguish them from spelling alone?",
+        "choices": [
+          "Only the whole-word table",
+          "Both models",
+          "Only the character-fragment model"
+        ],
+        "answer": 2,
+        "why": "Both lookups return the same fallback vector. Distinct sums of learned fragments preserve a difference between the two forms. Whether the distinction helps a task requires a separate evaluation.",
+        "hint": [
+          "What would a whole-word lookup return for each missing spelling?",
+          "Does the table receive the individual letters once it has chosen the fallback entry?",
+          null
+        ]
+      },
+      {
+        "ask": "A validation log reads ‘foam foamed suds foamed foamer foamed foam’. Only ‘foam’ is in the whole-word table. The fragment model covers ‘foamed’ and ‘foamer’ but misses ‘suds’. Among token occurrences absent from the table, what fraction does the fragment model cover?",
+        "answer": 0.8,
+        "why": "Exclude both occurrences of ‘foam’. Three ‘foamed’ tokens and one ‘foamer’ are covered, while ‘suds’ is missed. Coverage is $4/5=0.8$. Counting distinct missing spellings instead would give $2/3$.",
+        "hint": "Cross out words already in the table. Give each remaining occurrence its own mark, even when a spelling repeats."
+      },
+      {
+        "ask": "A text classifier learned ‘port’ from shipping reports. Network logs also use ‘port’, now for a connection endpoint. Which test directly compares two classifiers on the new meaning?",
+        "choices": [
+          "Compare the fractions of network logs where each model can look up ‘port’.",
+          "Compare errors on the same held-out network messages labelled for the intended sense of ‘port’.",
+          "Compare errors on held-out shipping reports containing ‘port’."
+        ],
+        "answer": 1,
+        "why": "Paired errors on unseen, labelled network contexts measure performance on the desired meaning. Both vocabularies might cover the spelling perfectly even if one classifier always interprets it as a harbour.",
+        "hint": [
+          "Could a vector be available but represent the wrong meaning in this setting?",
+          null,
+          "Where would you find examples of a connection endpoint in its actual context?"
+        ]
+      }
+    ]
+  },
+  {
     "id": "attention-mask",
     "title": "Calculate one row of attention",
     "source": "02462 · lecture 11, slides 41–49 · Bishop & Bishop §12.1.5",
@@ -727,7 +952,7 @@
     "example": "Scaled scores $(0,\\ln 2)$ give unnormalised weights $(1,2)$, hence probabilities $(1/3,2/3)$. For values $(3,9)$ the output is $(3+18)/3=7$. It lies between the inputs and closer to the value with the larger score.",
     "questions": [
       {
-        "ask": "Two queries each have width 4. There are three keys of width 4, each paired with a value of width 5. What is the output shape for one head before any output projection?",
+        "ask": "Use one row per vector in each attention input and output matrix. Two queries each have width 4. There are three keys of width 4, each paired with a value of width 5. What is the output shape for one head before any output projection?",
         "choices": [
           "$2\\times5$",
           "$2\\times3$",
@@ -742,13 +967,13 @@
         ]
       },
       {
-        "ask": "One query has already scaled scores $(0,\\ln 3)$ and scalar values $(-3,5)$. With no masking, what is the attention output?",
+        "ask": "One query has already scaled scores $(0,\\ln 3)$ and scalar values $(-3,5)$. With softmax attention and no masking, what is the output?",
         "answer": 3,
         "why": "Exponentiate to get $(1,3)$. Dividing by 4 and weighting the values gives $(-3+15)/4=3$. Applying the scale again would change the ratio.",
         "hint": "Exponentiate the scores once and normalise them. Keep the negative sign on the first value."
       },
       {
-        "ask": "A causal attention row has scores $(0,\\ln 3)$ and values $(2,6)$. Only the first position is visible. What should the output be?",
+        "ask": "A causal softmax attention row has scores $(0,\\ln 3)$ and values $(2,6)$. Only the first position is visible. What should the output be?",
         "choices": [
           "$2$",
           "$5$",
@@ -760,6 +985,96 @@
           null,
           "Which positions belong in the denominator when future tokens are hidden?",
           "Do the weights on the visible positions still sum to one after masking?"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "attention-heads",
+    "title": "Track scores and widths across attention heads",
+    "source": "02462 · lecture 11, slides 41–49",
+    "idea": "Each attention head compares query and key vectors of equal width $d_k$. It scales their dot product by $1/\\sqrt{d_k}$ before softmax. The resulting weights mix value vectors, so each head outputs its value width. Concatenation adds these widths before an output matrix mixes the features.",
+    "example": "For a head with query and key width one, query 2 and keys 0 and 1 give scores 0 and 2. Softmax gives the second key weight $e^2/(1+e^2)$. If the values are $(0,0)$ and $(1,3)$, the result is that weight times $(1,3)$. A second head of value width 4 brings the combined width to 6.",
+    "questions": [
+      {
+        "ask": "One head uses a query matrix $Q$ of shape $5\\times 3$ and a value matrix $V$ of shape $7\\times 2$, one token per row. What shape must the key matrix $K$ have for $QK^T$ to score each query against the seven values?",
+        "choices": [
+          "$7\\times 3$",
+          "$7\\times 2$",
+          "$5\\times 3$"
+        ],
+        "answer": 0,
+        "why": "Each key needs three entries to match a query and one row per value. Thus $QK^T$ has shape $5\\times 7$. After row normalisation the weights multiply $V$ to give a $5\\times 2$ output.",
+        "hint": [
+          null,
+          "Which two vectors enter a score before any values are mixed?",
+          "How many columns must the score matrix have to assign one weight per value?"
+        ]
+      },
+      {
+        "ask": "A head uses query $q=(2,-1,0,3)$ and key $k=(-1,2,7,3)$. Divide their dot product by the square root of the key width. What is the scaled score before softmax?",
+        "answer": 2.5,
+        "why": "The raw dot product is $-2-2+0+9=5$. The key has four entries, so the divisor is $\\sqrt{4}=2$. The scaled score is $5/2=2.5$.",
+        "hint": "Keep the signs of the coordinate products. The scale uses the number of coordinates, including the zero entry."
+      },
+      {
+        "ask": "Three heads each produce one vector per query, with value widths 2, 4 and 3. For each of five queries concatenate the three outputs and then multiply the resulting row by a $9\\times 6$ matrix. What are the widths per query before and after the matrix?",
+        "choices": [
+          "3 and 6",
+          "9 and 5",
+          "9 and 6"
+        ],
+        "answer": 2,
+        "why": "Concatenation keeps $2+4+3=9$ coordinates per query. Multiplying the $5\\times9$ array by the $9\\times6$ matrix gives $5\\times6$. The query count is the row count throughout.",
+        "hint": [
+          "Does concatenation keep a single scalar per head or all coordinates of each output?",
+          "Which axis of the final array counts queries and which counts output features?",
+          null
+        ]
+      }
+    ]
+  },
+  {
+    "id": "transformer-context",
+    "title": "Which tokens can a transformer read?",
+    "source": "02462 · lecture 12, slides 23–46 · Bishop & Bishop §12.3",
+    "idea": "A self-attention mask controls which keys each query can read. A causal decoder can use the current token and its past to predict the next token. A bidirectional encoder can read both ways. Position information can tell two visible tokens apart by location, but it does not block access to a future answer.",
+    "example": "In ‘turn the dial’, the row for ‘turn’ can read all three words under full attention. To predict ‘the’ from ‘turn’, a causal decoder keeps just the first key in that row. Even a perfectly labelled position for ‘the’ would leak the target if that key and its value remained visible.",
+    "questions": [
+      {
+        "ask": "During next-token training the input contains ‘boats cross the bay’. The row at ‘cross’ predicts ‘the’. With causal attention including the diagonal, which words can that row read?",
+        "choices": [
+          "Only ‘boats’",
+          "‘boats’ and ‘cross’",
+          "‘boats’, ‘cross’ and ‘the’"
+        ],
+        "answer": 1,
+        "why": "The diagonal pairs ‘cross’ with itself. Earlier keys remain available, and every later key is masked. Letting this row read ‘the’ would expose the answer.",
+        "hint": [
+          "What word sits at the intersection of this query row and the diagonal?",
+          null,
+          "Is the target already known at the moment when this prediction must be made?"
+        ]
+      },
+      {
+        "ask": "One self-attention head processes six real tokens without padding. A query at position $i$ may use a key at position $j$ exactly when $j\\leq i$. How many ordered query–key pairs are allowed across all six rows?",
+        "answer": 21,
+        "why": "The rows admit 1 through 6 keys. Adding gives $1+2+3+4+5+6=21$. Equivalently, keep all six diagonal pairs and half of the 30 off-diagonal pairs.",
+        "hint": "Draw a six-by-six grid. Mark the first row and then count how many new columns become available at each step."
+      },
+      {
+        "ask": "A deterministic encoder uses full bidirectional self-attention with no position information or position biases. Every other layer acts independently on each token with shared weights. Swap the first and last tokens of a three-token input. What happens to the middle token’s output vector?",
+        "choices": [
+          "It changes because the first key always gets the largest weight.",
+          "It stays the same because the other keys and their values move together.",
+          "It changes because only the token on the left can affect it."
+        ],
+        "answer": 1,
+        "why": "For the middle query, swapping two keys swaps their scores and weights. Swapping the values with them leaves the weighted sum unchanged. The outer outputs exchange places, so the argument repeats at each layer. Position information or asymmetric visibility can break this symmetry.",
+        "hint": [
+          "Which input to a score tells the encoder that a particular key is first?",
+          null,
+          "Which keys can the middle row read under full bidirectional attention?"
         ]
       }
     ]
@@ -805,6 +1120,51 @@
           null,
           "Hold time and mode fixed. Can two stock levels allow different shipments?",
           "Try the same command in two shifts. Could the price differ?"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "policy-returns",
+    "title": "From one trajectory to a policy’s value",
+    "source": "02465 · Sutton & Barto §§3.1–3.6",
+    "idea": "A return adds the rewards along one path, discounting each later reward by another factor of $\\gamma$. The value of a state under a fixed policy averages returns over both the policy’s action choices and the environment’s responses, starting at that state.",
+    "example": "A rover takes a tunnel with probability $1/3$ and earns 9 points, or takes a ridge and earns 3. Both routes end immediately. One tunnel run yields 9, while the starting value is $(1/3)9+(2/3)3=5$. The rover never earns exactly 5 on a single run.",
+    "questions": [
+      {
+        "ask": "A dispatch policy sends a van east with probability 0.8 and west otherwise. The mean returns given those routes are 4 and 10. Yesterday the van went west and earned 12. Which expression estimates the starting value using the stated route means and policy?",
+        "choices": [
+          "$12$",
+          "$0.8(4)+0.2(10)$",
+          "$(4+10)/2$"
+        ],
+        "answer": 1,
+        "why": "Weight each conditional mean by its route probability. The resulting value is 5.2. Yesterday’s return is one realisation, and an equal average would describe a different policy.",
+        "hint": [
+          "Would repeating yesterday’s action and outcome every day reproduce the stated policy and route averages?",
+          null,
+          "How often would each route appear in a large collection of dispatches?"
+        ]
+      },
+      {
+        "ask": "A robot chooses A with probability $1/4$ and B otherwise. A earns 1 immediately, then 8 or 0 with equal probability. B earns 2 immediately, then 6 for sure. Both paths end after the second reward. With discount $1/2$ on the second reward only, what is the expected return?",
+        "answer": 4.5,
+        "why": "Under A the mean second reward is 4, so its value is $1+4/2=3$. Under B the value is $2+6/2=5$. The policy gives $(1/4)3+(3/4)5=4.5$.",
+        "hint": "Average the two possible second rewards under A first. Discount once on each route, then weight by the action probabilities."
+      },
+      {
+        "ask": "Two policies produce deterministic reward pairs before termination. Early earns $(4,0)$ and Late earns $(0,6)$. Maximise the first reward plus $\\gamma$ times the second. How does the preferred policy change as $\\gamma$ rises from 0.5 to 0.9?",
+        "choices": [
+          "It switches from Early to Late.",
+          "Early remains preferable.",
+          "Late remains preferable."
+        ],
+        "answer": 0,
+        "why": "Early always returns 4. Late rises from $0.5(6)=3$ to $0.9(6)=5.4$. The ranking changes when the discount crosses $4/6$.",
+        "hint": [
+          null,
+          "At the larger value of gamma, how much of the second reward survives?",
+          "At the smaller value of gamma, compare the discounted second reward with the immediate one."
         ]
       }
     ]
@@ -952,7 +1312,7 @@
     "example": "With reward 1 and discount $0.5$, the behaviour picks an action worth 2 when another is worth 8. The Sarsa target is $1+0.5(2)=2$. The Q-learning target is $1+0.5(8)=5$. The targets would agree if the chosen action were a maximiser.",
     "questions": [
       {
-        "ask": "A nonterminal state offers next action values 1 and 5. Exploration selects the first. With positive discount, which target is larger for the same transition?",
+        "ask": "A nonterminal state offers next action values 1 and 5. Exploration selects the first. With positive discount, which gives the larger target for the same transition, Sarsa or Q-learning?",
         "choices": [
           "Sarsa",
           "Q-learning",
@@ -973,7 +1333,7 @@
         "hint": "Use the chosen action to form a target, then move the old estimate partway towards it."
       },
       {
-        "ask": "A transition ends the episode with reward 2. Both methods start from estimate 4 and use learning rate 0.5. What do they store?",
+        "ask": "A transition ends the episode with reward 2. Sarsa and Q-learning both start from estimate 4 and use learning rate 0.5. What does each store?",
         "choices": [
           "Both store 2.",
           "Q-learning stores more than Sarsa.",
@@ -997,7 +1357,7 @@
     "example": "With discount 0.5, rewards 4 and 2, and value estimates 6 after one step and 4 after two, the one-step target is $4+0.5(6)=7$. Two steps give $4+0.5(2)+0.25(4)=6$. The second observation replaces an estimate of 6 by $2+0.5(4)=4$ one step into the future.",
     "questions": [
       {
-        "ask": "A robot usually learns from three steps. It reaches a true terminal state after receiving rewards 3 and 5, then resets immediately. Which target belongs to the original start?",
+        "ask": "A robot uses a three-step target with discount $\\gamma$. It reaches a true terminal state after receiving rewards 3 and 5, then resets immediately. Which target belongs to the original start?",
         "choices": [
           "$3+\\gamma 5+\\gamma^2V(s_{reset})$",
           "$3+\\gamma V(s_1)$",
@@ -1042,7 +1402,7 @@
     "example": "Start at $w=(0,0)$ and observe $x=(1,2)$ with target 4 and rate $0.25$. The update adds $0.25(4)(1,2)=(1,2)$. A different state with features $(1,1)$ now predicts 3. Its increase equals the feature dot product $1+2=3$.",
     "questions": [
       {
-        "ask": "An update adds $(2,1)$ to the weights. Which unvisited state sees no change in its linear value estimate?",
+        "ask": "An update adds $(2,1)$ to the weights of a linear value model. Which feature vector would leave an unvisited state’s predicted value unchanged?",
         "choices": [
           "$(1,-2)$",
           "$(2,1)$",
@@ -1057,13 +1417,13 @@
         ]
       },
       {
-        "ask": "Start with $w=(1,-1)$. Update once on features $(2,1)$ with target 5 and rate $0.25$ using half-squared error. What is the new prediction for features $(1,-1)$?",
+        "ask": "A linear value model has weights $w=(1,-1)$ and no bias. Take one gradient step on features $(2,1)$ with fixed target 5 and rate $0.25$ using half-squared error. What is the new prediction for features $(1,-1)$?",
         "answer": 3,
         "why": "The old training prediction is $2-1=1$. The update adds $0.25(5-1)(2,1)=(2,1)$, giving $w=(3,0)$. Its dot product with the test features is 3. The training prediction would instead be 6.",
         "hint": "Update the weights using the training features. Then switch to the new features for prediction."
       },
       {
-        "ask": "Each state now has a separate one-hot vector with a single 1 in its own position. Use one plain gradient step on a single state with a fixed target and no regularisation. What happens to the other predictions?",
+        "ask": "In a linear value model without a bias, each state has a one-hot vector with a single 1 in its own position. Use one plain gradient step on a single state with a fixed target and no regularisation. What happens to the other predictions?",
         "choices": [
           "They stay unchanged.",
           "They all move by the same amount.",
@@ -1102,13 +1462,13 @@
         ]
       },
       {
-        "ask": "Start with zero trace. Successive features are $(1,0),(1,1),(0,1)$. Use $\\gamma=0.8$, $\\lambda=0.5$ and rate $0.25$. The third error is $-3$. What is the change in the first weight from the third update alone?",
+        "ask": "Use accumulating traces starting at zero. Successive features are $(1,0),(1,1),(0,1)$. Use $\\gamma=0.8$, $\\lambda=0.5$ and rate $0.25$. The third error, target minus prediction, is $-3$. What is the change in the first weight from the third update alone?",
         "answer": -0.42,
         "why": "The decay factor is $0.8(0.5)=0.4$. The first trace component goes from 1 to 1.4 to 0.56. Its weight changes by $0.25(-3)(0.56)=-0.42$, even though the feature is now inactive.",
         "hint": "Track only the first coordinate over all three visits. Multiply its final trace by the signed error and rate."
       },
       {
-        "ask": "Use a positive learning rate, nonzero error, current features $(0,1)$ and $\\lambda=0$. Which weights change?",
+        "ask": "In linear temporal-difference learning with accumulating traces, use a positive learning rate, nonzero error, current features $(0,1)$ and $\\lambda=0$. Which weights change?",
         "choices": [
           "Both weights, since both features appeared earlier",
           "Neither weight, since the trace vanishes",
@@ -1119,6 +1479,51 @@
         "hint": [
           "Which factor multiplies earlier visits when the trace parameter is zero?",
           "Does the decay factor multiply the freshly added feature vector?",
+          null
+        ]
+      }
+    ]
+  },
+  {
+    "id": "model-replay",
+    "title": "Where did this transition come from?",
+    "source": "02465 · Sutton & Barto §§8.1–8.3 and §16.5",
+    "idea": "A real interaction supplies a new outcome. Experience replay draws an outcome recorded earlier. A model can simulate an outcome or average over its predicted possibilities. For an expected update, weight each reward and discounted continuation by the probability of that outcome.",
+    "example": "A parcel lands upright in three of four recorded drops, earning 2 points upright and 0 otherwise. Replaying a single drop gives either 2 or 0. A model assigning upright probability 0.75 gives the terminal target $0.75(2)+0.25(0)=1.5$ when averaged over outcomes.",
+    "questions": [
+      {
+        "ask": "A robot first drives through a doorway and records the result. Later it draws that exact record from memory. Finally it samples a new outcome using a fitted probability of getting through. What are the three sources in order?",
+        "choices": [
+          "Real interaction, simulation, replay",
+          "Replay, real interaction, simulation",
+          "Real interaction, replay, simulation"
+        ],
+        "answer": 2,
+        "why": "The drive produces a fresh observation. The second update reuses the recorded outcome. A draw from a fitted law uses a model, even if the sampled outcome happens to match the record.",
+        "hint": [
+          "Which later step retrieves an entire observation and which draws from a probability?",
+          "When was the physical doorway crossed, and when was only memory consulted?",
+          null
+        ]
+      },
+      {
+        "ask": "A model predicts termination with reward $-4$ with probability $1/4$. Otherwise the reward is 2 and the next state has value 5. The discount is 0.8. What is the expected one-step target, averaging immediate reward plus discounted continuation with zero continuation at termination?",
+        "answer": 3.5,
+        "why": "The terminal target is $-4$. The other target is $2+0.8(5)=6$. Their weighted mean is $(1/4)(-4)+(3/4)6=3.5$. A single simulation would return one of the two targets.",
+        "hint": "Write one target for each outcome. Attach the next-state value only to the outcome that continues."
+      },
+      {
+        "ask": "For a fixed state and action, a repair raises the success probability from 0.2 to 0.8. Success earns 1, failure earns 0 and either ends the episode. A replay buffer contains 20 successes in 100 old trials and a frozen simulator still uses 0.2. Which sources give a mean below the new target under uniform replay and ordinary simulation?",
+        "choices": [
+          "Only the replay buffer",
+          "Only the simulator",
+          "Both the replay buffer and the simulator"
+        ],
+        "answer": 2,
+        "why": "Uniform replay has mean $20/100=0.2$. The simulator also averages 0.2. Fresh trials after repair average 0.8 in expectation. Drawing more samples from either old source cannot correct its mean.",
+        "hint": [
+          "What success probability governs a newly generated outcome from the frozen simulator?",
+          "Does randomly reordering old records alter the fraction of successes in memory?",
           null
         ]
       }
@@ -1147,13 +1552,13 @@
         ]
       },
       {
-        "ask": "A nonterminal transition has reward $-2$, discount 0.75 and frozen next values $(1,8)$. The online network predicts 5.5 for the recorded state and action. What is the signed error, target minus prediction?",
+        "ask": "In standard DQN, a nonterminal transition has reward $-2$, discount 0.75 and frozen next values $(1,8)$. The online network predicts 5.5 for the recorded state and action. What is the signed error, target minus prediction?",
         "answer": -1.5,
         "why": "The target is $-2+0.75(8)=4$. Subtracting the prediction gives $4-5.5=-1.5$. The online estimate is too high for this sample.",
         "hint": "Find the largest frozen next value and discount it. Include the immediate reward before subtracting the online prediction."
       },
       {
-        "ask": "Other replay samples change the online weights. Score the same stored transition again before the next target copy. Assume deterministic networks, fixed inputs and unchanged rewards. What can change?",
+        "ask": "In standard DQN, other replay samples change the online weights. Score a stored transition again before the next target copy. Assume deterministic networks, fixed inputs and unchanged rewards. What can change in the prediction and the target?",
         "choices": [
           "The current prediction can change while the target stays fixed.",
           "Both quantities must move by the same amount.",

@@ -377,4 +377,31 @@ LESSONS: dict[str, Lesson] = {
         ),
         correct=2,
     ),
+    "risk-decision": Lesson(
+        principle=(
+            "A forecast tells you how likely an event is. To choose an action, list what "
+            "it costs in each outcome, multiply by that outcome’s probability and add. "
+            "Choose the action with the smaller expected cost. Either works in a tie."
+        ),
+        example=(
+            "A market crew can cover a stall or leave it open. Given today’s forecast, "
+            "the chance of rain is 40%. A cover on a dry day wastes 2 staff hours. "
+            "Rain on an open stall costs 6 hours of cleanup. Otherwise no time is lost.",
+            r"Covering costs time only on dry days, so the average loss is $0.6\cdot2=1.2$ hours. "
+            r"Leaving the stall open costs $0.4\cdot6=2.4$ hours. Cover it even though dry "
+            r"weather is more likely.",
+            r"At rain probability $p$, covering saves time when $2(1-p)<6p$. "
+            r"Solving gives $p>1/4$. The cutoff would be $1/2$ if both mistakes took the same time.",
+        ),
+        question=(
+            "Keep the rain probability at 40% and the dry-day loss at 2 hours. "
+            "How many hours of cleanup in rain would make the two actions equally good?"
+        ),
+        choices=(
+            ("$1.2$", "This is the average loss from covering. Cleanup happens only when it rains."),
+            ("$2$", "Equal times per mistake still leave one mistake more frequent than the other."),
+            ("$3$", r"At 3 hours per cleanup, $0.4\cdot3=1.2$ hours on average, matching the cost of covering."),
+        ),
+        correct=2,
+    ),
 }

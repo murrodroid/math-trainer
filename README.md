@@ -22,10 +22,12 @@ Open [Home](http://127.0.0.1:8080/). Omit `--no-browser` to open it automaticall
 | [Learn](http://127.0.0.1:8080/learn) | Work through a short example. Answer a question and try changing a parameter where a demonstration is available. |
 | [Concepts](http://127.0.0.1:8080/concepts) | Predict what happens in a scenario. Think it through, use paper or type in the scratchpad, then compare the argument. |
 | [Paper trainer](http://127.0.0.1:8080/trainer) | Calculate an update, projection or probability by hand. Check a number or compare on paper. |
-| [Quizzes](http://127.0.0.1:8080/quizzes) | Find a skill and try three questions with targeted hints. Retry or follow a related skill. |
+| [Quizzes](http://127.0.0.1:8080/quizzes) | Try a question from memory. Reveal the principle, example or choices when you want them. Retry or follow a related skill. |
 | [Mixed session](http://127.0.0.1:8080/session) | Pick 5, 10 or 20 minutes. Choose a goal and method before seeing the reference. Revisit decisions after a delay. |
 
-There are 15 topic lessons, 48 staged exercises, eight interactive activities and 80 quizzes with 240 questions. Six topic families support delayed review. The [curriculum](docs/curriculum.md) lists the available practice. The [knowledge map](docs/knowledge-map.md) covers a larger set of skills and teaching ideas. Its author notes include solutions.
+There are 16 topic lessons, 53 staged exercises, eight interactive activities and 126 quizzes with 378 questions. Seven topic families support delayed review. The [curriculum](docs/curriculum.md) lists the available practice. The [knowledge map](docs/knowledge-map.md) covers a larger set of skills and teaching ideas. Its author notes include solutions.
+
+On Home, open **Prerequisites** to prepare for a topic. For example, start with linear maps, practise the chain rule, then apply both on paper in backpropagation. You can skip any step. Home offers a way back to unfinished work and lets you know when a review is due.
 
 ## Progress and privacy
 

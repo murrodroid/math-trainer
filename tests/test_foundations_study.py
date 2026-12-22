@@ -56,7 +56,7 @@ def expected_values():
 @pytest.fixture(scope="module")
 def units():
     records = json.loads(Path("study/foundations.json").read_text())
-    assert len(records) == 28
+    assert len(records) == 49
     return {entry["id"]: entry for entry in records}
 
 

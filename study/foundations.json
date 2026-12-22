@@ -1,5 +1,50 @@
 [
   {
+    "id": "logic-tables",
+    "title": "Which rows break a guarantee?",
+    "source": "01017 · 2025 weeks 1–2",
+    "idea": "A truth table gives each possible combination of truth values one row. An implication $P\\Rightarrow Q$ fails just when $P$ holds and $Q$ fails. A direct proof starts from $P$ and derives $Q$. A proof by contradiction assumes a violating row is possible and derives an impossibility.",
+    "example": "A lamp should light whenever a switch closes. Write switch first and lamp second, with 1 for on. Rows 00 and 01 impose no duty on the lamp, 11 fulfils it and 10 breaks it. A lamp lit by a timer in row 01 still meets the guarantee.",
+    "questions": [
+      {
+        "ask": "A cart may move only if its door is closed and its brake is released. Which observation violates the rule?",
+        "choices": [
+          "The cart stands still with the door closed and the brake released.",
+          "The cart moves with the door closed and the brake engaged.",
+          "The cart moves with the door closed and the brake released."
+        ],
+        "answer": 1,
+        "why": "Movement requires both conditions. One missing condition is enough to violate the rule. A stationary cart cannot violate this particular implication.",
+        "hint": [
+          "Does satisfying both requirements oblige the cart to move?",
+          null,
+          "Check both conditions the rule demands during motion."
+        ]
+      },
+      {
+        "ask": "Four flags $A,B,C,D$ can each be on or off. If either $A$ or $B$ or both are on, $C$ must be on. If $C$ is on, $D$ must be on. How many truth-table rows obey both rules?",
+        "answer": 6,
+        "why": "With $C$ off, both inputs must be off and $D$ is free, giving two rows. With $C$ on, $D$ must be on and both inputs are free, giving four. The two cases give six rows.",
+        "hint": "Split the table by the value of C. On each side count the free flags."
+      },
+      {
+        "ask": "For integers $n$, a direct proof that a multiple of 6 is even writes $n=6k=2(3k)$. To prove the same implication by contradiction, which assumptions must lead to an impossibility?",
+        "choices": [
+          "$n$ is even and not a multiple of 6.",
+          "$n$ is odd and not a multiple of 6.",
+          "$n$ is a multiple of 6 and odd."
+        ],
+        "answer": 2,
+        "why": "A counterexample must satisfy the hypothesis and deny the conclusion. It would have $2(3k)=2m+1$ for integers $k,m$, forcing the even integer $2(3k-m)$ to equal 1.",
+        "hint": [
+          "Try the integer 4. Which direction of the implication does this pair challenge?",
+          "An odd value such as 5 meets both conditions. What hypothesis would trigger the guarantee?",
+          null
+        ]
+      }
+    ]
+  },
+  {
     "id": "quantifiers",
     "title": "Who needs a guarantee?",
     "source": "01017 · 2025 weeks 1–3",
@@ -97,7 +142,7 @@
     "example": "List finite binary logs by length, breaking ties alphabetically. The empty log comes first, then 0, 1, 00, 01, 10, 11 and so on. Every log has finitely many predecessors, so each appears at one finite index. This pairs the logs with the nonnegative integers.",
     "questions": [
       {
-        "ask": "An archive prepends a zero to every finite binary log, including the empty log. With all finite binary logs as the target set, how does this map behave?",
+        "ask": "An archive prepends a zero to every finite binary log, including the empty log. With all finite binary logs as the target set, is this map injective, surjective or both?",
         "choices": [
           "Surjective only",
           "Injective only",
@@ -118,7 +163,7 @@
         "hint": "Choose the first bit and mark the gaps where the signal changes. What choices remain?"
       },
       {
-        "ask": "Now each record is an infinite binary stream. Why must every proposed list indexed by $1,2,\\ldots$ miss at least one stream?",
+        "ask": "Why must every list of infinite binary streams indexed by $1,2,\\ldots$ miss at least one such stream?",
         "choices": [
           "Flipping the diagonal bits produces a stream different from every row.",
           "A list can have only finitely many rows.",
@@ -130,6 +175,51 @@
           null,
           "A natural number can index each row even when there is no last row.",
           "A single row already contains every position. What would distinguish a new stream from that whole row?"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "infinite-lists",
+    "title": "When do two infinite sets have the same size?",
+    "source": "01017 · 2025 week 12",
+    "idea": "An injection gives distinct inputs distinct outputs. A bijection also reaches every target. The Cantor–Schröder–Bernstein theorem says that if each set injects into the other, there exists a bijection. The two given maps need not be inverses.",
+    "example": "The nonnegative integers inject into the even nonnegative integers by $n\\mapsto 4n$. Inclusion works in the other direction. The first map misses 2 and the second misses 1. Yet $n\\mapsto 2n$ pairs the sets exactly.",
+    "questions": [
+      {
+        "ask": "Which rule assigns each ordered pair of nonnegative integers $(a,b)$ a distinct finite binary string? Here $1^a$ means a run of $a$ ones, empty if $a=0$.",
+        "choices": [
+          "$1^a 1^b$",
+          "$1^a 0 1^b$",
+          "$1^{ab}0$"
+        ],
+        "answer": 1,
+        "why": "The single zero marks the boundary. Counting ones before and after it recovers both entries, including zero-length runs. The other rules retain only a sum or product.",
+        "hint": [
+          "Can you tell which run supplied the last one if both runs contain only ones?",
+          null,
+          "Keep one entry zero and vary the other. Does the output change?"
+        ]
+      },
+      {
+        "ask": "List all ordered pairs of nonnegative integers by increasing sum, breaking ties by increasing first entry. Position 1 holds $(0,0)$. At which position does $(4,2)$ appear?",
+        "answer": 26,
+        "why": "Sums 0 through 5 account for $1+2+3+4+5+6=21$ pairs. At sum 6 the first entries run from 0 to 6. First entry 4 comes fifth, giving position 26.",
+        "hint": "Count the pairs in each earlier sum, then count from the pair whose first entry is zero within the tie."
+      },
+      {
+        "ask": "Let $S$ contain all finite binary strings and $T$ all nonempty finite binary strings. Prepending 1 injects $S$ into $T$, and inclusion injects $T$ into $S$. What follows even though neither injection is onto?",
+        "choices": [
+          "The two injections are inverses of each other.",
+          "Some bijection exists between $S$ and $T$.",
+          "The missing empty string forces $T$ to have smaller cardinality."
+        ],
+        "answer": 1,
+        "why": "Mutual injections suffice for equal cardinality. A concrete bijection appends one zero to each all-zero string, including the empty string, and fixes every string containing a 1. Each nonempty target has exactly one source.",
+        "hint": [
+          "Follow the empty string through both maps. Does it return to itself?",
+          null,
+          "Can you shift an infinite sequence of strings along one place to fill a gap?"
         ]
       }
     ]
@@ -180,6 +270,96 @@
     ]
   },
   {
+    "id": "recursive-trees",
+    "title": "Prove a count for every tree",
+    "source": "01017 · 2025 weeks 6–7",
+    "idea": "Structural induction follows the rules for building an object. Prove the claim for each starting object. For every construction, assume the claim for the smaller inputs and prove it for their result. This covers every object obtained in finitely many steps.",
+    "example": "Start with a single leaf or attach two disjoint trees below a new root. Every tree built this way has an odd number of vertices. A leaf has one. Joining trees with $2a+1$ and $2b+1$ vertices gives $2(a+b+1)+1$ vertices including the root.",
+    "questions": [
+      {
+        "ask": "A tree is a leaf or a new root with two disjoint child trees. Let $L$ count leaves and $B$ count branching vertices. A leaf satisfies $L=B+1$. What should the induction step assume to prove this for a join?",
+        "choices": [
+          "The two child trees have equal leaf counts.",
+          "The joined tree already satisfies the formula.",
+          "Each child tree satisfies the formula with its own counts."
+        ],
+        "answer": 2,
+        "why": "For the children, $L_1=B_1+1$ and $L_2=B_2+1$. The root adds a branch and no leaf. Thus $L=L_1+L_2=B_1+B_2+2=B+1$ even for different-sized children.",
+        "hint": [
+          "Can a single leaf be joined to a tree with two leaves?",
+          "Which object is the conclusion of the step supposed to describe?",
+          null
+        ]
+      },
+      {
+        "ask": "A finite rooted tree has 23 vertices. Exactly 6 have one child. Every other vertex has zero or two children. How many leaves does it have?",
+        "answer": 9,
+        "why": "There are 22 links. Six come from vertices with one child, leaving 16 from eight branching vertices. The remaining $23-6-8=9$ vertices are leaves.",
+        "hint": "Each vertex except the root has one parent. Count those links from the parents’ side too."
+      },
+      {
+        "ask": "A finite rooted tree used to allow zero or two children per vertex. Now a new root may also have one child. If $I$ counts all vertices with children and $L$ counts leaves, which smallest tree refutes $L=I+1$?",
+        "choices": [
+          "A single leaf",
+          "A root with one leaf child",
+          "A root with two leaf children"
+        ],
+        "answer": 1,
+        "why": "A root above one leaf gives $L=1$ and $I=1$, so $L$ falls short of $I+1$. The formula survives if we count only vertices with two children, because adding a unary root preserves both of those counts.",
+        "hint": [
+          "Count vertices with children separately from leaves in this one-vertex tree.",
+          null,
+          "Does this construction even use the new rule?"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "relations",
+    "title": "Groups and partial orders",
+    "source": "01017 · 2025 week 11",
+    "idea": "A relation specifies which pairs are linked. Grouping by equality of a recorded value is an equivalence relation. Each item matches itself, a match works both ways, and matches chain together. A partial order such as set inclusion may leave pairs incomparable.",
+    "example": "Sort trip logs by endpoint. Two logs ending at B share a group even if their routes differ. A third ending at C belongs elsewhere. Each log has exactly one endpoint, so it belongs to exactly one group.",
+    "questions": [
+      {
+        "ask": "Suppose readings match when they differ by at most one unit. Why does this fail as an equivalence relation on the integers?",
+        "choices": [
+          "A reading can fail to match itself.",
+          "3 matches 4 and 4 matches 5, but 3 fails to match 5.",
+          "If 3 matches 4, then 4 cannot match 3."
+        ],
+        "answer": 1,
+        "why": "The chain breaks at its ends, so transitivity fails. A zero difference always qualifies and the absolute difference is symmetric.",
+        "hint": [
+          "Compare a reading with itself. Is the difference within one unit?",
+          null,
+          "Compare the distance from 4 to 3 with the distance from 3 to 4."
+        ]
+      },
+      {
+        "ask": "A log has three entries, each A, B or C, with repetition allowed. Group logs by the set of letters they contain. How many groups occur?",
+        "answer": 7,
+        "why": "Every nonempty subset can occur. Repeat a letter to fill short logs. There are three singleton sets, three pairs and one triple, giving seven groups.",
+        "hint": "List the possible sets by size. Repeating a letter fills a log without adding a new member to its set."
+      },
+      {
+        "ask": "Order feature sets by inclusion. How do $\\{x,y\\}$ and $\\{y,z\\}$ compare when $x,y,z$ are distinct?",
+        "choices": [
+          "They are equal in the order.",
+          "Neither contains the other.",
+          "The first contains the second."
+        ],
+        "answer": 1,
+        "why": "Each set has a feature missing from the other. Equal size does not imply equality of sets. Inclusion is a partial order, so this pair can be incomparable.",
+        "hint": [
+          "Equal sets have the same members. Where does x appear?",
+          null,
+          "Check the feature z. Which set would need it for the first to contain the second?"
+        ]
+      }
+    ]
+  },
+  {
     "id": "pigeonhole",
     "title": "When must a state repeat?",
     "source": "01017 · 2025 week 8",
@@ -220,6 +400,51 @@
           null,
           "Try a robot that stays in one state for the entire run.",
           "Can two distinct earlier states lead into the same state if the rule has no inverse?"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "counting-identities",
+    "title": "Count subsets by splitting on a label",
+    "source": "01017 · 2025 weeks 2–3 and 8–9",
+    "idea": "A subset records which elements were chosen. Changing their order leaves it unchanged. The binomial coefficient $\\binom{n}{k}$ counts size-$k$ subsets of $n$ distinct elements. To prove a counting identity, count the same objects once as a whole and once in disjoint, exhaustive groups.",
+    "example": "From four colours there are $4\\cdot3=12$ ordered pairs with no repeat. Red then blue and blue then red give the same paint selection. Each two-colour subset appears twice, so there are six selections. Three include red and three exclude it.",
+    "questions": [
+      {
+        "ask": "Five distinct sensors are available. A test log records an ordered pair of different sensors, one as reference and one as backup. A packing list records just the subset sent. How many possible logs correspond to each two-sensor packing list?",
+        "choices": [
+          "Two, since the roles can be swapped",
+          "One, since the packing list is a set",
+          "Five, since any sensor can be the reference"
+        ],
+        "answer": 0,
+        "why": "The subset $\\{a,b\\}$ allows the ordered pairs $(a,b)$ and $(b,a)$. The other three sensors belong to neither role once the subset is fixed.",
+        "hint": [
+          null,
+          "The list fixes the names. Does it also specify which sensor serves as reference?",
+          "After fixing the packing list, which sensors are available for the test?"
+        ]
+      },
+      {
+        "ask": "A crew of four is chosen from nine distinct people. Exactly three of the nine are trained divers. How many different crews contain exactly one diver if there are no assigned roles?",
+        "answer": 60,
+        "why": "There are three choices for the diver. For each, the other three members form a subset of six non-divers. This gives $3\\binom{6}{3}=3\\cdot20=60$. No crew occurs twice because each has a unique diver.",
+        "hint": "Pick the diver first. Choose the remaining members from outside the diver set."
+      },
+      {
+        "ask": "For $1\\le k<n$, split the size-$k$ subsets of $n$ labels according to whether a fixed label is present. Which sum counts them all once for every such $n$ and $k$?",
+        "choices": [
+          "$\\binom{n}{k-1}+\\binom{n}{k}$",
+          "$2\\binom{n-1}{k-1}$",
+          "$\\binom{n-1}{k-1}+\\binom{n-1}{k}$"
+        ],
+        "answer": 2,
+        "why": "Including the label leaves $k-1$ places to fill from $n-1$ labels. Excluding it leaves $k$ places from that same set. The groups are disjoint and cover every subset, proving Pascal’s identity.",
+        "hint": [
+          "Once the distinguished label is handled, how many labels remain undecided?",
+          "When the distinguished label is absent, how many slots still need filling?",
+          null
         ]
       }
     ]
@@ -270,46 +495,136 @@
     ]
   },
   {
-    "id": "relations",
-    "title": "Groups and partial orders",
-    "source": "01017 · 2025 week 11",
-    "idea": "A relation specifies which pairs are linked. Grouping by equality of a recorded value is an equivalence relation. Each item matches itself, a match works both ways, and matches chain together. A partial order such as set inclusion may leave pairs incomparable.",
-    "example": "Sort trip logs by endpoint. Two logs ending at B share a group even if their routes differ. A third ending at C belongs elsewhere. Each log has exactly one endpoint, so it belongs to exactly one group.",
+    "id": "adjacency",
+    "title": "Read a directed graph from a matrix",
+    "source": "01017 · 2025 week 12",
+    "idea": "Put a 1 in row $i$, column $j$ of $M$ for an arrow from $i$ to $j$ and 0 otherwise. A product $M_{ik}M_{kj}$ counts a two-step walk through $k$. Summing over $k$ gives $(M^2)_{ij}$. Powers count walks of the indicated length, allowing repeated vertices.",
+    "example": "A station A sends trains to B and C. Both B and C send trains to D. These are all the links. Row A is $(0,1,1,0)$ and column D has those same entries in alphabetical order. Their dot product is 2. Two routes of two legs reach one destination.",
     "questions": [
       {
-        "ask": "Suppose readings match when they differ by at most one unit. Why does this fail as an equivalence relation on the integers?",
+        "ask": "Rows are sources and columns are destinations in order A, B, C. The only arrows are $A\\to B$, $C\\to B$ and $B\\to A$. What is row B of the adjacency matrix?",
         "choices": [
-          "A reading can fail to match itself.",
-          "3 matches 4 and 4 matches 5, but 3 fails to match 5.",
-          "If 3 matches 4, then 4 cannot match 3."
+          "$(1,0,0)$",
+          "$(1,0,1)$",
+          "$(0,1,0)$"
         ],
-        "answer": 1,
-        "why": "The chain breaks at its ends, so transitivity fails. A zero difference always qualifies and the absolute difference is symmetric.",
+        "answer": 0,
+        "why": "Only the arrow from B to A starts at B. The two incoming arrows instead contribute to column B.",
         "hint": [
-          "Compare a reading with itself. Is the difference within one unit?",
           null,
-          "Compare the distance from 4 to 3 with the distance from 3 to 4."
+          "Are you reading the arrows that enter B or those that leave it?",
+          "Which arrow would create a diagonal entry in row B?"
         ]
       },
       {
-        "ask": "A log has three entries, each A, B or C, with repetition allowed. Group logs by the set of letters they contain. How many groups occur?",
-        "answer": 7,
-        "why": "Every nonempty subset can occur. Repeat a letter to fill short logs. There are three singleton sets, three pairs and one triple, giving seven groups.",
-        "hint": "List the possible sets by size. Repeating a letter fills a log without adding a new member to its set."
+        "ask": "A directed graph has outgoing neighbours $A\\to\\{B,C\\}$, $B\\to\\{A,C,D\\}$, $C\\to\\{B,D\\}$ and $D\\to\\{A\\}$. With rows as sources, what is $(M^4)_{AD}$ for its zero-one adjacency matrix $M$? Allow repeats.",
+        "answer": 4,
+        "why": "In order A,B,C,D the counts after one and two steps are $(0,1,1,0)$ and $(1,1,1,2)$. After three they are $(3,2,2,2)$. Only B and C lead into D, so the fourth step gives $2+2=4$ walks to D.",
+        "hint": "Start with one walk at A. For each new step, add the current counts at all predecessors of each vertex."
       },
       {
-        "ask": "Order feature sets by inclusion. How do $\\{x,y\\}$ and $\\{y,z\\}$ compare when $x,y,z$ are distinct?",
+        "ask": "The only arrows are $P\\to Q$, $Q\\to R$ and $R\\to P$. Reverse the arrow from Q to R. Which vertices can now be reached from P in one or more steps?",
         "choices": [
-          "They are equal in the order.",
-          "Neither contains the other.",
-          "The first contains the second."
+          "Q and R",
+          "Q only",
+          "P and Q"
         ],
         "answer": 1,
-        "why": "Each set has a feature missing from the other. Equal size does not imply equality of sets. Inclusion is a partial order, so this pair can be incomparable.",
+        "why": "The reversed edge is $R\\to Q$. From P the only step leads to Q, which now has no outgoing arrow. A zero-step stay at P is excluded.",
         "hint": [
-          "Equal sets have the same members. Where does x appear?",
+          "After arriving at Q, which arrow could take you onward?",
           null,
-          "Check the feature z. Which set would need it for the first to contain the second?"
+          "A return to P requires a positive-length walk. Can you reach the source of the arrow into P?"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "graph-walks",
+    "title": "Walks and reachable endpoints",
+    "source": "01017 · 2025 week 12",
+    "idea": "Draw one vertex per state and an arrow for each allowed move. A walk follows arrows and may revisit a vertex. To count walks of a given length, start with one count at the initial vertex. Each step sends every count along every outgoing arrow and adds arrivals.",
+    "example": "From S you can move to A or B. From either, the only move goes to T. After two steps T receives $1+1=2$ walks. Listing S–A–T and S–B–T confirms there is just one endpoint.",
+    "questions": [
+      {
+        "ask": "A directed graph has only $A\\to B$ and $B\\to A$. How many walks of exactly four steps go from A to A?",
+        "choices": [
+          "One",
+          "Zero",
+          "Two"
+        ],
+        "answer": 0,
+        "why": "Every step is forced. The walk A–B–A–B–A is allowed because a walk may revisit a vertex. It reaches A twice but has only one ordering.",
+        "hint": [
+          null,
+          "Trace four arrows in sequence. Can a walk revisit A before its last step?",
+          "Try writing two different walks. At which vertex could their moves differ?"
+        ]
+      },
+      {
+        "ask": "In a directed graph A leads to B or C, B leads only to C, and C leads to A or B. How many three-step walks go from A to B?",
+        "answer": 2,
+        "why": "After one step the counts at $(A,B,C)$ are $(0,1,1)$. After two they are $(1,1,1)$. Only A and C lead to B, contributing one walk each at step three.",
+        "hint": "Track arrivals at each vertex after two steps. Which of those vertices can then reach B in one move?"
+      },
+      {
+        "ask": "The only arrows are $S\\to A$, $A\\to T$ and $S\\to T$. Reverse the direct arrow $S\\to T$. What is now the shortest walk length from S to T?",
+        "choices": [
+          "1",
+          "2",
+          "T is unreachable."
+        ],
+        "answer": 1,
+        "why": "The reversed arrow starts at T. From S the only first move is to A, and the next reaches T. Reversing an edge can change the shortest distance without destroying reachability.",
+        "hint": [
+          "Look at the arrowhead on the reversed edge. Which end can you start at?",
+          null,
+          "Trace the arrows that stayed in place. Where can you go after leaving S?"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "euclid",
+    "title": "Find a common interval by taking remainders",
+    "source": "01017 · 2025 weeks 4–6",
+    "idea": "For positive integers $a,b$ with $a=qb+r$, every common divisor of $a,b$ divides $r=a-qb$. Conversely any common divisor of $b,r$ divides $a$. Euclid’s algorithm repeats this replacement until the remainder is zero. The surviving positive number is the greatest common divisor (gcd).",
+    "example": "To cut 84 cm and 30 cm strips into equal whole-centimetre pieces without waste, divide successively. The remainders are $84-2\\cdot30=24$, $30-24=6$ and $24-4\\cdot6=0$. Pieces of 6 cm give 14 and 5 pieces respectively, and no greater length works.",
+    "questions": [
+      {
+        "ask": "Two cycles have lengths 91 and 35 ticks. Since $91=2\\cdot35+21$, what justifies replacing the pair by 35 and 21 when seeking the greatest common divisor?",
+        "choices": [
+          "Subtracting and adding back twice 35 preserve common divisibility.",
+          "Every divisor of 91 divides its remainder on division by 35.",
+          "The first nonzero remainder always divides both inputs."
+        ],
+        "answer": 0,
+        "why": "A shared divisor divides the difference $91-2\\cdot35$ and a divisor of 35 and 21 divides the reconstruction $2\\cdot35+21$. The condition of dividing both numbers matters in each direction.",
+        "hint": [
+          null,
+          "Try a factor of 91 that does not divide 35.",
+          "Try dividing 35 by the first remainder before deciding when to stop."
+        ]
+      },
+      {
+        "ask": "Two recordings last 198 and 270 seconds. What is the greatest whole number of seconds per block that splits both recordings exactly into equal blocks?",
+        "answer": 18,
+        "why": "Successive divisions give $270=198+72$, $198=2\\cdot72+54$, $72=54+18$ and $54=3\\cdot18$. The last nonzero remainder is 18. The two recordings have 11 and 15 blocks.",
+        "hint": "Start by removing one shorter duration from the longer one. Repeat with the smaller pair."
+      },
+      {
+        "ask": "A beacon flashes at ticks $24n$ and a second at $10+36m$, for nonnegative integers $n,m$. Can they flash together?",
+        "choices": [
+          "No, the offset fails the divisibility test for the greatest common divisor.",
+          "Yes, at tick 72 because it is a common multiple of the periods.",
+          "Yes, because the offset and both periods are even."
+        ],
+        "answer": 0,
+        "why": "Coincidence requires $24n-36m=10$. The left side is always divisible by 12, whereas 10 leaves remainder 10. Shifting the second start to 12 would allow a meeting at tick 48.",
+        "hint": [
+          null,
+          "Subtract the second beacon’s initial offset before testing its period.",
+          "Being even tests only one common factor. Which larger factor divides both periods?"
         ]
       }
     ]
@@ -405,46 +720,46 @@
     ]
   },
   {
-    "id": "graph-walks",
-    "title": "Walks and reachable endpoints",
-    "source": "01017 · 2025 week 12",
-    "idea": "Draw one vertex per state and an arrow for each allowed move. A walk follows arrows and may revisit a vertex. To count walks of a given length, start with one count at the initial vertex. Each step sends every count along every outgoing arrow and adds arrivals.",
-    "example": "From S you can move to A or B. From either, the only move goes to T. After two steps T receives $1+1=2$ walks. Listing S–A–T and S–B–T confirms there is just one endpoint.",
+    "id": "polynomial-gcd",
+    "title": "Write a common polynomial factor as a combination",
+    "source": "01017 · 2025 week 13 · supplement ch. 6",
+    "idea": "For real polynomials with $g\\ne0$, division gives $f=qg+r$ with zero remainder or a remainder of lower degree than $g$. Common factors divide each remainder. Divide the final nonzero divisor by its leading coefficient to obtain the monic gcd, then trace the divisions backwards to express it using $f$ and $g$.",
+    "example": "For $f=x^2-1$ and $g=x^2+x-2$, subtraction gives $g-f=x-1$. Both polynomials vanish at 1, so $x-1$ divides both. Any common factor divides their difference. Together these two checks prove that the difference is their monic gcd.",
     "questions": [
       {
-        "ask": "A directed graph has only $A\\to B$ and $B\\to A$. How many walks of exactly four steps go from A to A?",
+        "ask": "Over the reals, which identity gives the completed division of $x^3+1$ by $x^2+2$ with a remainder of smaller degree than the divisor?",
         "choices": [
-          "One",
-          "Zero",
-          "Two"
+          "$x^3+1=x(x^2+2)+(1+2x)$",
+          "$x^3+1=(x-1)(x^2+2)+(x^2-2x+3)$",
+          "$x^3+1=x(x^2+2)+(1-2x)$"
         ],
-        "answer": 0,
-        "why": "Every step is forced. The walk A–B–A–B–A is allowed because a walk may revisit a vertex. It reaches A twice but has only one ordering.",
+        "answer": 2,
+        "why": "The quotient $x$ cancels the leading term and produces $2x$, which the remainder must cancel. The result $1-2x$ has degree one, below the divisor’s degree two.",
         "hint": [
-          null,
-          "Trace four arrows in sequence. Can a walk revisit A before its last step?",
-          "Try writing two different walks. At which vertex could their moves differ?"
+          "Expand the product. What must happen to its linear term?",
+          "The two sides agree. Does the remaining polynomial allow one more division step?",
+          null
         ]
       },
       {
-        "ask": "In a directed graph A leads to B or C, B leads only to C, and C leads to A or B. How many three-step walks go from A to B?",
-        "answer": 2,
-        "why": "After one step the counts at $(A,B,C)$ are $(0,1,1)$. After two they are $(1,1,1)$. Only A and C lead to B, contributing one walk each at step three.",
-        "hint": "Track arrivals at each vertex after two steps. Which of those vertices can then reach B in one move?"
+        "ask": "Let $d$ be the monic gcd over the reals of $f=x^3-2x^2+x-2$ and $g=x^2-x-2$. What is $d(7)$?",
+        "answer": 5,
+        "why": "Subtraction gives $f-(x-1)g=2x-4$. Also $g=(x+1)(x-2)$, so division by that remainder is exact. Scaling to leading coefficient one gives $d=x-2$, hence $d(7)=5$.",
+        "hint": "Divide the cubic by the quadratic. Check whether the remainder divides the quadratic and normalise its leading coefficient."
       },
       {
-        "ask": "The only arrows are $S\\to A$, $A\\to T$ and $S\\to T$. Reverse the direct arrow $S\\to T$. What is now the shortest walk length from S to T?",
+        "ask": "For real polynomials $f=x^3+x^2$, $g=x^2-1$, the monic factor $x+1$ divides both. Which identity proves every common divisor must also divide $x+1$?",
         "choices": [
-          "1",
-          "2",
-          "T is unreachable."
+          "$f-xg-g=x+1$",
+          "$f-xg=x+1$",
+          "$f-xg+g=x+1$"
         ],
-        "answer": 1,
-        "why": "The reversed arrow starts at T. From S the only first move is to A, and the next reaches T. Reversing an edge can change the shortest distance without destroying reachability.",
+        "answer": 0,
+        "why": "First $f-xg=x^2+x$. Subtracting $g$ gives $x+1$. Every common divisor divides this combination, so the shared monic factor has the greatest possible degree.",
         "hint": [
-          "Look at the arrowhead on the reversed edge. Which end can you start at?",
           null,
-          "Trace the arrows that stayed in place. Where can you go after leaving S?"
+          "Expand the left side. Has the quadratic term disappeared?",
+          "After subtracting the first multiple of the divisor, which sign will remove the remaining quadratic term?"
         ]
       }
     ]
@@ -495,6 +810,96 @@
     ]
   },
   {
+    "id": "determinants",
+    "title": "Read area and orientation from a determinant",
+    "source": "01001 · Mathematics 1a (2025) chs. 6–8",
+    "idea": "A real square matrix has determinant zero precisely when some nonzero input maps to zero. In two dimensions the determinant is the signed area of the parallelogram spanned by the image columns. Its magnitude scales area and a negative sign reverses orientation.",
+    "example": "The map $(x,y)\\mapsto(2x+y,3y)$ turns the unit square into a parallelogram with base 2 and height 3. Its determinant is 6. Interchanging the two output coordinates gives determinant $-6$ while preserving the same area.",
+    "questions": [
+      {
+        "ask": "A linear sensor maps real pairs $(x,y)$ to $(2x+y,6x+3y)$. Which observation explains whether two distinct inputs can give the same reading?",
+        "choices": [
+          "The two rows have different lengths, so both coordinates can be recovered.",
+          "Both diagonal entries are nonzero, so the map is invertible.",
+          "The second row is three times the first, so adding $(1,-2)$ to any input leaves both readings unchanged."
+        ],
+        "answer": 2,
+        "why": "Both rows measure the same combination. The determinant $2\\cdot3-1\\cdot6$ is zero and the nonzero vector $(1,-2)$ maps to zero.",
+        "hint": [
+          "Could two vectors point in the same direction while having different lengths?",
+          "Compute the product of the off-diagonal entries too. What happens when you subtract?",
+          null
+        ]
+      },
+      {
+        "ask": "Three ordered points are $P=(2,1)$, $Q=(3,5)$ and $R=(5,-1)$. What is the signed area of triangle PQR, taking counterclockwise order as positive?",
+        "answer": -7,
+        "why": "The edges are $(1,4)$ and $(3,-2)$. Their determinant is $1(-2)-4\\cdot3=-14$. The triangle occupies half the parallelogram, giving signed area $-7$ in clockwise order.",
+        "hint": "Use the two edges starting at P as columns. Compare the triangle to the parallelogram they span."
+      },
+      {
+        "ask": "A real two-dimensional linear map has determinant $-1$. What can you conclude about each triangle of positive area?",
+        "choices": [
+          "It collapses to a line because the determinant is negative.",
+          "Every edge keeps its length because the determinant has magnitude one.",
+          "Its area is unchanged and its orientation reverses."
+        ],
+        "answer": 2,
+        "why": "The magnitude of the determinant gives the area factor. Its sign records orientation. A reflection is one possibility. Unequal stretches can also give determinant $-1$.",
+        "hint": [
+          "Which determinant magnitude would turn a positive area into zero?",
+          "Try doubling the first coordinate and multiplying the second by negative one half.",
+          null
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rank-nullity",
+    "title": "Why do rank and nullity add up?",
+    "source": "01020 · Treil (2017) ch. 2 §§5–8",
+    "idea": "The kernel of a linear map consists of inputs sent to zero. Extend a basis for that kernel to a basis of the finite-dimensional input space. The added vectors have images that span the range and are independent. Thus the number of input coordinates equals nullity plus rank.",
+    "example": "For $T(x,y,z)=(x+y,z)$ a kernel basis is $(1,-1,0)$. Add $(0,1,0)$ and $(0,0,1)$ to obtain an input basis. Their images $(1,0)$ and $(0,1)$ span the output plane independently. The three input dimensions split into one invisible and two visible dimensions.",
+    "questions": [
+      {
+        "ask": "For a linear map $T$, extend a kernel basis $k_1,k_2$ with vectors $u,v,w$ to form an input basis. Why must $Tu,Tv,Tw$ span the range?",
+        "choices": [
+          "The output space necessarily has dimension three.",
+          "The images of the kernel vectors already span every possible output.",
+          "Expand an arbitrary input in this basis and apply $T$. Both kernel terms vanish."
+        ],
+        "answer": 2,
+        "why": "Every output in the range has the form $Tx$. Applying linearity to the expansion of $x$ leaves a combination of $Tu,Tv,Tw$. This argument works even if the target has extra dimensions outside the range.",
+        "hint": [
+          "Does the problem give the dimension of the entire target space?",
+          "What is the image of each kernel vector, and can it generate a nonzero output?",
+          null
+        ]
+      },
+      {
+        "ask": "A real sensor takes six inputs. It reports $x_1+x_2$, $x_3+x_4$, $x_5+x_6$ and the total of all six inputs. What is the dimension of its kernel?",
+        "answer": 3,
+        "why": "The first three rows act on disjoint pairs, so they are independent. Their sum gives the fourth row. Rank is 3 and nullity is $6-3=3$. Each pair can vary by equal and opposite amounts.",
+        "hint": "Set all four reports to zero. Check which equation is already implied by the others."
+      },
+      {
+        "ask": "Extend a basis of the kernel of a linear map $T$ with $u_1,\\ldots,u_r$ to a basis of its input space. If $\\sum_i a_i Tu_i=0$, why must every $a_i$ vanish?",
+        "choices": [
+          "Only the zero input can have zero image under a linear map.",
+          "Any list of nonzero output vectors is independent.",
+          "The input combination lies in the kernel, and uniqueness of basis coordinates forces its added coefficients to vanish."
+        ],
+        "answer": 2,
+        "why": "Linearity gives $T(\\sum_i a_i u_i)=0$. This input has a representation using only kernel vectors and another using only the added vectors. As both are part of one basis, uniqueness forces every coefficient to be zero.",
+        "hint": [
+          "What happens if the kernel basis contains a nonzero vector?",
+          "Could two nonzero output vectors point along the same line?",
+          null
+        ]
+      }
+    ]
+  },
+  {
     "id": "basis-change",
     "title": "Coordinates in a new basis",
     "source": "Mathematics 1a (2025) §§9.5 and 10.2–10.3",
@@ -540,46 +945,46 @@
     ]
   },
   {
-    "id": "adjoints",
-    "title": "Pass a sensitivity through a complex map",
-    "source": "01020 · Treil (2017) ch. 5 §5",
-    "idea": "For complex column vectors use $\\langle x,y\\rangle=x^*y$, where the star means conjugate transpose. The adjoint moves a map across the inner product, giving $\\langle Ax,y\\rangle=\\langle x,A^*y\\rangle$. For a real loss $\\|Az-d\\|^2/2$, the slope along $v$ is the real part of $\\langle v,A^*(Az-d)\\rangle$.",
-    "example": "A scalar gain $i$ has adjoint $-i$. With residual 2 the input sensitivity is $-2i$. Along the direction $i$ the slope is the real part of $(-i)(-2i)=-2$. Check directly by perturbing the residual to $2+i(it)=2-t$ for real $t$.",
+    "id": "polynomial-bases",
+    "title": "Find coordinates of a polynomial",
+    "source": "01001 · Mathematics 1a (2025) chs. 9–11",
+    "idea": "Coordinates in an ordered polynomial basis are the weights needed to rebuild the polynomial. Compare coefficients of each power, or evaluate at enough distinct inputs. For a basis built from powers of $x-a$, substituting $a$ isolates the constant coordinate.",
+    "example": "In the ordered basis $(1,x+1,(x+1)^2)$, write $x^2+3x$ using $u=x+1$. Substituting $x=u-1$ gives $u^2+u-2$, so the coordinates are $(-2,1,1)$. Setting $x=-1$ checks the first entry.",
     "questions": [
       {
-        "ask": "A sensor maps two complex inputs to $(1-i)x_1+2ix_2$. With standard inner products, what does its adjoint send a scalar residual $r$ to?",
+        "ask": "Which list is a basis for all real polynomials of degree at most two, including zero?",
         "choices": [
-          "$((1-i)r,2ir)^T$",
-          "$((1+i)r,-2ir)^T$",
-          "$((1+i)\\bar r,-2i\\bar r)^T$"
+          "$(1,x,1+x)$",
+          "$(1,1+x,x+x^2)$",
+          "$(1,x^2,1-x^2)$"
         ],
         "answer": 1,
-        "why": "The sensor is a row. Its conjugate transpose is a column with entries $1+i$ and $-2i$. Multiplying by the residual is linear in $r$.",
+        "why": "The three polynomials have distinct leading degrees 0, 1 and 2. Match the quadratic coefficient first, then the linear term and finally the constant. Each choice is forced.",
         "hint": [
-          "The shape is right. What happens to each imaginary part when the map crosses the inner product?",
+          "Can any linear combination produce a quadratic term?",
           null,
-          "Multiply the residual by i. Does this proposed rule multiply the result by i as complex linearity requires?"
+          "Try representing the polynomial x. Which listed polynomial contains an odd power?"
         ]
       },
       {
-        "ask": "A scalar model has gain $2+i$. Its prediction minus the target is $3-i$. The loss is half the squared residual magnitude. What is the derivative at $t=0$ when the input changes by $it$ for real $t$?",
-        "answer": -5,
-        "why": "The sensitivity is $(2-i)(3-i)=5-5i$. Pairing with direction $i$ gives the real part of $(-i)(5-5i)$, which is $-5$. Equivalently, the residual changes to $(3-t)+i(2t-1)$.",
-        "hint": "Write the changed residual as the old one plus the gain times the input change. Square its real and imaginary parts separately."
+        "ask": "Express $3x^2-5x+8$ in the ordered basis $(1,x-2,(x-2)^2)$. What is the coefficient of $x-2$?",
+        "answer": 7,
+        "why": "With $u=x-2$ the polynomial becomes $3(u+2)^2-5(u+2)+8=3u^2+7u+10$. The coefficient is 7. The shifted square contributes to the original linear term too.",
+        "hint": "Write x as a new variable plus 2 and collect the first power of the new variable."
       },
       {
-        "ask": "The input inner product changes to $x^*Gz$ with $G$ Hermitian positive definite. The output keeps its standard inner product. Which adjoint formula works for every $A$ and $G$ of compatible sizes?",
+        "ask": "A polynomial has coordinates $(2,-1,4)$ in the ordered basis $(1,x,x^2)$. If $1+x$ is appended to that list, what changes for the same polynomial?",
         "choices": [
-          "$G^{-1}A^*$",
-          "$A^*$",
-          "$GA^*$"
+          "The polynomial has multiple coordinate lists.",
+          "Its only possible new coordinates are $(2,-1,4,0)$.",
+          "It can no longer be represented."
         ],
         "answer": 0,
-        "why": "Call the new adjoint $B$. For all $x,y$ we need $x^*A^*y=x^*GBy$, so $GB=A^*$. Positive definiteness makes $G$ invertible.",
+        "why": "The appended polynomial is the sum of the first two. Both $(2,-1,4,0)$ and $(1,-2,4,1)$ reconstruct the original, so the enlarged list spans the space but loses uniqueness.",
         "hint": [
           null,
-          "Write the defining identity with the new input metric. Which factor now multiplies the proposed adjoint?",
-          "The input inner product already applies G once. What operation would undo that factor?"
+          "Can a contribution from the last polynomial be offset using the first two?",
+          "Could you use the old coefficients and simply ignore the added polynomial?"
         ]
       }
     ]
@@ -630,6 +1035,231 @@
     ]
   },
   {
+    "id": "metric-fit",
+    "title": "How does reweighting change a projection?",
+    "source": "01002 · Mathematics 1b (2026) §§2.3–2.6, 2.10 · 02451 week 5",
+    "idea": "To fit $wx$ to a vector $y$, choose the distance first. For positive diagonal weights $W$ and $x\\ne0$, minimise $(y-wx)^TW(y-wx)$. The residual is perpendicular to $x$ in this metric, so $x^TW(y-wx)=0$. Both the weight and the input coordinate affect how a report moves the fit.",
+    "example": "Project $(2,8)$ onto the line of constant pairs $(w,w)$. Equal weights give 5. Weights 2 and 1 give $2(2-w)+(8-w)=0$, so $w=4$. Check the residual $(-2,4)$ by doubling its first entry before summing. The result is zero.",
+    "questions": [
+      {
+        "ask": "A through-origin model fits $w(1,3)$ to real readings $(y_1,y_2)$ by minimising $5(y_1-w)^2+(y_2-3w)^2$. For residuals $r_1=y_1-w$ and $r_2=y_2-3w$, which condition identifies the optimum?",
+        "choices": [
+          "$r_1+3r_2=0$",
+          "$5r_1+3r_2=0$",
+          "$5r_1+r_2=0$"
+        ],
+        "answer": 1,
+        "why": "Increasing $w$ by a small amount changes the residuals at rates $-1$ and $-3$. The loss derivative is $-2(5r_1+3r_2)$. Its positive second derivative makes the stationary point the unique minimiser.",
+        "hint": [
+          "Where does the extra penalty on the first discrepancy enter the inner product?",
+          null,
+          "How far does the second prediction move for a unit change in slope?"
+        ]
+      },
+      {
+        "ask": "A projection fits $w(1,2)$ to $(4,4)$ by minimising $a(4-w)^2+(4-2w)^2$. When the first weight $a$ increases from 1 to 4, by how much does the fitted slope $w$ increase?",
+        "answer": 0.6,
+        "why": "The weighted residual condition is $a(4-w)+2(4-2w)=0$. This gives $w=(4a+8)/(a+4)$. Increasing the first weight moves the slope from $12/5$ to 3, a rise of 0.6. For the new slope the residual $(1,-2)$ satisfies $4(1)+2(-2)=0$.",
+        "hint": "Set the derivative to zero with the weight left as a variable. Compare the minimisers at its two values."
+      },
+      {
+        "ask": "A model predicts $(w,5w)$ for two reports with precision weights 3 and 1. It minimises $3(y_1-w)^2+(y_2-5w)^2$. Increasing just one report by one unit, which change raises the fitted slope more?",
+        "choices": [
+          "Both increases have equal effects.",
+          "Increasing the first report",
+          "Increasing the second report"
+        ],
+        "answer": 2,
+        "why": "Solving gives $w=(3y_1+5y_2)/28$. A unit increase shifts the slope by $3/28$ for the first report or $5/28$ for the second. Its larger input value outweighs its lower precision.",
+        "hint": [
+          "Compute each report’s multiplier in the normal equation before dividing by the shared denominator.",
+          "The first report has more precision. How strongly does each prediction depend on slope?",
+          null
+        ]
+      }
+    ]
+  },
+  {
+    "id": "minimum-norm",
+    "title": "Choose the shortest least-squares fit",
+    "source": "01020 · Treil (2017) ch. 5 §4 and ch. 6 §4",
+    "idea": "For a real matrix $A=QR$ with orthonormal columns of $Q$, a least-squares fit solves $Rx=Q^Tb$ when $R$ has full row rank. If several fits work, their differences lie in the kernel of $A$. The pseudoinverse picks the unique fit perpendicular to that kernel, giving the smallest Euclidean length.",
+    "example": "Fit $2u+v=5$ exactly. The direction $(1,-2)$ changes neither the prediction nor the residual. Perpendicularity gives $u-2v=0$. Together the equations yield $(2,1)$. Any other fit $(2+t,1-2t)$ has squared length $5+5t^2$.",
+    "questions": [
+      {
+        "ask": "A real design matrix has thin QR factors with $Q^TQ=I$ and $R=\\begin{pmatrix}2&3\\\\0&-4\\end{pmatrix}$. The observed data satisfy $Q^Tb=(12,8)^T$. Which coefficients minimise $\\|QRx-b\\|_2$?",
+        "choices": [
+          "$(9,-2)^T$",
+          "$(6,-2)^T$",
+          "$(3,2)^T$"
+        ],
+        "answer": 0,
+        "why": "The residual outside the column space of $Q$ is fixed. Inside it, solve $Rx=Q^Tb$. The bottom row gives $x_2=-2$, then $2x_1-6=12$ gives $x_1=9$.",
+        "hint": [
+          null,
+          "Substitute the second coefficient into the top row. How much does that term already contribute?",
+          "Check the sign of the second diagonal entry before solving the bottom row."
+        ]
+      },
+      {
+        "ask": "A model predicts $(3(y+z)/5,2x+y+z,4(y+z)/5)$ for real coefficients $(x,y,z)$. The target is $(2.5,7,0)$. Among all fits minimising squared Euclidean error, what is $z$ in the fit of smallest Euclidean length?",
+        "answer": 0.75,
+        "why": "Write $s=y+z$. Taking $x=(7-s)/2$ fits the middle entry. The remaining error is $(3s/5-2.5)^2+(4s/5)^2=(s-1.5)^2+4$, minimised at $s=1.5$. Sharing this equally minimises $y^2+z^2$, giving $z=0.75$.",
+        "hint": "Treat the sum of the last two coefficients as one variable. Fit the middle observation using x, then decide how to split the sum."
+      },
+      {
+        "ask": "Let $p=A^+b$ be the least-squares fit with smallest Euclidean length. If $h$ is nonzero and $Ah=0$, how does $p+h$ compare with $p$?",
+        "choices": [
+          "It has both the same residual and the same coefficient length.",
+          "It has the same residual and a greater coefficient length.",
+          "It increases the residual because the coefficients changed."
+        ],
+        "answer": 1,
+        "why": "The prediction is unchanged because $Ah=0$. The pseudoinverse fit is perpendicular to every kernel vector, so $\\|p+h\\|^2=\\|p\\|^2+\\|h\\|^2$ is strictly larger.",
+        "hint": [
+          "Does an invisible direction in the predictions have zero length in coefficient space?",
+          null,
+          "Apply the matrix to the added term separately."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "svd",
+    "title": "Singular values and lost information",
+    "source": "01020 · Treil (2017) ch. 6 §§3–4",
+    "idea": "The singular value decomposition $A=U\\Sigma V^T$ describes a real map using perpendicular input and output axes. The columns of $V$ are the right singular vectors, the input directions. Singular values are nonnegative stretches obtained by taking square roots of eigenvalues of $A^TA$. Keeping the largest stretches minimises the sum of squared entry errors at a given rank.",
+    "example": "The map $(x,y,z)\\mapsto(4x,2y)$ stretches two axes by 4 and 2 and discards the third. Keeping only the first output gives the best rank-one approximation. The only omitted nonzero matrix entry is 2, so the squared error is 4.",
+    "questions": [
+      {
+        "ask": "A real data matrix $A$ has 100 rows and 3 columns. Which matrix has an orthonormal eigenbasis of right singular vectors of $A$?",
+        "choices": [
+          "$AA^T$",
+          "$A^TA$",
+          "$A$"
+        ],
+        "answer": 1,
+        "why": "Input directions live in three dimensions. The $3\\times3$ matrix $A^TA$ measures squared stretch there. The $100\\times100$ matrix $AA^T$ acts on output directions.",
+        "hint": [
+          "Right singular vectors describe inputs. Compare the length of an input with the size of this product.",
+          null,
+          "Count the rows and columns. Could the matrix return a multiple of the same vector you put in?"
+        ]
+      },
+      {
+        "ask": "The eigenvalues of $A^TA$ are 25, 9 and 4. What is the sum of squared entry errors in the best rank-one approximation to $A$?",
+        "answer": 13,
+        "why": "The singular values are 5, 3 and 2. Discarding the last two costs $3^2+2^2=13$. Squaring the eigenvalues again would count each stretch to the fourth power.",
+        "hint": "Keep the largest stretch. For the discarded directions, are the given eigenvalues lengths or squared lengths?"
+      },
+      {
+        "ask": "For the two-dimensional identity matrix, is the best rank-one approximation unique under squared entry error?",
+        "choices": [
+          "Yes, only the diagonal line can be retained.",
+          "Yes, the first axis must be retained.",
+          "No, either coordinate axis can be kept at the same minimum cost."
+        ],
+        "answer": 2,
+        "why": "Both singular values are 1. Keeping either coordinate axis discards a unit stretch and attains error 1. A tie across the cutoff removes uniqueness.",
+        "hint": [
+          "Compute the squared error from keeping one coordinate. Compare it with the cost for the diagonal line.",
+          "Swap the two coordinate axes. Does the identity give either one priority?",
+          null
+        ]
+      }
+    ]
+  },
+  {
+    "id": "matrix-norms",
+    "title": "Measure the worst amplification",
+    "source": "01002 · Mathematics 1b (2026) §2.1 · 01020 course scope",
+    "idea": "The operator 2-norm is the largest Euclidean output length over inputs of length one. The squared Frobenius norm is the sum of squared lengths of all columns. It combines the responses to separate coordinate inputs. The operator norm asks what a single input can do.",
+    "example": "A diagonal map multiplies one coordinate by 5 and the other by 2. A unit input gives squared length $25x^2+4y^2\\le25$, with equality on the first axis. The operator norm is 5, while the Frobenius norm is $\\sqrt{29}$.",
+    "questions": [
+      {
+        "ask": "A device applies a real matrix $A$ to an unknown disturbance with Euclidean length at most one. Which quantity gives the smallest guaranteed upper bound on the Euclidean output length?",
+        "choices": [
+          "The Frobenius norm of $A$",
+          "The operator 2-norm of $A$",
+          "The largest absolute entry of $A$"
+        ],
+        "answer": 1,
+        "why": "By definition the operator norm maximises output length over the unit sphere, and shorter inputs scale the output down. The Frobenius norm gives an upper bound which can be larger.",
+        "hint": [
+          "Try the identity on the plane. Can one unit input excite both coordinate directions at full strength?",
+          null,
+          "Try a single column containing two ones. How long is its output for input one?"
+        ]
+      },
+      {
+        "ask": "A real unit input satisfies $x^2+y^2=1$. The output is $(x+2y,2x+y)$. What is the largest possible squared Euclidean output length?",
+        "answer": 9,
+        "why": "The squared length is $5+8xy$. Since $(x-y)^2\\ge0$, we have $2xy\\le1$. Equality holds at $x=y=1/\\sqrt2$, so the maximum is 9. The squared Frobenius norm would be 10.",
+        "hint": "Expand the two squares. Bound the cross term by using the square of the difference of the inputs."
+      },
+      {
+        "ask": "A two-coordinate diagonal map changes from $\\operatorname{diag}(6,0)$ to $\\operatorname{diag}(6,6)$. What happens to its operator 2-norm and Frobenius norm?",
+        "choices": [
+          "The operator norm stays at 6 and the Frobenius norm rises to $6\\sqrt2$.",
+          "Both norms rise to $6\\sqrt2$.",
+          "Both norms remain 6."
+        ],
+        "answer": 0,
+        "why": "The new map multiplies every length by 6. The old map already achieved that on the first axis. The second column now contributes another 36 to the squared Frobenius norm.",
+        "hint": [
+          null,
+          "For the new map, how long is the image of an arbitrary unit vector?",
+          "How many columns now contribute to the sum of squared entries?"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "adjoints",
+    "title": "Pass a sensitivity through a complex map",
+    "source": "01020 · Treil (2017) ch. 5 §5",
+    "idea": "For complex column vectors use $\\langle x,y\\rangle=x^*y$, where the star means conjugate transpose. The adjoint moves a map across the inner product, giving $\\langle Ax,y\\rangle=\\langle x,A^*y\\rangle$. For a real loss $\\|Az-d\\|^2/2$, the slope along $v$ is the real part of $\\langle v,A^*(Az-d)\\rangle$.",
+    "example": "A scalar gain $i$ has adjoint $-i$. With residual 2 the input sensitivity is $-2i$. Along the direction $i$ the slope is the real part of $(-i)(-2i)=-2$. Check directly by perturbing the residual to $2+i(it)=2-t$ for real $t$.",
+    "questions": [
+      {
+        "ask": "A sensor maps two complex inputs to $(1-i)x_1+2ix_2$. With standard inner products, what does its adjoint send a scalar residual $r$ to?",
+        "choices": [
+          "$((1-i)r,2ir)^T$",
+          "$((1+i)r,-2ir)^T$",
+          "$((1+i)\\bar r,-2i\\bar r)^T$"
+        ],
+        "answer": 1,
+        "why": "The sensor is a row. Its conjugate transpose is a column with entries $1+i$ and $-2i$. Multiplying by the residual is linear in $r$.",
+        "hint": [
+          "The shape is right. What happens to each imaginary part when the map crosses the inner product?",
+          null,
+          "Multiply the residual by i. Does this proposed rule multiply the result by i as complex linearity requires?"
+        ]
+      },
+      {
+        "ask": "A scalar model has gain $2+i$. Its prediction minus the target is $3-i$. The loss is half the squared residual magnitude. What is the derivative at $t=0$ when the input changes by $it$ for real $t$?",
+        "answer": -5,
+        "why": "The sensitivity is $(2-i)(3-i)=5-5i$. Pairing with direction $i$ gives the real part of $(-i)(5-5i)$, which is $-5$. Equivalently, the residual changes to $(3-t)+i(2t-1)$.",
+        "hint": "Write the changed residual as the old one plus the gain times the input change. Square its real and imaginary parts separately."
+      },
+      {
+        "ask": "The input inner product changes to $x^*Gz$ with $G$ Hermitian positive definite. The output keeps its standard inner product. Which adjoint formula works for every $A$ and $G$ of compatible sizes?",
+        "choices": [
+          "$G^{-1}A^*$",
+          "$A^*$",
+          "$GA^*$"
+        ],
+        "answer": 0,
+        "why": "Call the new adjoint $B$. For all $x,y$ we need $x^*A^*y=x^*GBy$, so $GB=A^*$. Positive definiteness makes $G$ invertible.",
+        "hint": [
+          null,
+          "Write the defining identity with the new input metric. Which factor now multiplies the proposed adjoint?",
+          "The input inner product already applies G once. What operation would undo that factor?"
+        ]
+      }
+    ]
+  },
+  {
     "id": "matrix-structure",
     "title": "Use a reflector to clear a column",
     "source": "01020 · DTU 2026/27 · Householder reflections and QR",
@@ -637,7 +1267,7 @@
     "example": "To send $(0,2)$ to $(-2,0)$ take the difference $(2,2)$. Scaling the normal changes nothing, so use $(1,1)$. Subtracting twice the projection onto that normal sends $(a,b)$ to $(-b,-a)$. Apply the same reflection to every column so their inner products survive.",
     "questions": [
       {
-        "ask": "A column $x$ has a large positive first entry and small nonzero trailing entries. Either sign of the new diagonal entry is acceptable. Which normal clears the trailing entries without subtracting nearly equal numbers? Write $e_1$ for the first unit vector.",
+        "ask": "A real column $x$ has a large positive first entry and small nonzero trailing entries. Either sign of the new diagonal entry is acceptable. Which Householder normal clears the trailing entries without subtracting nearly equal numbers? Write $e_1$ for the first unit vector.",
         "choices": [
           "$x+\\|x\\|e_1$",
           "$x-\\|x\\|e_1$",
@@ -720,6 +1350,51 @@
     ]
   },
   {
+    "id": "normal-matrices",
+    "title": "When does a complex matrix have an orthonormal eigenbasis?",
+    "source": "01020 · Treil (2017) ch. 6 §§1–2",
+    "idea": "For a complex square matrix $A$, form $A^*$ by transposing and conjugating every entry. Normality means $A^*A=AA^*$. Their diagonal entries are squared column and row lengths. A complex matrix has an orthonormal eigenbasis exactly when it is normal.",
+    "example": "The diagonal matrix $D=\\operatorname{diag}(i,2)$ satisfies $D^*D=DD^*=\\operatorname{diag}(1,4)$. Its standard coordinate vectors are orthonormal eigenvectors. Although $D$ is normal, $D^*\\ne D$ because conjugation changes $i$ to $-i$.",
+    "questions": [
+      {
+        "ask": "For a complex square matrix $A$, which test is both necessary and sufficient for normality? Write $A^T$ for transpose and $A^*$ for conjugate transpose.",
+        "choices": [
+          "$A^T A=AA^T$",
+          "$A^*A=AA^*$",
+          "$A^*=A$"
+        ],
+        "answer": 1,
+        "why": "Normality requires commutation with the adjoint. Equality with the adjoint is stronger. For $A=\\begin{pmatrix}1&i\\\\i&0\\end{pmatrix}$ the ordinary transpose is $A$ itself, yet the top right entries of $A^*A$ and $AA^*$ are $i$ and $-i$.",
+        "hint": [
+          "For a symmetric complex matrix, try 1 and 0 on the diagonal and i in both other positions. Does the transpose conjugate those entries?",
+          null,
+          "Check a one-by-one matrix containing only the imaginary unit. Is equality with its adjoint necessary?"
+        ]
+      },
+      {
+        "ask": "For $A=\\begin{pmatrix}1&i\\\\0&2\\end{pmatrix}$ with $i^2=-1$, what is the squared Euclidean length of column 2 minus the squared Euclidean length of row 2?",
+        "answer": 1,
+        "why": "The second column contributes $\\lvert i\\rvert^2+2^2=5$ and the second row contributes $0+2^2=4$. The difference 1 disproves normality.",
+        "hint": "Multiply each complex entry by its conjugate before summing. Keep the requested subtraction order."
+      },
+      {
+        "ask": "Unitary Schur reduction of a complex normal matrix gives an upper triangular matrix $T$ that is still normal. Why must $T$ be diagonal?",
+        "choices": [
+          "Every upper triangular matrix is already diagonal in its displayed basis.",
+          "Equal first row and column lengths force zeros after the first diagonal entry in row one. Apply this to each remaining normal block.",
+          "A normal matrix has only real eigenvalues, so each Schur vector is an eigenvector."
+        ],
+        "answer": 1,
+        "why": "The first column contains only its diagonal entry and zeros. Equal squared lengths leave no room for extra nonzero entries in the first row. The remaining block inherits normality from the block diagonal product identity. Repetition proves unitary diagonalisation.",
+        "hint": [
+          "Can a triangular matrix have a nonzero entry above the diagonal?",
+          null,
+          "Test a diagonal matrix whose first diagonal entry is imaginary."
+        ]
+      }
+    ]
+  },
+  {
     "id": "spectral-bounds",
     "title": "Bound eigenvalues with Gershgorin discs",
     "source": "01020 · DTU 2026/27 · Gershgorin discs",
@@ -727,7 +1402,7 @@
     "example": "Rows $(-4,1)$ and $(-2,-3)$ give centres $-4,-3$ and radii 1, 2. The discs reach rightward to $-3$ and $-1$. Even if the eigenvalues are complex, their real parts are at most $-1$, so every solution tends to zero.",
     "questions": [
       {
-        "ask": "For an eigenpair $Av=\\lambda v$, which row lets you bound every ratio $|v_j/v_i|$ by 1 when proving the disc bound?",
+        "ask": "For an eigenpair $Av=\\lambda v$, how should you choose row $i$ to ensure that every ratio $|v_j/v_i|$ is at most 1 in the proof of Gershgorin’s theorem?",
         "choices": [
           "Choose $i$ where $|v_i|$ is smallest.",
           "Choose $i$ where $|v_i|$ is largest.",
@@ -742,13 +1417,13 @@
         ]
       },
       {
-        "ask": "A real system matrix has rows $(-5,-2,0)$, $(1,-4,-1)$ and $(-0.5,2,-3.5)$. What is the rightmost real coordinate in the union of the three row discs?",
+        "ask": "A real system matrix has rows $(-5,-2,0)$, $(1,-4,-1)$ and $(-0.5,2,-3.5)$. What is the rightmost real coordinate in the union of its three Gershgorin row discs?",
         "answer": -1,
         "why": "The radii are 2, 2 and 2.5. Adding each radius to its centre gives $-3,-2,-1$. The last disc sets the bound, even though no eigenvalue need reach its edge.",
         "hint": "For each row, sum the absolute values away from the diagonal. Add that radius to the signed diagonal entry."
       },
       {
-        "ask": "In the continuous system $\\dot x=Ax$, the matrix $A$ has rows $(-1,4)$ and $(0,-3)$. Its first disc crosses into the right half-plane. What does the system actually do?",
+        "ask": "In the continuous system $\\dot x=Ax$, the matrix $A$ has rows $(-1,4)$ and $(0,-3)$. Its first Gershgorin disc crosses into the right half-plane. What happens to solutions as time increases?",
         "choices": [
           "Some solution grows without bound because the disc reaches 3.",
           "Every solution tends to zero because the matrix is triangular with negative diagonal entries.",
@@ -765,46 +1440,46 @@
     ]
   },
   {
-    "id": "svd",
-    "title": "Singular values and lost information",
-    "source": "01020 · Treil (2017) ch. 6 §§3–4",
-    "idea": "The singular value decomposition $A=U\\Sigma V^T$ describes a real map using perpendicular input and output axes. The columns of $V$ are the right singular vectors, the input directions. Singular values are nonnegative stretches obtained by taking square roots of eigenvalues of $A^TA$. Keeping the largest stretches minimises the sum of squared entry errors at a given rank.",
-    "example": "The map $(x,y,z)\\mapsto(4x,2y)$ stretches two axes by 4 and 2 and discards the third. Keeping only the first output gives the best rank-one approximation. The only omitted nonzero matrix entry is 2, so the squared error is 4.",
+    "id": "cholesky",
+    "title": "Which factor reconstructs a positive definite matrix?",
+    "source": "01002 · Mathematics 1b (2026) §2.9 · 01020 · Treil (2017) ch. 7 §§4–5",
+    "idea": "For real symmetric positive definite $A$, the Cholesky factor $L$ is lower triangular with positive diagonal and $A=LL^T$. Entries of $A$ are dot products of rows of $L$. A symmetric positive definite square root $S$ instead satisfies $S^2=A$.",
+    "example": "Take $A=\\begin{pmatrix}4&2\\\\2&5\\end{pmatrix}$. The first row of $L$ must be $(2,0)$. Its dot product with row two fixes that row’s first entry at 1. Its remaining positive entry is $\\sqrt{5-1}=2$. Squaring this $L$ would give a zero top right entry, unlike $A$.",
     "questions": [
       {
-        "ask": "A real data matrix $A$ has 100 rows and 3 columns. Which matrix has an orthonormal eigenbasis of right singular vectors of $A$?",
+        "ask": "A real matrix $A=\\begin{pmatrix}9&-3\\\\-3&5\\end{pmatrix}$ is positive definite. Which lower triangular matrix is its Cholesky factor with positive diagonal under $A=LL^T$?",
         "choices": [
-          "$AA^T$",
-          "$A^TA$",
-          "$A$"
+          "$\\begin{pmatrix}3&0\\\\1&2\\end{pmatrix}$",
+          "$\\begin{pmatrix}-3&0\\\\1&2\\end{pmatrix}$",
+          "$\\begin{pmatrix}3&0\\\\-1&2\\end{pmatrix}$"
         ],
-        "answer": 1,
-        "why": "Input directions live in three dimensions. The $3\\times3$ matrix $A^TA$ measures squared stretch there. The $100\\times100$ matrix $AA^T$ acts on output directions.",
+        "answer": 2,
+        "why": "The first diagonal entry must be 3. To produce the off-diagonal entry $-3$, the second row must start with $-1$. Its squared length is 5, so the positive final entry is 2.",
         "hint": [
-          "Right singular vectors describe inputs. Compare the length of an input with the size of this product.",
-          null,
-          "Count the rows and columns. Could the matrix return a multiple of the same vector you put in?"
+          "What sign does the dot product of these rows have?",
+          "This product reconstructs the entries. Which diagonal convention makes the factor unique?",
+          null
         ]
       },
       {
-        "ask": "The eigenvalues of $A^TA$ are 25, 9 and 4. What is the sum of squared entry errors in the best rank-one approximation to $A$?",
-        "answer": 13,
-        "why": "The singular values are 5, 3 and 2. Discarding the last two costs $3^2+2^2=13$. Squaring the eigenvalues again would count each stretch to the fourth power.",
-        "hint": "Keep the largest stretch. For the discarded directions, are the given eigenvalues lengths or squared lengths?"
+        "ask": "Let $A=\\begin{pmatrix}4&2&-4\\\\2&10&1\\\\-4&1&21\\end{pmatrix}=LL^T$ with $L$ lower triangular and positive on its diagonal. What is $L_{33}$?",
+        "answer": 4,
+        "why": "The first two rows are $(2,0,0)$ and $(1,3,0)$. For the last row, $2L_{31}=-4$ and $-2+3L_{32}=1$, giving $-2$ and 1. Thus $L_{33}=\\sqrt{21-4-1}=4$.",
+        "hint": "Match the first column of A, then its second. The last row of the factor has a known squared length."
       },
       {
-        "ask": "For the two-dimensional identity matrix, is the best rank-one approximation unique under squared entry error?",
+        "ask": "A symmetric positive definite matrix $A$ has a nonzero off-diagonal entry. Can its lower triangular Cholesky factor equal its symmetric positive definite square root?",
         "choices": [
-          "Yes, only the diagonal line can be retained.",
-          "Yes, the first axis must be retained.",
-          "No, either coordinate axis can be kept at the same minimum cost."
+          "Yes. Every factor satisfying $LL^T=A$ also satisfies $L^2=A$.",
+          "No. A symmetric lower triangular factor would be diagonal, making $A$ diagonal too.",
+          "Yes, provided all diagonal entries of the factor are positive."
         ],
-        "answer": 2,
-        "why": "Both singular values are 1. Keeping either coordinate axis discards a unit stretch and attains error 1. A tie across the cutoff removes uniqueness.",
+        "answer": 1,
+        "why": "Symmetry reflects the zeros above the diagonal into the lower half. If the two factors coincided, their common diagonal form would force $A$ to be diagonal. For positive diagonal $A$ they do coincide.",
         "hint": [
-          "Compute the squared error from keeping one coordinate. Compare it with the cost for the diagonal line.",
-          "Swap the two coordinate axes. Does the identity give either one priority?",
-          null
+          "Would the square of a lower triangular matrix reproduce nonzero entries above the diagonal?",
+          null,
+          "Does positivity on the diagonal impose symmetry on the other entries?"
         ]
       }
     ]
@@ -838,7 +1513,7 @@
         "hint": "Try the sum and difference of the two unit axes as eigenvectors. Reconstruct the image of the second axis after taking square roots."
       },
       {
-        "ask": "Now $A$ maps $(x,y)$ to $(2x,0)$. Require a square orthogonal $Q$ and a symmetric positive semidefinite $P$. Which factors are unique?",
+        "ask": "The map $A$ sends $(x,y)$ to $(2x,0)$. In $A=QP$, require a square orthogonal $Q$ and a symmetric positive semidefinite $P$. Which factors are unique?",
         "choices": [
           "Only the stretch $P$",
           "Both factors",
@@ -850,6 +1525,51 @@
           null,
           "Can changing the sign of the second output alter any vector that survives the stretch?",
           "Which nonnegative square roots are available for the Gram eigenvalues 4 and 0?"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "block-products",
+    "title": "Combine separate channels or two grid directions",
+    "source": "01020 · course scope on direct sums and Kronecker products",
+    "idea": "For independent inputs $x,y$, the direct sum $A\\oplus B$ returns the stacked outputs $Ax,By$. On a grid $X$, left and right multiplication combine two directions. Reading each row in turn, the operation $X\\mapsto AXB^T$ has matrix $A\\otimes B$, with blocks $A_{ij}B$.",
+    "example": "If $A$ is $2\\times2$ and $B$ is $3\\times3$, their direct sum acts on five stacked entries. A grid with two rows and three columns contains six entries. Mixing both grid directions needs a $6\\times6$ Kronecker product.",
+    "questions": [
+      {
+        "ask": "One sensor sends a pair $x$ and another a triple $y$. Square matrices $A$ and $B$ separately calibrate the pair and triple. Which operator returns $(Ax,By)$ from the five stacked readings without mixing the sensors?",
+        "choices": [
+          "The block diagonal direct sum $A\\oplus B$",
+          "The Kronecker product $A\\otimes B$",
+          "The ordinary product $AB$"
+        ],
+        "answer": 0,
+        "why": "The diagonal blocks act on the two original input groups. Zero off-diagonal blocks ensure neither calibration reads the other sensor. Their sizes add to five.",
+        "hint": [
+          null,
+          "Multiply the two input dimensions. How many readings would this operator require?",
+          "Check the inner dimensions before multiplying these two square matrices."
+        ]
+      },
+      {
+        "ask": "For $X=\\begin{pmatrix}1&0&2\\\\2&-1&3\\end{pmatrix}$, take $A=\\begin{pmatrix}1&2\\\\2&-1\\end{pmatrix}$ and $B=\\begin{pmatrix}3&-2&1\\\\1&2&0\\end{pmatrix}$. What is the entry in row 2, column 1 of $AXB^T$, counting from 1?",
+        "answer": -1,
+        "why": "Row 2 of $AX$ is twice the first row of $X$ minus its second row, giving $(0,1,1)$. Dotting with row 1 of $B$ gives $0-2+1=-1$.",
+        "hint": "Form just the second row of the left product. Which row of B becomes the first column after transposing?"
+      },
+      {
+        "ask": "On a real grid let $Y=AXB^T$, where $A,X,B$ are all $3\\times3$. Change only row 2 of $B$, leaving $A$ and $X$ fixed. Which entries of $Y$ can change?",
+        "choices": [
+          "Only entries in column 2",
+          "Only entries in row 2",
+          "Entries in any row and any column"
+        ],
+        "answer": 0,
+        "why": "Row 2 of $B$ becomes column 2 of $B^T$. Every output column is $AX$ times its corresponding column of $B^T$. All other columns therefore stay fixed.",
+        "hint": [
+          null,
+          "Trace the edited row through the transpose before multiplying.",
+          "Which columns of the right-hand matrix in the product actually change?"
         ]
       }
     ]
@@ -900,6 +1620,51 @@
     ]
   },
   {
+    "id": "level-sets",
+    "title": "Which parts of a contour are allowed?",
+    "source": "01002 · Mathematics 1b (2026) ch. 1, §§2.2, 3.1–3.2",
+    "idea": "A level set collects the allowed points where a function takes one fixed value. First mark its domain. After squaring, multiplying or cancelling, check the candidate points against the original expression. Algebra can introduce points where the expression has no value.",
+    "example": "For $f(x,y)=y/x$, level 2 lies on $y=2x$. The origin fits the line but the ratio there is undefined. Removing that point leaves two rays. In particular, $(1,2)$ and $(-1,-2)$ both qualify.",
+    "questions": [
+      {
+        "ask": "Where in the real plane is $f(x,y)=\\log(9-x^2-y^2)$ defined?",
+        "choices": [
+          "Inside the circle of radius 3, excluding the circle",
+          "Inside the circle of radius 3, including the circle",
+          "Outside the circle of radius 3"
+        ],
+        "answer": 0,
+        "why": "A real logarithm needs a strictly positive argument. Solving $9-x^2-y^2>0$ gives the open disc $x^2+y^2<9$.",
+        "hint": [
+          null,
+          "Substitute the point (3,0). Is the logarithm defined at its argument?",
+          "Check the sign of the argument at (4,0)."
+        ]
+      },
+      {
+        "ask": "What is the radius of the level set $\\sqrt{25-x^2-y^2}=3$ in the real plane?",
+        "answer": 4,
+        "why": "The level is nonnegative, so squaring gives $x^2+y^2=25-9=16$. The radius is 4. Every point on this circle gives the original square root value 3.",
+        "hint": "Square both sides and isolate the sum of the two squared coordinates."
+      },
+      {
+        "ask": "A height map $h=\\sqrt{4-x^2-y^2}$ is replaced by $g=1/\\sqrt{4-x^2-y^2}$. What happens on the boundary circle $x^2+y^2=4$?",
+        "choices": [
+          "Both maps have a zero level there.",
+          "It belongs to the zero level of $h$ and is excluded from the domain of $g$.",
+          "Both maps exclude the circle."
+        ],
+        "answer": 1,
+        "why": "The root equals zero on the circle, which is an allowed height. The reciprocal would require division by zero. Its values grow without bound as the boundary is approached from inside.",
+        "hint": [
+          "Evaluate the denominator before trying to take the reciprocal.",
+          null,
+          "Is zero allowed as an input to a real square root?"
+        ]
+      }
+    ]
+  },
+  {
     "id": "chain-rule",
     "title": "Pass a change through a model",
     "source": "Mathematics 1b (2026) §§3.3–3.8",
@@ -907,7 +1672,7 @@
     "example": "Take $f(x,y)=(x+y,x-y)$ and $L(u,v)=uv$. From $(2,1)$ an increase in $x$ changes both outputs at rate 1. At $(u,v)=(3,1)$ the loss rate is $1+3=4$. Expanding $L=x^2-y^2$ confirms $2x=4$.",
     "questions": [
       {
-        "ask": "A differentiable map sends two inputs to five features. A second differentiable map sends those features to three scores. What shape is the Jacobian of the scores with respect to the inputs?",
+        "ask": "A differentiable map sends two inputs to five features. A second differentiable map sends those features to three scores. Use column vectors, with the Jacobian acting on an input change from the left. What shape is the Jacobian of the scores with respect to the inputs?",
         "choices": [
           "$3\\times2$",
           "$2\\times3$",
@@ -973,7 +1738,7 @@
         "hint": "Compute one Euclidean length before cubing. Include the factorial from the first omitted term."
       },
       {
-        "ask": "Halve the step in the same direction and keep the same positive derivative bound. What can you conclude about the quadratic model?",
+        "ask": "For a quadratic Taylor model, halve the step in a fixed direction and keep the same positive bound on the absolute third derivative along that direction. How do the error bound and the actual error change?",
         "choices": [
           "The bound falls to one eighth. The actual error ratio can vary.",
           "The actual absolute error is exactly one eighth of the previous error.",
@@ -1030,6 +1795,51 @@
           "Check whether your chosen point lies in the permitted interval.",
           null,
           "Where else could a minimum occur on a closed interval? Compare the endpoint values."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "flat-extrema",
+    "title": "Classify a stationary point with a flat direction",
+    "source": "01002 · Mathematics 1b (2026) ch. 5",
+    "idea": "A Hessian describes second-order changes at a stationary point. A zero eigenvalue leaves a direction undecided by that approximation. Look at higher powers and mixed terms. Opposite changes arbitrarily close to the point establish a saddle, while a minimum needs a bound in a whole neighbourhood.",
+    "example": "At the origin $f(x,y)=(x-y^2)^2$ has Hessian $\\operatorname{diag}(2,0)$. Every value is nonnegative, and every point with $x=y^2$ has value zero. The origin is a minimum shared with arbitrarily close neighbours.",
+    "questions": [
+      {
+        "ask": "A twice continuously differentiable real function on the plane has zero gradient and Hessian eigenvalues 4 and 0 at the origin. Which verdict follows from those data alone?",
+        "choices": [
+          "The origin is a strict minimum.",
+          "A minimum and a saddle are both possible.",
+          "The function must be constant along a line through the origin."
+        ],
+        "answer": 1,
+        "why": "Both $2x^2+y^4$ and $2x^2-y^4$ have the given derivatives. The first is strictly positive off the origin. The second takes both signs arbitrarily close to it.",
+        "hint": [
+          "Could a negative fourth power appear without changing the Hessian?",
+          null,
+          "Does zero second derivative at one point determine all higher powers on that line?"
+        ]
+      },
+      {
+        "ask": "What is the global minimum value of $f(x,y)=x^2-y^4$ on the closed disc $x^2+y^2\\le4$?",
+        "answer": -16,
+        "why": "Since $x^2\\ge0$ and $y^4\\le16$, the value is at least $-16$. The boundary points $(0,2)$ and $(0,-2)$ attain that bound.",
+        "hint": "Bound the fourth power using the largest possible vertical distance. Can the nonnegative term vanish at the same time?"
+      },
+      {
+        "ask": "The function $x^2+y^4$ has a strict minimum at the origin. Change it to $f(x,y)=x^2-3xy^2+y^4$ on the real plane. What is the origin now?",
+        "choices": [
+          "A strict minimum, since both coordinate axes still show increases",
+          "A local maximum, since the mixed term can be negative",
+          "A saddle, as seen by comparing $y=0$ with $x=y^2$"
+        ],
+        "answer": 2,
+        "why": "Along $y=0$ the value is $x^2$, positive away from zero. Along $x=y^2$ the value is $-y^4$, negative away from zero. Both paths approach the stationary point, proving a saddle despite the unchanged Hessian.",
+        "hint": [
+          "What sign can the mixed term take along a curved path between the axes?",
+          "Test the proposed maximum on the horizontal axis.",
+          null
         ]
       }
     ]
@@ -1125,6 +1935,51 @@
     ]
   },
   {
+    "id": "potential-work",
+    "title": "When do endpoints determine work?",
+    "source": "01002 · Mathematics 1b (2026) ch. 7",
+    "idea": "A potential for a vector field $F$ is a scalar function $\\phi$ with $\\nabla\\phi=F$. Along a smooth path the chain rule gives the rate of change of $\\phi$ as the field dotted with velocity. Work is therefore the final potential minus the initial potential. A single closed path with nonzero work rules out a potential on that domain.",
+    "example": "For $F=(2x,y)$ everywhere on the plane, $\\phi=x^2+y^2/2$ has the required two partial derivatives. From $(0,2)$ to $(3,0)$ the work along any piecewise smooth path is $9-2=7$. Reversing the path gives $-7$.",
+    "questions": [
+      {
+        "ask": "On the whole plane, which function has gradient $F=(2xy,x^2+3y^2)$?",
+        "choices": [
+          "$x^2y$",
+          "$xy^2+x^3$",
+          "$x^2y+y^3$"
+        ],
+        "answer": 2,
+        "why": "Integrating the first component with respect to $x$ gives $x^2y+g(y)$. The second component requires $g'(y)=3y^2$. Choosing $g(y)=y^3$ works. Adding a constant leaves the field unchanged.",
+        "hint": [
+          "Differentiate with respect to the second variable too. What term has been missed?",
+          "Check which variable is held fixed in the first partial derivative.",
+          null
+        ]
+      },
+      {
+        "ask": "On the real plane a force field is $F=(y+2x,x+3y^2)$. What is its work along a piecewise smooth path from $(1,0)$ to $(2,2)$?",
+        "answer": 15,
+        "why": "Differentiation verifies $\\phi=xy+x^2+y^3$ as a potential. Its endpoint values are 1 and $4+4+8=16$. Work equals the increase, 15.",
+        "hint": "Integrate the first component in x and use the second to recover the missing function of y."
+      },
+      {
+        "ask": "A force field changes from $(y,x)$ to $(2y,x)$ on the whole plane. For the new field go from $(0,0)$ to $(1,1)$ along the sides of the unit square. How do the horizontal-first and vertical-first routes compare?",
+        "choices": [
+          "Horizontal first gives work 1 and vertical first gives 2.",
+          "Both give 1 because the endpoints are unchanged.",
+          "Horizontal first gives work 2 and vertical first gives 1."
+        ],
+        "answer": 0,
+        "why": "The first leg on either route contributes zero. The right edge contributes $x=1$ over one unit of ascent. The top edge contributes $2y=2$ over one unit to the right. Different totals rule out a potential.",
+        "hint": [
+          null,
+          "Does the old potential still have the correct first partial derivative?",
+          "On the first horizontal segment the height is zero. Which force component contributes on the final vertical climb?"
+        ]
+      }
+    ]
+  },
+  {
     "id": "ode-modes",
     "title": "Decay, forcing and temporary growth",
     "source": "Mathematics 1a (2025) chs. 12–13",
@@ -1165,6 +2020,96 @@
           "Use both starting coordinates to find the initial slope of x. Which term contains y?",
           null,
           "As y decays, what happens to the input driving x away from zero?"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "oscillators",
+    "title": "Turn a spring equation into a state model",
+    "source": "01001 · Mathematics 1a (2025) chs. 12–13",
+    "idea": "A mass on a spring needs an initial position and velocity. For $m x''+c x'+k x=0$ with $m>0$, set $v=x'$. The two first-order equations are $x'=v$ and $v'=-(kx+cv)/m$. Trying $x=e^{rt}$ gives the characteristic equation $mr^2+cr+k=0$.",
+    "example": "For $x''+2x'+5x=0$, a state $(x,v)=(2,-1)$ has rates $(-1,-8)$. The characteristic equation becomes $(r+1)^2+4=0$. Its roots $-1\\pm2i$ describe oscillations under a decaying envelope $e^{-t}$.",
+    "questions": [
+      {
+        "ask": "A cart satisfies $2x''+6x'+8x=0$. With state column $s=(x,x')^T$, which matrix $A$ gives $s'=As$?",
+        "choices": [
+          "$\\begin{pmatrix}0&1\\\\-8&-6\\end{pmatrix}$",
+          "$\\begin{pmatrix}0&1\\\\-3&-4\\end{pmatrix}$",
+          "$\\begin{pmatrix}0&1\\\\-4&-3\\end{pmatrix}$"
+        ],
+        "answer": 2,
+        "why": "The first row returns velocity. Isolating acceleration gives $x''=-4x-3x'$, fixing the second row in the stated order.",
+        "hint": [
+          "What coefficient multiplies acceleration in the original equation?",
+          "Match the spring force to the position column and the damping force to the velocity column.",
+          null
+        ]
+      },
+      {
+        "ask": "An undamped oscillator obeys $x''+4x=0$, with $x(0)=3$ metres and $x'(0)=4$ metres per second. What is its signed velocity in metres per second at $t=\\pi/4$ seconds?",
+        "answer": -6,
+        "why": "The angular frequency is 2. Thus $x=3\\cos(2t)+2\\sin(2t)$ and $x'=-6\\sin(2t)+4\\cos(2t)$. At a quarter period the velocity is $-6$ metres per second.",
+        "hint": "Find the cosine and sine coefficients from both initial conditions, then differentiate before substituting the time."
+      },
+      {
+        "ask": "A damped oscillator obeys $x''+6x'+9x=0$. Which pair spans all its real solutions despite the repeated characteristic root?",
+        "choices": [
+          "$e^{-3t}$ and $te^{-3t}$",
+          "$e^{-3t}$ and $2e^{-3t}$",
+          "$e^{-3t}$ and $e^{3t}$"
+        ],
+        "answer": 0,
+        "why": "The characteristic polynomial is $(r+3)^2$. Substituting $x=e^{-3t}u$ leaves $u''=0$, so $u$ can be any affine function. A repeated root gives one exponential direction and a second independent solution with a time factor.",
+        "hint": [
+          null,
+          "Could these two functions match arbitrary initial position and velocity independently?",
+          "Insert the positive exponent into the characteristic polynomial. Does it give zero?"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "jordan-chains",
+    "title": "Predict motion with one missing eigenvector",
+    "source": "01020 · Treil (2017) ch. 6 §1 and ch. 9 §§3–5",
+    "idea": "An eigenvector $v$ for eigenvalue $\\lambda$ extends to a two-vector Jordan chain if there exists $w$ satisfying $(A-\\lambda I)w=v$. In the flow $x'=Ax$, starting from $w$ gives $e^{\\lambda t}(w+tv)$. Differentiating the extra time factor supplies the missing $v$ term.",
+    "example": "For $A=\\begin{pmatrix}-2&1\\\\0&-2\\end{pmatrix}$, the first coordinate vector is an eigenvector. The second begins a motion $(te^{-2t},e^{-2t})^T$. Its first coordinate grows from zero although both coordinates eventually decay.",
+    "questions": [
+      {
+        "ask": "In an orthonormal Schur basis $q_1,q_2$, a real matrix acts by $Aq_1=4q_1$ and $Aq_2=4q_2+3q_1$. Which $w$ satisfies the Jordan chain equation $(A-4I)w=q_1$?",
+        "choices": [
+          "$q_2/3$",
+          "$q_2$",
+          "$q_1$"
+        ],
+        "answer": 0,
+        "why": "The shifted matrix annihilates $q_1$ and sends $q_2$ to $3q_1$. Dividing the second vector by 3 normalises the link. A Schur basis makes the matrix triangular but its vectors need not already form a normalised chain.",
+        "hint": [
+          null,
+          "Apply the shifted matrix to the second Schur vector. What factor remains?",
+          "What does subtracting the eigenvalue times an eigenvector leave?"
+        ]
+      },
+      {
+        "ask": "A flow satisfies $x'=-x+3y$ and $y'=-y$, starting at $(x(0),y(0))=(1,2)$. What is the scaled first component $e^2 x(2)$?",
+        "answer": 13,
+        "why": "Since $y=2e^{-t}$, differentiation gives $(e^t x)'=3e^t y=6$. Thus $e^t x=1+6t$. At $t=2$ this gives 13.",
+        "hint": "Solve the independent second equation. Use the product rule on the first component multiplied by the growing exponential."
+      },
+      {
+        "ask": "A two-coordinate flow has matrix $\\begin{pmatrix}-1&c\\\\0&-1\\end{pmatrix}$. When $c$ changes from nonzero to zero, what happens to its eigenvectors and motion?",
+        "choices": [
+          "The repeated eigenvalue forces a single eigendirection even at zero coupling.",
+          "The two eigenvalues become distinct, leaving two different decay rates.",
+          "Every nonzero vector becomes an eigenvector. The time factor multiplying the exponential disappears."
+        ],
+        "answer": 2,
+        "why": "With coupling, the eigenvector equation requires the second coordinate to vanish. At $c=0$ the matrix is $-I$. Every solution becomes $e^{-t}$ times its initial vector even though the characteristic root is still repeated.",
+        "hint": [
+          "Apply the uncoupled matrix to each coordinate vector separately.",
+          "Which entries of a triangular matrix determine its eigenvalues?",
+          null
         ]
       }
     ]

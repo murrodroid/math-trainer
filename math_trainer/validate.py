@@ -12,6 +12,7 @@ from .study import load_units
 AREAS = {
     "filter-fit": "mlsp", "online-update": "mlsp",
     "linear-flow": "dynamical-systems", "invariance": "dynamical-systems",
+    "risk-decision": "machine-learning",
     "regression": "machine-learning", "projection": "machine-learning",
 }
 SUPPLEMENTAL = dict.fromkeys(("backpropagation", "linear-maps", "gradient-descent",

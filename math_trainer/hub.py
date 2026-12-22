@@ -9,7 +9,8 @@ from .diagrams import diagram
 from .lab_view import LESSON_LABS, render_lab
 from .lessons import LESSONS
 from .maths import render_math
-from .review import choose, next_due, summary
+from .paths import PATHS, step_url
+from .review import choose, home_action, next_due, scheduled_advice, summary
 from .store import Session
 from .topics import RELATED, TOPICS
 
@@ -18,20 +19,27 @@ AREAS = {"machine-learning": "Machine learning", "mlsp": "Signal processing",
          "dynamical-systems": "Dynamical systems"}
 FILTERS = {"all": "All topics", "linear-algebra": "Linear algebra",
            "discrete-maths": "Discrete maths", "probability": "Probability", **AREAS}
+WARNING = ("Saving and resuming keeps your attempt. Abandoning it or opening related help "
+           "can permanently exclude a first delayed check from your score.")
 
 
 def icon(name):
     ui.icon(name).props("aria-hidden=true")
 
 
-def header(path):
+def return_url(session):
+    return f"/?topic={session.attempt.item_id.split('.')[0]}" if session.quick else "/"
+
+
+def header(path, topic=None):
+    home = f"/?topic={topic}" if topic in TOPICS else "/"
     with ui.element("header").classes("topbar"):
-        with ui.link(target="/").classes("brand"):
+        with ui.link(target=home).classes("brand"):
             icon("functions")
             ui.label("Math Trainer")
         with ui.element("nav").props('aria-label="Main"'):
             for url, label in NAV.items():
-                link = ui.link(label, url)
+                link = ui.link(label, home if url == "/" else url)
                 if path == url:
                     link.props('aria-current="page"')
         with ui.link(target="/session").classes("session-link"):
@@ -47,38 +55,97 @@ def resume(session, end):
             ui.label("You have an unfinished exercise.")
             ui.button("Resume", on_click=lambda: ui.navigate.to("/practice")).props("no-caps unelevated")
             ui.button("End session", on_click=lambda: end(session)).props("flat no-caps")
+            if not session.quick:
+                ui.label(WARNING).classes("note warning")
         return True
     return False
 
 
+def home_notice(bank, history, session, quizzes, units, now, end):
+    action, key = home_action(bank, history, session, quizzes, now)
+    if action == "resume":
+        resume(session, end)
+        return
+    with ui.row().classes("home-line"):
+        if action == "continue":
+            ui.label(f"Mixed session · {session.remaining} minutes left")
+            ui.link("Continue session", "/practice")
+        elif action == "quiz":
+            ui.label(units[key].title)
+            ui.link("Resume quiz", step_url(key, quizzes[key].topic))
+        elif action in ("repair", "due"):
+            ui.label("A short follow-up is ready." if action == "repair" else "A review is due.")
+            ui.link("Open mixed session", "/session")
+        else:
+            due = next_due(bank, history, None, now)
+            if due:
+                ui.label(f"Next review · {due.astimezone():%a %d %b, %H:%M %Z}")
+            elif action == "new":
+                ui.label("Choose the method in a mixed session.")
+            else:
+                ui.label("Nothing due. Choose a topic to practise at your own pace.")
+        if action != "continue" and session and not session.quick:
+            ui.link("Return to session summary", "/practice")
+
+
 def _action(title, description, glyph, time, callback):
-    with ui.element("button").classes("path").props(f'aria-label="{title}"').on("click", callback):
+    with ui.element("button").classes("path").props(f'aria-label="{title}"').on("click", callback) as button:
         icon(glyph)
         with ui.element("span"):
             ui.label(title).classes("action-title")
-            ui.label(description).classes("action-text")
+            ui.label(description).classes("action-text").props(f"id=desc-{button.id}")
+        button.props(f"aria-describedby=desc-{button.id}")
         ui.label(time).classes("minutes")
         icon("arrow_forward")
 
 
-def _detail(key, launch):
+def _detail(key, launch, units, progress, checks):
     topic = TOPICS[key]
     with ui.element("section").classes("detail").props("aria-live=polite"):
         ui.html(diagram(key)).classes("illustration").props("aria-hidden=true")
         with ui.element("div").classes("detail-inner"):
             ui.label(topic.title).classes("topic-title").props('role=heading aria-level=2')
             ui.label(topic.description).classes("description")
-            _action("Learn", "Worked example and a quick check", "auto_stories", "4 min",
+            learning = "Worked example and a quick check"
+            if key in checks:
+                learning = "Check passed · Review the example" if checks[key] else "Try the check again"
+            _action("Learn", learning, "auto_stories", "4 min",
                     lambda: ui.navigate.to(f"/learn/{key}"))
             _action("Concepts", topic.concept, "lightbulb", "3 min", partial(launch, key, "bridge"))
             _action("Paper trainer", topic.drill, "edit", "2 min", partial(launch, key, "drill"))
-            _action("Quiz", "Three questions with hints and explanations", "quiz", "3 min",
-                    lambda: ui.navigate.to(f"/quizzes/{RELATED[key]}"))
+            unit = units[RELATED[key]]
+            state = progress.get(unit.id)
+            status = "Results · " if state and state.screen == "summary" else "Resume · " if state and state.in_progress else ""
+            _action("Quiz", status + unit.title, "quiz", "3 min",
+                    lambda: ui.navigate.to(step_url(unit.id, key)))
+            with ui.element("details").classes("prepare"):
+                ui.html("Prerequisites", tag="summary")
+                path_links(key, units)
 
 
-def catalogue(path, bank, launch, initial):
+def path_links(topic, units, current=None):
+    with ui.element("ol").classes("study-path"):
+        for key in PATHS[topic]:
+            title = TOPICS[key].title if key in TOPICS else units[key].title
+            with ui.element("li"):
+                if key == current:
+                    ui.label(title).props("aria-current=step")
+                else:
+                    ui.link(title, step_url(key, topic))
+
+
+def application(topic, current, units, launch, pending=False):
+    ui.html(f"Apply it to {TOPICS[topic].title}", tag="h2")
+    path_links(topic, units, current)
+    with ui.row().classes("actions"):
+        if not pending:
+            ui.button("Apply on paper", on_click=partial(launch, topic, "drill")).props("no-caps outline")
+        ui.link("Back to topic", f"/?topic={topic}")
+
+
+def catalogue(path, bank, launch, initial, groups, units, progress, checks):
     home = path == "/"
-    selected = initial if initial in TOPICS else next(iter(TOPICS))
+    selected = initial if initial in TOPICS else None
     titles = {"/": "Choose a topic", **{k: v for k, v in NAV.items() if k != "/"}}
     with ui.element("div").classes("page-title"):
         ui.label(titles[path]).props("role=heading aria-level=1").classes("display")
@@ -101,8 +168,9 @@ def catalogue(path, bank, launch, initial):
         nonlocal selected
         if home:
             selected = key
+            ui.navigate.history.replace(f"/?topic={key}")
             results.refresh()
-            ui.run_javascript("document.querySelector('.path')?.focus({preventScroll:true})")
+            ui.run_javascript("document.querySelector('.path')?.focus(); document.querySelector('.detail')?.scrollIntoView({block:'nearest'})")
         elif path == "/learn":
             ui.navigate.to(f"/learn/{key}")
         else:
@@ -123,10 +191,14 @@ def catalogue(path, bank, launch, initial):
                         AREAS[item.area], *(tag.replace("-", " ") for tag in skills))
             if query in " ".join(keywords).casefold():
                 matches.append(key)
+        quiz_matches = query and any(u.matches(query, group) for group, rows in groups.items() for u in rows)
         if not matches:
             ui.label("No matching topics").classes("rating").props("role=status")
             ui.label("Try a different search or select All topics.").classes("note")
+            ui.button("Clear search", on_click=lambda: search.set_value("")).props("no-caps flat")
+        if quiz_matches:
             ui.link("Search the quiz library", "/quizzes?" + urlencode({"q": query}))
+        if not matches:
             return
         current = selected if selected in matches else matches[0]
         with ui.element("div").classes("catalogue" if home else "directory"):
@@ -148,7 +220,8 @@ def catalogue(path, bank, launch, initial):
                                       "/learn": topic.description}[path]).classes("action-text")
                         icon("chevron_right")
             if home:
-                _detail(current, launch)
+                deliberate = current == selected
+                _detail(current, launch, units, progress if deliberate else {}, checks if deliberate else {})
     results()
 
 
@@ -187,28 +260,42 @@ def scheduled(bank, history, clock, begin, pending):
         for family, (method, both) in scores.items():
             outcome = "Both independent" if both else "Method independent" if method else "Method needed help"
             ui.label(f"{TOPICS[family].title} · {outcome}").classes("note")
-    ui.label("Only the first unseen, due transfer in each topic counts. Opening its lesson or "
-             "linked quiz puts this check off for at least 24 hours.").classes("note")
+    ui.label("Only the first unseen, due transfer in a topic counts. Related guidance delays a "
+             "pending check by at least 24 hours. Once you start it, abandoning it or opening "
+             "related guidance permanently removes that check from the counts.").classes("note")
 
 
 def follow_up(session, bank, history, now, another, launch):
     if session.quick:
         family, role = session.attempt.item_id.split(".")
-        alternate = "drill" if role == "bridge" else "bridge"
+        issue = next((p for p, s in session.attempt.stages.items() if s.result != "independent"), None)
+        target = "drill" if issue == "work" else "bridge"
+        if not issue and choose(bank, history, Session(None, 10), now):
+            ui.label("Try choosing a method in a fresh situation without a topic hint.")
+            label, action = "Mixed session", partial(ui.navigate.to, "/session")
+        elif issue and target == role:
+            ui.label("Review the example before trying this step again.")
+            label, action = "Review lesson", partial(ui.navigate.to, f"/learn/{family}")
+        else:
+            if not issue:
+                target = "drill" if role == "bridge" else "bridge"
+            ui.label("Work through the calculation on paper." if target == "drill" else
+                     "Test what your answer means when the assumptions change.")
+            label = "Paper trainer" if target == "drill" else "Concepts"
+            action = partial(launch, family, target)
         with ui.row().classes("actions"):
-            ui.button("Try again", on_click=partial(launch, family, role)).props("unelevated no-caps")
-            ui.button("Paper trainer" if alternate == "drill" else "Concepts",
-                      on_click=partial(launch, family, alternate)).props("outline no-caps")
-            ui.link("Review lesson", f"/learn/{family}")
+            ui.button(label, on_click=action).props("unelevated no-caps")
+            ui.button("Try again", on_click=partial(launch, family, role)).props("outline no-caps")
+            ui.link("Back to topic", f"/?topic={family}")
     else:
+        ui.label(scheduled_advice(bank, history, session, now))
         if choose(bank, history, session, now):
             ui.button("Next exercise", on_click=another).props("no-caps unelevated")
         else:
             ui.label("Session complete. No more questions fit this session.")
-        _next_review(bank, history, session.area, now)
 
 
-def lesson(key, launch, store):
+def lesson(key, launch, store, units, target, viewed):
     note = LESSONS[key]
     with ui.element("article").classes("sheet lesson"):
         ui.link("All lessons", "/learn")
@@ -239,6 +326,7 @@ def lesson(key, launch, store):
                             if i == selected:
                                 button.classes("picked")
                 if selected is not None:
+                    viewed()
                     correct = selected == note.correct
                     store.check_lesson(key, correct)
                     saved.set_text("Check passed" if store.lesson_checks()[key] else "Review this check")
@@ -249,7 +337,18 @@ def lesson(key, launch, store):
                         render_lab(key)
                     ui.button("Try again", on_click=lambda: quiz.refresh(None)).props("flat no-caps")
             quiz()
+        session = store.resume()
+        pending = session and session.attempt.screen != "finished"
+        if target:
+            application(target, key, units, launch, pending)
         ui.html("Practise this topic", tag="h2")
+        if pending:
+            ui.link("Resume your exercise", "/practice")
+            return
         _action("Concepts", TOPICS[key].concept, "lightbulb", "3 min", partial(launch, key, "bridge"))
         _action("Paper trainer", TOPICS[key].drill, "edit", "2 min", partial(launch, key, "drill"))
-        ui.link("Related quiz", f"/quizzes/{RELATED[key]}").classes("other-lessons")
+        with ui.row().classes("actions other-lessons"):
+            ui.link("Related quiz", step_url(RELATED[key], key)).props("aria-describedby=related-title")
+            ui.label(units[RELATED[key]].title).classes("note").props("id=related-title")
+        if not target:
+            ui.link("Back to topic", f"/?topic={key}").classes("other-lessons")

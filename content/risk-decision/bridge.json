@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "risk-decision.bridge",
+  "family": "risk-decision",
+  "role": "bridge",
+  "revision": 1,
+  "area": "machine-learning",
+  "skills": ["probability", "reasoning"],
+  "mode": "model",
+  "minutes": 3,
+  "scenario": "A help desk can send a message to the express or routine queue. For messages like this one the chance of urgency is 30%. Sending a routine message to express wastes 3 minutes. Sending an urgent message to routine wastes 9 minutes. Correct routing wastes no time. A supervisor wants to minimise average time lost per message and accepts either route in a tie.",
+  "method_terms": ["expected cost", "threshold"],
+  "steps": [
+    {
+      "phase": "work",
+      "ask": "The supervisor favours the more accurate route. Would switching to the other route save time? Find the average saving per message.",
+      "hints": [
+        "Which route correctly handles more of these messages?",
+        "Picture three urgent messages and seven routine ones. How much time would each queue waste across all ten?"
+      ],
+      "reference": "Routine is correct 70% of the time but loses $0.3\\cdot9=2.7$ minutes per message. Express is correct only 30% of the time and loses $0.7\\cdot3=2.1$ minutes. Switching to express saves $2.7-2.1=0.6$ minutes per message because the extra mistakes are less costly.",
+      "criteria": ["Identify routine as more accurate and express as faster on average.", "Show the saving with probabilities or the total time saved divided by the number of messages."],
+      "pitfall": "The six minutes saved across ten messages are spread over all ten, including the correctly routed ones.",
+      "numeric": {"label": "Average minutes saved per message", "expected": 0.6, "atol": 0}
+    },
+    {
+      "phase": "meaning",
+      "ask": "Suppose either mistake now wastes 3 minutes. Would choosing the more accurate route work for every urgency probability?",
+      "hints": [
+        "Which part of the calculation now has the same value for both routes?",
+        "If a route makes five mistakes in a batch, do you need their types to find the total time lost?"
+      ],
+      "reference": "Yes. Average time lost is three times the error rate. More accuracy means fewer errors and less wasted time. Here routine wins with 0.9 minutes against 2.1 for express. At 50% urgency both routes lose 1.5 minutes.",
+      "criteria": ["Explain why equal positive costs make time proportional to the error rate for either route.", "Allow either route when both are equally accurate."],
+      "pitfall": "Checking only the 30% example cannot show that the rule works at every probability."
+    }
+  ],
+  "sources": [
+    {"locator": "Elkan, The Foundations of Cost-Sensitive Learning, §1", "skill": "Separate classification accuracy from average cost."}
+  ],
+  "verification": "Three urgent and seven routine messages cost 27 minutes in routine versus 21 in express. At 3 minutes per error the totals are 9 and 21. For n messages with k urgent the totals become 3k and 3(n-k), equal at k=n/2."
+}

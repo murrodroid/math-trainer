@@ -10,10 +10,10 @@ def test_release_coverage():
     bank = load_bank(Path("content"))
     assert not validate_bank(bank, release=True)
     scheduled = [item for item in bank.values() if item.family in AREAS]
-    assert len(AREAS) == 6 and len(scheduled) == 30
+    assert len(AREAS) == 7 and len(scheduled) == 35
     assert {item.id for item in scheduled} == {f"{f}.{r}" for f in AREAS for r in get_args(Role)}
     assert Counter(item.area for item in scheduled) == {
-        "machine-learning": 10, "mlsp": 10, "dynamical-systems": 10,
+        "machine-learning": 15, "mlsp": 10, "dynamical-systems": 10,
     }
     assert {item.mode for item in scheduled} == set(get_args(Mode))
     assert {item.id: item.lab for item in scheduled if item.lab} == LABS
@@ -25,7 +25,7 @@ def test_guided_topics():
 
     bank = load_bank(Path("content"))
     assert set(TOPICS) == AREAS.keys() | SUPPLEMENTAL.keys()
-    assert len(bank) == 48
+    assert len(bank) == 53
     for key in TOPICS:
         assert bank[f"{key}.bridge"].role == "bridge"
         assert bank[f"{key}.drill"].role == "drill"

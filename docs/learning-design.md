@@ -10,6 +10,8 @@ Start from a topic on **Home**. Choose **Learn** for a worked example with a que
 
 Choose **Mixed session** for unlabelled challenges. It offers **Start 10 minutes**, alternatives of 5 and 20 minutes, and an optional area filter. The default mixes all three [application areas](curriculum.md). Show one situation immediately after starting. No mandatory lecture, sign-in or topic selection.
 
+The Home reminder prioritises unfinished exercises, a mixed session with another available item, an unfinished quiz, a pending repair and a due review, in that order. Viewing a quiz title alone creates no checkpoint. Revealing options, opening help or acting on a question does. Mixed sessions offer unlabelled challenges even when a learner has never opened a topic. For guided work, use the [prerequisite routes](../math_trainer/paths.py) or skip straight to an application.
+
 On-demand practice opens a single drill or bridge even when no review is due. Some bridges include an experiment such as a phase portrait. Keep cases, contrasts and transfers in the scheduled path.
 
 For instance, an engineer needs to correct a sensor reading. They know some averages about the input and target. They have lost the original samples. Can they still build a predictor? The information available gives the mathematics a purpose.
@@ -23,7 +25,7 @@ Ask one question at a time. In a method-selection exercise, the learner sees a s
 | Work | What first line uses the information available? Carry it through. | Why that transformation helps, intermediate steps, conditions and a check |
 | Meaning | Predict the effect of one change. What decision would you make now? | A consequence, limit, counterexample or interactive check |
 
-A method name alone is insufficient. A justified derivation without the standard name can be fully correct. A learner who needs an algebra hint after proposing the right method keeps credit for that decision.
+Before either comparison, write the first mathematical step and explain why it applies. A method name alone is insufficient. A justified derivation without the standard name can be fully correct. A learner who needs an algebra hint after proposing the right method keeps credit for that decision.
 
 ## Paper and browser
 
@@ -39,9 +41,9 @@ No model grades free text in the first release. Only the current prompt and perm
 
 ## Guided learning
 
-Reveal a lesson’s feedback after a choice and let the learner try again. A demonstration appears after the learner has made a prediction. In the quiz library, read the idea and optionally open a worked example. Write a reason before revealing the choices. Each wrong option has its own hint. Each calculation uses an exact decimal check or the displayed rounding instruction. Explain the solution after success or an explicit comparison. The learner can retry a quiz or follow a related skill.
+Reveal a lesson’s feedback after a choice and let the learner try again. A demonstration appears after the learner has made a prediction. In a quiz, try the question before requesting the principle or worked example. Opening either records help for this run, even after restarting the app. A new run resets that flag. Write a reason before revealing the choices. Each wrong option has its own hint. Each calculation uses an exact decimal check or the displayed rounding instruction. Explain the solution after success or an explicit comparison. The learner can retry a quiz or follow a related skill.
 
-Report first-try accuracy among questions with a valid submission. Separate corrected answers, misses and paper-only comparisons. Blank and malformed values count as no submission. Comparing on paper after a wrong submission preserves the miss. Save each accepted action immediately. Keep quiz outcomes, the current question and whether a previous try failed. Save the outcome before showing its explanation. Retrying preserves the previous completed result. Track whether a lesson check has been attempted and passed. Always require a fresh prediction before revealing a lesson demonstration. Discard typed answers, selected options and scratchpad text when leaving. These checks are guided practice and provide no delayed credit.
+Report first-try accuracy among questions with a valid submission. The count includes correct answers after opening help, with the help flag shown separately. Separate corrected answers, misses and paper-only comparisons. Blank and malformed values count as no submission. Comparing on paper after a wrong submission preserves the miss. Save each accepted action immediately. Keep quiz outcomes, the current question and whether a previous try failed. Save the outcome before showing its explanation. Retrying preserves the previous completed result. Track whether a lesson check has been attempted and passed. Always require a fresh prediction before revealing a lesson demonstration. Discard typed answers, selected options and scratchpad text when leaving. These checks are guided practice and provide no delayed credit.
 
 ## Evidence and feedback
 
@@ -55,6 +57,8 @@ Record the result of each applicable stage. Keep the original result across retr
 
 A revealed answer before committing counts as a pass. A failed numeric check caps that stage at assisted. After an incorrect check, revealing without a correct retry gives missed. Record whether each result came from self-review or a numeric check. Numeric success still requires self-review of any reasoning criteria. Use the weaker result. An abandoned exercise is unfinished, with no fabricated grade.
 
+After guided work, practise a calculation for a Work difficulty or a scenario for a Meaning difficulty. If the learner just tried that activity, offer the lesson. After a clean attempt, suggest an available mixed session. A scheduled summary uses the actual schedule to explain when to return.
+
 The summary shows **Goal**, **Method**, **Work** and **Meaning** separately, reports the earliest difficulty and describes the next practice. Omit inapplicable stages. A guided calculation never proves independent method choice.
 
 ## Review and session selection
@@ -63,7 +67,7 @@ Use the [five roles](curriculum.md) per family. These intervals are initial prod
 
 - Begin a new family with `case`. Cycle through `case → contrast → transfer → case`. Schedule the next one after 1, 3 and 7 days respectively, measured from the preceding completion in UTC. One day means 24 hours.
 - If any stage of a case, contrast or transfer needed help, schedule a short repair for the next session. Pick `drill` for a first difficulty in work and `bridge` for goal, method or meaning. After one completed repair, keep the next scheduled challenge and allow at least 24 hours after the repair. A repair never advances the cycle or earns transfer credit.
-- An on-demand drill or bridge can satisfy a matching repair. Keep at least 24 hours between a reserved transfer and the latest drill, bridge, lesson or directly related quiz in that family. The [topic mapping](../math_trainer/topics.py) declares related quizzes and additional overlaps. The app stores only the latest time a mapped lesson or quiz was opened while a transfer was pending. Reading during the transfer rules out credit. Other study outside these links is unobserved.
+- An on-demand drill or bridge can satisfy a matching repair. Keep at least 24 hours between a reserved transfer and the latest drill, bridge, lesson or directly related quiz in that family. The [topic mapping](../math_trainer/topics.py) declares related quizzes and additional overlaps. While a transfer is pending, the app keeps the latest time you opened or used a mapped lesson or quiz, including help in an existing tab. Reading during the transfer rules out credit. Other study outside these links is unobserved.
 - At each selection, restrict to the chosen area, remaining minutes and families unused in this session. Prefer outstanding repairs, then due challenges, then unseen families. Break ties by oldest due time, then stable family ID. Never show a transfer early. If nothing fits, offer a clean finish and the next due time when known.
 - Minutes are estimates. Deduct an item’s planned minutes once, on completion. Never cut off a proof on a timer. Resume an unfinished attempt before choosing a new one, or let the learner abandon it and end the session. Keep revealed material and hint use recorded on resume.
 
@@ -71,9 +75,8 @@ Use the [five roles](curriculum.md) per family. These intervals are initial prod
 
 Show raw counts with denominators. For each family, reserve its first `transfer` for a delayed check. Count the first completed attempt only if the exercise had no earlier exposure and it was due. A resumed attempt is the same exposure. A prior abandoned attempt disqualifies that item from this measure. Keep ordinary practice available afterwards.
 
-Report **independent method choices** on those checks, and separately how many had both independent goal and method. Count assisted and missed checks in the denominator. No eligible attempts means **No delayed checks yet**. With six families, display the individual cases alongside counts. This small pilot can reveal patterns, but cannot establish long-term mastery.
-
+Report **independent method choices** on those checks, and separately how many had both independent goal and method. Count assisted and missed checks in the denominator. No eligible attempts means **No delayed checks yet**. With seven families, display the individual cases alongside counts. This small pilot can reveal patterns, but cannot establish long-term mastery.
 
 ## Closing and returning
 
-Press Ctrl+C once in the launching terminal. The local server shuts down normally. An interrupt leaves the active exercise resumable. Choosing End session explicitly ends it. The [launch and backup instructions](../README.md#progress-and-privacy) explain the database location and how to keep learners separate.
+Press Ctrl+C once in the launching terminal. The local server shuts down normally. An interrupt leaves the active exercise resumable. End session asks for confirmation before abandoning an unfinished scheduled exercise. Cancel to leave its evidence intact. Abandoning a first transfer or viewing mapped guidance while it is open permanently excludes that check. Saving and resuming alone preserves eligibility. The [launch and backup instructions](../README.md#progress-and-privacy) explain the database location and how to keep learners separate.

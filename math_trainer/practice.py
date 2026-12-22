@@ -105,7 +105,10 @@ def advance(item: Item, attempt: Attempt, event: Event) -> Attempt:
 
 
 def _comparison(step: Step) -> dict:
-    return dict(reference=step.reference, criteria=step.criteria.copy(), pitfall=step.pitfall)
+    criteria = step.criteria.copy()
+    if step.phase == "method":
+        criteria.append("State a valid first step and explain why it applies to these givens.")
+    return dict(reference=step.reference, criteria=criteria, pitfall=step.pitfall)
 
 
 def learner_view(item: Item, attempt: Attempt) -> dict:
@@ -123,6 +126,8 @@ def learner_view(item: Item, attempt: Attempt) -> dict:
 
     stage = attempt.stages[step.phase]
     view = dict(screen=attempt.screen, scenario=item.scenario, phase=step.phase, ask=step.ask)
+    if step.phase == "method" and attempt.screen != "review":
+        view["first_step"] = "Write your first mathematical step and explain why it fits."
     view["earlier"] = [
         dict(phase=s.phase, result=attempt.stages[s.phase].result, **_comparison(s))
         for s in item.steps if attempt.stages[s.phase].result

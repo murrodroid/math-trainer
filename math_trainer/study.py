@@ -17,37 +17,55 @@ GROUPS = {
 # Follow a mathematical dependency even when the next example changes application.
 ROUTES = {
     "Discrete maths and proof": (
-        "quantifiers", "counterexamples", "functions-and-sets", "induction", "pigeonhole",
-        "overlap", "relations", "congruences", "polynomial-division", "graph-walks"),
+        "logic-tables", "quantifiers", "counterexamples", "functions-and-sets", "infinite-lists",
+        "induction", "recursive-trees", "relations"),
+    "Discrete maths and counting": (
+        "pigeonhole", "counting-identities", "overlap", "adjacency", "graph-walks"),
+    "Divisibility and polynomials": (
+        "euclid", "congruences", "polynomial-division", "polynomial-gcd"),
     "Linear algebra and fitting": (
-        "elimination", "basis-change", "adjoints", "orthogonal-fit", "matrix-structure",
-        "spectrum", "spectral-bounds", "svd", "polar-factors"),
+        "elimination", "determinants", "rank-nullity", "basis-change", "polynomial-bases",
+        "orthogonal-fit", "metric-fit", "minimum-norm", "svd"),
+    "Linear algebra and matrix structure": (
+        "matrix-norms", "adjoints", "matrix-structure", "spectrum", "normal-matrices",
+        "spectral-bounds", "cholesky", "polar-factors", "block-products"),
     "Calculus and optimisation": (
-        "limits", "chain-rule", "shared-gradients", "taylor-error", "curvature"),
-    "Integration and vector fields": ("change-of-variables", "fields"),
+        "limits", "level-sets", "chain-rule", "shared-gradients", "taylor-error", "curvature",
+        "flat-extrema", "penalty-step"),
+    "Integration and vector fields": ("change-of-variables", "fields", "potential-work"),
     "Differential equations and control": (
-        "ode-modes", "sampled-feedback", "pid-control", "control-effort", "local-linearisation"),
+        "ode-modes", "oscillators", "jordan-chains", "sampled-feedback", "pid-control",
+        "control-effort", "local-linearisation"),
     "Probability and counting": (
-        "event-dependence", "finite-sampling", "count-models", "waiting-times", "order-statistics"),
+        "outcome-mass", "event-dependence", "finite-sampling", "count-models", "success-counts",
+        "rare-counts", "waiting-times", "hazard", "order-statistics"),
+    "Distributions and transformations": (
+        "normal-scores", "transformed-variables", "sums-of-variables", "ratios", "gaussian-radius"),
     "Expectations and uncertainty": (
-        "transformed-variables", "sums-of-variables", "gaussian-radius", "conditional-means",
-        "sums-and-variation", "averages-and-approximation", "tail-bounds", "covariance-and-prediction"),
+        "conditional-means", "sums-and-variation", "averages-and-approximation", "shared-noise",
+        "tail-bounds", "covariance-and-prediction", "gaussian-conditioning"),
+    "Machine learning and data preparation": (
+        "prediction-time", "data-audit", "array-axes", "line-fit", "likelihood-and-loss",
+        "naive-bayes", "softmax", "network-output"),
     "Machine learning and evaluation": (
-        "likelihood-and-loss", "naive-bayes", "softmax", "validation-design", "paired-errors",
-        "decision-costs", "ranking-and-calibration", "distance-and-features", "tree-splits",
-        "regularisation", "ensembles-and-variance"),
-    "Unsupervised learning": ("clusters-and-mixtures", "density-and-alerts"),
+        "validation-design", "learning-curves", "paired-errors", "decision-costs",
+        "ranking-and-calibration", "distance-and-features", "tree-splits", "regularisation",
+        "ensembles-and-variance"),
+    "Unsupervised learning": (
+        "cluster-starts", "clusters-and-mixtures", "mixture-update", "density-and-alerts"),
     "Signals and sampling": (
-        "complex-roots", "fourier-modes", "fourier-bins", "frequency-filtering",
+        "complex-roots", "fourier-modes", "fourier-bins", "fft-scaling", "frequency-filtering",
         "filter-before-decimating", "spectrograms"),
     "Image processing": (
-        "image-distance", "convolution-or-correlation", "shared-kernels", "stride-and-pooling"),
+        "image-histograms", "image-distance", "convolution-or-correlation", "shared-kernels",
+        "stride-and-pooling"),
     "Text representations and attention": (
-        "word-representations", "latent-semantics", "relative-embeddings", "attention-mask"),
+        "sequence-counts", "word-representations", "latent-semantics", "relative-embeddings",
+        "embedding-transfer", "attention-mask", "attention-heads", "transformer-context"),
     "Planning and reinforcement learning": (
-        "state-and-horizon", "value-and-policy-iteration", "exploring-actions",
+        "state-and-horizon", "policy-returns", "value-and-policy-iteration", "exploring-actions",
         "returns-and-bootstraps", "on-and-off-policy", "multistep-returns", "shared-features",
-        "eligibility-traces", "replay-targets"),
+        "eligibility-traces", "model-replay", "replay-targets"),
 }
 SUBJECT = {key: title for title, route in ROUTES.items() for key in route}
 NEXT = {a: b for route in ROUTES.values() for a, b in zip(route, route[1:])}
@@ -93,6 +111,10 @@ class Unit(Record):
     idea: Text
     example: Text
     questions: list[Question] = Field(min_length=3, max_length=3)
+
+    def matches(self, query: str, group: str) -> bool:
+        keywords = (self.id.replace("-", " "), self.title, self.idea, SUBJECT[self.id], GROUPS[group])
+        return query.strip().casefold() in " ".join(keywords).casefold()
 
     @model_validator(mode="after")
     def check_format(self):

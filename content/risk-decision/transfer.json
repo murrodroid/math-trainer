@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "id": "risk-decision.transfer",
+  "family": "risk-decision",
+  "role": "transfer",
+  "revision": 1,
+  "area": "machine-learning",
+  "skills": ["probability", "optimisation"],
+  "mode": "model",
+  "minutes": 5,
+  "scenario": "A theatre must book a 40-seat room or a 60-seat hall today. Given advance sales, the final audience will be 36, 40, 43, 45, 50, 51, 56 or 57 people, all equally likely. The base fee is the same. If more than 40 attend in the room, opening an overflow space adds 4 credits in total. If 40 or fewer attend in the hall, a subsidy expires and adds 18 credits. No other charges apply. Across many such shows the theatre wants to spend as little as possible on these charges. Either venue is fine in a tie.",
+  "method_terms": ["expected cost", "expected loss", "conditional risk", "Bayes", "threshold", "cutoff"],
+  "steps": [
+    {
+      "phase": "goal",
+      "ask": "What quantity should guide today’s booking? Explain what belongs in it.",
+      "hints": [
+        "Which part of the bill stays the same in both venues?",
+        "Would counting the shows with any surcharge capture what the theatre pays?"
+      ],
+      "reference": "Minimise the mean extra credits per show given today’s sales. The base fee adds the same amount to both bills and cannot change the choice. Counting charges alone ignores their sizes.",
+      "criteria": ["Measure average credits for each venue using the given forecast.", "Include both possible charges in the comparison. Keeping the common base fee on both sides also works."],
+      "pitfall": "The venue that fits the most likely range of attendance can still lead to a larger average bill."
+    },
+    {
+      "phase": "method",
+      "ask": "How can you use the list of possible audiences to compare the bookings?",
+      "hints": [
+        "What happens to the bill if exactly 40 people come?",
+        "Which audience sizes have identical consequences for either booking?"
+      ],
+      "reference": "Start a row for each audience size with the extra fee in each venue. The eight possibilities have equal weight given current sales, so compare the two column totals or their averages. Equivalently, group by whether attendance exceeds 40, then compare conditional costs or derive a threshold for that event.",
+      "criteria": ["Show how to assign a fee to a forecast outcome or group the outcomes by the fee they trigger.", "Justify a comparison using the equal chances and the need to book before attendance is known."],
+      "pitfall": "Applying each fee rule to the average audience hides which shows actually incur it."
+    },
+    {
+      "phase": "work",
+      "ask": "Which venue would you book, and what is its average surcharge in credits per show?",
+      "hints": [
+        "How many audience sizes trigger each charge?",
+        "Total the extra fees across the eight possibilities for each venue, then divide by eight."
+      ],
+      "reference": "Six outcomes exceed 40, so the room costs $6\\cdot4/8=3$ extra credits per show. The hall loses its subsidy at 36 and 40, costing $2\\cdot18/8=4.5$ on average. Book the room. Equivalently, the hall wins only when the chance of overflow exceeds $18/(18+4)=9/11$, above the forecast $6/8$.",
+      "criteria": ["Count 40 with the smaller audiences and use flat fees per show.", "Justify the room by comparing charges or using the equivalent cutoff. Obtain 3 extra credits per show."],
+      "pitfall": "Multiplying the overflow fee by the number of extra guests turns a flat fee into a per-person charge.",
+      "numeric": {"label": "Minimum average surcharge in credits per show", "expected": 3, "atol": 0}
+    },
+    {
+      "phase": "meaning",
+      "ask": "The forecast replaces 40 with 41 and keeps the eight possibilities equally likely. Does that one extra guest change your booking?",
+      "hints": [
+        "What happens to each bill in the revised outcome?",
+        "Update the two totals for eight shows. Which fee disappears, and which appears?"
+      ],
+      "reference": "Yes. The changed outcome adds 4 credits to the room total and removes 18 from the hall total. The averages become $28/8=3.5$ for the room and $18/8=2.25$ for the hall. Book the hall.",
+      "criteria": ["Explain why moving past 40 changes the costs in both venues.", "Justify switching to the hall by a fresh comparison or by showing that $7/8$ exceeds $9/11$."],
+      "pitfall": "The average audience changes by only one eighth of a guest, but one entire show changes fee categories."
+    }
+  ],
+  "sources": [
+    {"locator": "Elkan, The Foundations of Cost-Sensitive Learning, §1", "skill": "Group outcomes by the costs of actions chosen before the outcome is known."}
+  ],
+  "verification": "Relative to the room, the hall costs an extra 18 credits at 36 and 40 and saves 4 in each of six other outcomes. Its net excess is 12 across eight shows. Replacing 40 with 41 lowers the excess by 22 to a saving of 10 across eight shows."
+}

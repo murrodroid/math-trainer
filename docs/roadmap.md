@@ -1,12 +1,12 @@
 # Roadmap
 
-The [initial plan](superpowers/plans/2026-12-18-initial-app.md) covers a single local learner, explicit self-review, numerical checks, short sessions, three experiments and 30 scheduled exercises. The [study hub](superpowers/plans/2026-12-22-study-hub.md) adds topic-first navigation, 18 guided exercises, lessons, demonstrations and short quizzes. Compare the [playable curriculum](curriculum.md) with the broader [knowledge map](knowledge-map.md) when choosing the next set of independent problems. The following two-week pilot and longer-term ideas remain open.
+The [initial plan](superpowers/plans/2026-12-18-initial-app.md) covers a single local learner, explicit self-review, numerical checks, short sessions, three experiments and 30 scheduled exercises. The [study hub](superpowers/plans/2026-12-22-study-hub.md) adds topic-first navigation, 18 guided exercises, lessons, demonstrations and short quizzes. The [learning flow plan](superpowers/plans/2026-12-22-learning-flow.md) adds a seventh scheduled family, Decision costs, plus guided routes and recommendations. Compare the [playable curriculum](curriculum.md) with the broader [knowledge map](knowledge-map.md) when choosing the next set of independent problems. The following two-week pilot and longer-term ideas remain open.
 
 ## First decision after the pilot
 
 For two weeks, use the app alongside ordinary problem solving. Keep a few genuinely new, unlabelled problems outside regular practice. For each, record whether the learner could state the goal, select a method with a reason, write a first step and interpret the result before consulting a reference.
 
-Compare those observations with the [delayed checks](learning-design.md#how-to-measure-progress). Look at missed stages and explanations alongside raw counts. Six families provide limited evidence. Do not equate time spent, a long streak or familiarity with one question with transfer.
+Compare those observations with the [delayed checks](learning-design.md#how-to-measure-progress). Look at missed stages and explanations alongside raw counts. Seven families provide limited evidence. Do not equate time spent, a long streak or familiarity with one question with transfer.
 
 | Observed difficulty | Next change to try | How to evaluate it |
 | --- | --- | --- |

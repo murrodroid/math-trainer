@@ -36,6 +36,10 @@ def test_playable_index():
     curriculum = Path("docs/curriculum.md").read_text()
     ids = re.findall(r"127\.0\.0\.1:8080/quizzes/([\w-]+)", curriculum)
     assert ids == [key for path in ROUTES.values() for key in path]
+    audit = Path("docs/curriculum-audit.md").read_text()
+    additions = re.findall(r"\[([\w-]+)\]\(http://127\.0\.0\.1:8080/quizzes/([\w-]+)\)", audit)
+    assert len(additions) == len(set(additions)) == 46
+    assert all(label == key and key in ids for label, key in additions)
     for group in load_units(Path("study")).values():
         for unit in group:
             assert f"[{unit.title}](http://127.0.0.1:8080/quizzes/{unit.id})" in curriculum

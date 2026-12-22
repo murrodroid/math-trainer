@@ -4,9 +4,9 @@ This is the contract for the initial implementation. See [the full example](exam
 
 ## Files and identity
 
-Store each reviewed item in `content/<family>/<role>.json`, UTF-8, one JSON object. The first six family IDs are listed in the [curriculum](curriculum.md). Identify the exercise by `<family>.<role>`. Use the same ID when fixing a typo. Increment `revision` for any published content change. A different reasoning task deserves a new family or a new ID scheme agreed in this document. Do not silently reuse a progress record for different maths.
+Store each reviewed item in `content/<family>/<role>.json`, UTF-8, one JSON object. The scheduled family IDs are listed in the [curriculum](curriculum.md). Identify the exercise by `<family>.<role>`. Use the same ID when fixing a typo. Increment `revision` for any published content change. A different reasoning task deserves a new family or a new ID scheme agreed in this document. Do not silently reuse a progress record for different maths.
 
-Six scheduled families have five exercises each. Nine additional topics have a drill and a bridge each. Development checks accept incomplete coverage. Release checks enforce all 48 slots, the three prediction labs and the quiz paths.
+Seven scheduled families have five exercises each. Nine additional topics have a drill and a bridge each. Development checks accept incomplete coverage. Release checks enforce all 53 slots, the three prediction labs and the quiz paths.
 
 | Key | Type | Constraints |
 | --- | --- | --- |

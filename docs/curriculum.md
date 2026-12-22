@@ -1,6 +1,6 @@
 # Playable curriculum
 
-[Home](http://127.0.0.1:8080/) offers 15 topics. Each has a lesson, a check with feedback, a concept scenario and a paper drill. The bank has **48 staged exercises**. Six families fill all 30 scheduled slots, including the 12 drills and bridges you can repeat on demand. Nine more topics contribute 18 guided exercises.
+[Home](http://127.0.0.1:8080/) offers 16 topics. Each has a lesson, a check with feedback, a concept scenario and a paper drill. The bank has **53 staged exercises**. Seven families fill all 35 scheduled slots, including the 14 drills and bridges you can repeat on demand. Nine more topics contribute 18 guided exercises.
 
 The [quiz paths](#quiz-paths) cover additional skills. The [knowledge map](knowledge-map.md) includes source notes, teaching recommendations and possible extensions. Course numbers identify readings. Discrete maths is taught from the beginning as a prerequisite.
 
@@ -14,7 +14,7 @@ An **area** is where the problem arises. A **skill** is the maths used. A **fami
 | `mlsp` | Machine Learning for Signal Processing | Which signal is observed, which is desired and what can be learned from the available statistics or samples? |
 | `dynamical-systems` | Dynamical Systems | Which trajectories matter? What determines their stability? When does a local argument apply? |
 
-The scheduled bank includes ten exercises per area. Give each exercise one primary area for session selection and one or more skill tags from `linear-algebra`, `matrix-calculus`, `probability`, `optimisation`, `dynamics`, `reasoning` and `discrete-maths`. A shared tag can connect several areas. For instance, a covariance matrix can describe the cost of a prediction error, the spread in a projected direction or the curvature of a quadratic loss.
+The scheduled bank includes 15 Machine Learning exercises, 10 in signal processing and 10 in dynamical systems. Give each exercise one primary area for session selection and one or more skill tags from `linear-algebra`, `matrix-calculus`, `probability`, `optimisation`, `dynamics`, `reasoning` and `discrete-maths`. A shared tag can connect several areas. For instance, a covariance matrix can describe the cost of a prediction error, the spread in a projected direction or the curvature of a quadratic loss.
 
 Use one primary mode from `model`, `derive`, `calculate`, `prove` and `explore`. Method selection is a stage across modes. Selecting a mode or area should never identify the intended answer.
 
@@ -30,7 +30,7 @@ Use one primary mode from `model`, `derive`, `calculate`, `prove` and `explore`.
 
 The [review rules](learning-design.md#review-and-session-selection) reserve the last two challenges for later sessions. Drills and bridges may name methods and are also available through Paper trainer and Concepts. For a bridge, the work can be an argument about why a method fits. Keep the answer to the later transfer hidden.
 
-## The 30 slots
+## The 35 scheduled slots
 
 Each row specifies five distinct original problems. These are author notes, never learner-facing titles.
 
@@ -42,12 +42,13 @@ Each row specifies five distinct original problems. These are author notes, neve
 | `invariance` · Dynamical Systems | Test whether a proposed curve can contain a trajectory | Differentiate a graph along a vector field | Explain tangency versus a vanishing component | Construct a counterexample after changing one component of the field | Prove or disprove preservation of a constraint in a two-species model |
 | `regression` · Machine Learning | Fit a linear model when measurements have unequal known variances | Differentiate a quadratic loss with fixed symmetric weights | Predict overshoot on a weighted loss | Replace unequal independent errors by correlated noise | Decide how to combine sensor readings in a new regression design and justify the loss |
 | `projection` · Machine Learning | Compress centred embeddings to one coordinate while retaining maximum variance | Compute the variance along a unit vector | Predict the effect of rotating the direction on a two-dimensional cloud | Introduce unequal feature units and state which metric matters | Find a one-dimensional representation for a new feature space under a length constraint |
+| `risk-decision` · Machine Learning | Act on a scan when a mistake has unequal consequences | Find a cutoff for merging records | Compare accuracy with time saved | Change one recovery cost at fixed probability and check the tie | Choose a room using a list of possible booking counts |
 
-The six families cover all five modes. Invariance asks for a proof or counterexample. The solution criteria allow both a gap equation and a construction using uniqueness.
+The seven families cover all five modes. Invariance asks for a proof or counterexample. The solution criteria allow both a gap equation and a construction using uniqueness.
 
 ## Experiments embedded in the bank
 
-These count toward the 30. Each uses `explore` mode and the meaning stage of a bridge. Start with a prediction. Reveal a numerical readout and a visual. Ask for the condition that changed the outcome.
+These count toward the 35. Each uses `explore` mode and the meaning stage of a bridge. Start with a prediction. Reveal a numerical readout and a visual. Ask for the condition that changed the outcome.
 
 | Bridge and lab ID | Interaction | Mathematical check |
 | --- | --- | --- |
@@ -77,49 +78,80 @@ Five lessons add a demonstration after the learner answers. Trace two gradient c
 
 ## Quiz paths
 
-The [quiz library](http://127.0.0.1:8080/quizzes) offers 80 short lessons and 240 questions. Each quiz has a worked example, two reasoning questions with a choice of answers and a checked calculation. The paths below list the current quizzes in suggested order. Graph walks lead into state and horizon as a step from counting to decision-making.
+The [quiz library](http://127.0.0.1:8080/quizzes) offers 126 quizzes with 378 questions. Each quiz has a worked example, two reasoning questions with a choice of answers and a checked calculation. The paths below list the current quizzes in suggested order. Graph walks lead into state and horizon as a step from counting to decision-making. See the [gap audit](curriculum-audit.md) for what the last 46 additions cover.
 
 ### Discrete maths and proof
 
+- [Which rows break a guarantee?](http://127.0.0.1:8080/quizzes/logic-tables)
 - [Who needs a guarantee?](http://127.0.0.1:8080/quizzes/quantifiers)
 - [Test a claim with a counterexample](http://127.0.0.1:8080/quizzes/counterexamples)
 - [Can every record be recovered?](http://127.0.0.1:8080/quizzes/functions-and-sets)
+- [When do two infinite sets have the same size?](http://127.0.0.1:8080/quizzes/infinite-lists)
 - [Prove an update keeps working](http://127.0.0.1:8080/quizzes/induction)
-- [When must a state repeat?](http://127.0.0.1:8080/quizzes/pigeonhole)
-- [Count selections without duplicates](http://127.0.0.1:8080/quizzes/overlap)
+- [Prove a count for every tree](http://127.0.0.1:8080/quizzes/recursive-trees)
 - [Groups and partial orders](http://127.0.0.1:8080/quizzes/relations)
+
+### Discrete maths and counting
+
+- [When must a state repeat?](http://127.0.0.1:8080/quizzes/pigeonhole)
+- [Count subsets by splitting on a label](http://127.0.0.1:8080/quizzes/counting-identities)
+- [Count selections without duplicates](http://127.0.0.1:8080/quizzes/overlap)
+- [Read a directed graph from a matrix](http://127.0.0.1:8080/quizzes/adjacency)
+- [Walks and reachable endpoints](http://127.0.0.1:8080/quizzes/graph-walks)
+
+### Divisibility and polynomials
+
+- [Find a common interval by taking remainders](http://127.0.0.1:8080/quizzes/euclid)
 - [When do two schedules meet?](http://127.0.0.1:8080/quizzes/congruences)
 - [Divide a polynomial and track missing inputs](http://127.0.0.1:8080/quizzes/polynomial-division)
-- [Walks and reachable endpoints](http://127.0.0.1:8080/quizzes/graph-walks)
+- [Write a common polynomial factor as a combination](http://127.0.0.1:8080/quizzes/polynomial-gcd)
 
 ### Linear algebra and fitting
 
 - [Independent equations and the kernel](http://127.0.0.1:8080/quizzes/elimination)
+- [Read area and orientation from a determinant](http://127.0.0.1:8080/quizzes/determinants)
+- [Why do rank and nullity add up?](http://127.0.0.1:8080/quizzes/rank-nullity)
 - [Coordinates in a new basis](http://127.0.0.1:8080/quizzes/basis-change)
-- [Pass a sensitivity through a complex map](http://127.0.0.1:8080/quizzes/adjoints)
+- [Find coordinates of a polynomial](http://127.0.0.1:8080/quizzes/polynomial-bases)
 - [Project data and solve by QR](http://127.0.0.1:8080/quizzes/orthogonal-fit)
+- [How does reweighting change a projection?](http://127.0.0.1:8080/quizzes/metric-fit)
+- [Choose the shortest least-squares fit](http://127.0.0.1:8080/quizzes/minimum-norm)
+- [Singular values and lost information](http://127.0.0.1:8080/quizzes/svd)
+
+### Linear algebra and matrix structure
+
+- [Measure the worst amplification](http://127.0.0.1:8080/quizzes/matrix-norms)
+- [Pass a sensitivity through a complex map](http://127.0.0.1:8080/quizzes/adjoints)
 - [Use a reflector to clear a column](http://127.0.0.1:8080/quizzes/matrix-structure)
 - [When do eigenvectors give perpendicular axes?](http://127.0.0.1:8080/quizzes/spectrum)
+- [When does a complex matrix have an orthonormal eigenbasis?](http://127.0.0.1:8080/quizzes/normal-matrices)
 - [Bound eigenvalues with Gershgorin discs](http://127.0.0.1:8080/quizzes/spectral-bounds)
-- [Singular values and lost information](http://127.0.0.1:8080/quizzes/svd)
+- [Which factor reconstructs a positive definite matrix?](http://127.0.0.1:8080/quizzes/cholesky)
 - [Separate stretch from rotation or reflection](http://127.0.0.1:8080/quizzes/polar-factors)
+- [Combine separate channels or two grid directions](http://127.0.0.1:8080/quizzes/block-products)
 
 ### Calculus and optimisation
 
 - [When do directional limits miss a discontinuity?](http://127.0.0.1:8080/quizzes/limits)
+- [Which parts of a contour are allowed?](http://127.0.0.1:8080/quizzes/level-sets)
 - [Pass a change through a model](http://127.0.0.1:8080/quizzes/chain-rule)
 - [Backpropagation with a shared weight](http://127.0.0.1:8080/quizzes/shared-gradients)
 - [How accurate is a quadratic prediction?](http://127.0.0.1:8080/quizzes/taylor-error)
 - [Predict a loss and test a minimum](http://127.0.0.1:8080/quizzes/curvature)
+- [Classify a stationary point with a flat direction](http://127.0.0.1:8080/quizzes/flat-extrema)
+- [Switch from mean loss to sum with a fixed penalty](http://127.0.0.1:8080/quizzes/penalty-step)
 
 ### Integration and vector fields
 
 - [Integrate in a better coordinate system](http://127.0.0.1:8080/quizzes/change-of-variables)
 - [Work, exposure and direction](http://127.0.0.1:8080/quizzes/fields)
+- [When do endpoints determine work?](http://127.0.0.1:8080/quizzes/potential-work)
 
 ### Differential equations and control
 
 - [Decay, forcing and temporary growth](http://127.0.0.1:8080/quizzes/ode-modes)
+- [Turn a spring equation into a state model](http://127.0.0.1:8080/quizzes/oscillators)
+- [Predict motion with one missing eigenvector](http://127.0.0.1:8080/quizzes/jordan-chains)
 - [Check a controller’s time step](http://127.0.0.1:8080/quizzes/sampled-feedback)
 - [Read the three terms of a PID controller](http://127.0.0.1:8080/quizzes/pid-control)
 - [Balance tracking error and effort in LQR](http://127.0.0.1:8080/quizzes/control-effort)
@@ -127,29 +159,49 @@ The [quiz library](http://127.0.0.1:8080/quizzes) offers 80 short lessons and 24
 
 ### Probability and counting
 
+- [From individual outcomes to events](http://127.0.0.1:8080/quizzes/outcome-mass)
 - [What changes after a flag?](http://127.0.0.1:8080/quizzes/event-dependence)
 - [Sampling a finite batch](http://127.0.0.1:8080/quizzes/finite-sampling)
 - [Fixed trials or elapsed time?](http://127.0.0.1:8080/quizzes/count-models)
+- [Wait for the third success](http://127.0.0.1:8080/quizzes/success-counts)
+- [Compare approximations for rare counts](http://127.0.0.1:8080/quizzes/rare-counts)
 - [Waiting for the next arrival](http://127.0.0.1:8080/quizzes/waiting-times)
+- [Failure rates among survivors](http://127.0.0.1:8080/quizzes/hazard)
 - [When is the second result ready?](http://127.0.0.1:8080/quizzes/order-statistics)
+
+### Distributions and transformations
+
+- [Standardise an individual reading](http://127.0.0.1:8080/quizzes/normal-scores)
+- [Track events through a transformation](http://127.0.0.1:8080/quizzes/transformed-variables)
+- [The density of a total delay](http://127.0.0.1:8080/quizzes/sums-of-variables)
+- [What values can a ratio reach?](http://127.0.0.1:8080/quizzes/ratios)
+- [Circular and elliptical Gaussian errors](http://127.0.0.1:8080/quizzes/gaussian-radius)
 
 ### Expectations and uncertainty
 
-- [Track events through a transformation](http://127.0.0.1:8080/quizzes/transformed-variables)
-- [The density of a total delay](http://127.0.0.1:8080/quizzes/sums-of-variables)
-- [Circular and elliptical Gaussian errors](http://127.0.0.1:8080/quizzes/gaussian-radius)
 - [Read a slice of a joint density](http://127.0.0.1:8080/quizzes/conditional-means)
 - [Add means and track shared noise](http://127.0.0.1:8080/quizzes/sums-and-variation)
 - [How precise is an average?](http://127.0.0.1:8080/quizzes/averages-and-approximation)
+- [Which noise survives averaging?](http://127.0.0.1:8080/quizzes/shared-noise)
 - [A guarantee for the mean](http://127.0.0.1:8080/quizzes/tail-bounds)
 - [When sensors move together](http://127.0.0.1:8080/quizzes/covariance-and-prediction)
+- [Predict from a correlated Gaussian reading](http://127.0.0.1:8080/quizzes/gaussian-conditioning)
 
-### Machine learning and evaluation
+### Machine learning and data preparation
 
+- [Define the prediction before fitting](http://127.0.0.1:8080/quizzes/prediction-time)
+- [Inspect missing values, outliers and units](http://127.0.0.1:8080/quizzes/data-audit)
+- [Centre a feature table along the right axis](http://127.0.0.1:8080/quizzes/array-axes)
+- [Fit a slope and an intercept](http://127.0.0.1:8080/quizzes/line-fit)
 - [Choose a loss from the data model](http://127.0.0.1:8080/quizzes/likelihood-and-loss)
 - [When can you multiply the evidence?](http://127.0.0.1:8080/quizzes/naive-bayes)
 - [How one score affects every class](http://127.0.0.1:8080/quizzes/softmax)
+- [Choose a network output and trace a prediction](http://127.0.0.1:8080/quizzes/network-output)
+
+### Machine learning and evaluation
+
 - [Test on the right observations](http://127.0.0.1:8080/quizzes/validation-design)
+- [Choose a training epoch for new cameras](http://127.0.0.1:8080/quizzes/learning-curves)
 - [How uncertain is the change in loss?](http://127.0.0.1:8080/quizzes/paired-errors)
 - [Choose an alert threshold](http://127.0.0.1:8080/quizzes/decision-costs)
 - [Can a good ranking give poor probabilities?](http://127.0.0.1:8080/quizzes/ranking-and-calibration)
@@ -160,7 +212,9 @@ The [quiz library](http://127.0.0.1:8080/quizzes) offers 80 short lessons and 24
 
 ### Unsupervised learning
 
+- [Change the starting centres or the linkage](http://127.0.0.1:8080/quizzes/cluster-starts)
 - [Hard clusters and soft assignments](http://127.0.0.1:8080/quizzes/clusters-and-mixtures)
+- [Update a Gaussian mixture mean](http://127.0.0.1:8080/quizzes/mixture-update)
 - [From local density to anomaly alerts](http://127.0.0.1:8080/quizzes/density-and-alerts)
 
 ### Signals and sampling
@@ -168,12 +222,14 @@ The [quiz library](http://127.0.0.1:8080/quizzes) offers 80 short lessons and 24
 - [Rotations and complex roots](http://127.0.0.1:8080/quizzes/complex-roots)
 - [Fourier modes and circular shifts](http://127.0.0.1:8080/quizzes/fourier-modes)
 - [Read a spectrum and its phase](http://127.0.0.1:8080/quizzes/fourier-bins)
+- [Recover a tone’s amplitude from FFT bins](http://127.0.0.1:8080/quizzes/fft-scaling)
 - [Keep Fourier filtering from wrapping around](http://127.0.0.1:8080/quizzes/frequency-filtering)
 - [Filter before reducing the sample rate](http://127.0.0.1:8080/quizzes/filter-before-decimating)
 - [Locate a burst in a spectrogram](http://127.0.0.1:8080/quizzes/spectrograms)
 
 ### Image processing
 
+- [Remap grey levels with a histogram](http://127.0.0.1:8080/quizzes/image-histograms)
 - [Compare images under changing light](http://127.0.0.1:8080/quizzes/image-distance)
 - [Which way does the filter face?](http://127.0.0.1:8080/quizzes/convolution-or-correlation)
 - [Count parameters in a CNN](http://127.0.0.1:8080/quizzes/shared-kernels)
@@ -181,14 +237,19 @@ The [quiz library](http://127.0.0.1:8080/quizzes) offers 80 short lessons and 24
 
 ### Text representations and attention
 
+- [Predict the next token from a log](http://127.0.0.1:8080/quizzes/sequence-counts)
 - [How much context does a vector keep?](http://127.0.0.1:8080/quizzes/word-representations)
 - [Latent semantic analysis and lost labels](http://127.0.0.1:8080/quizzes/latent-semantics)
 - [Compare embeddings through shared anchors](http://127.0.0.1:8080/quizzes/relative-embeddings)
+- [Test embeddings on new words and meanings](http://127.0.0.1:8080/quizzes/embedding-transfer)
 - [Calculate one row of attention](http://127.0.0.1:8080/quizzes/attention-mask)
+- [Track scores and widths across attention heads](http://127.0.0.1:8080/quizzes/attention-heads)
+- [Which tokens can a transformer read?](http://127.0.0.1:8080/quizzes/transformer-context)
 
 ### Planning and reinforcement learning
 
 - [Build a Markov state](http://127.0.0.1:8080/quizzes/state-and-horizon)
+- [From one trajectory to a policy’s value](http://127.0.0.1:8080/quizzes/policy-returns)
 - [Evaluate a policy or improve it?](http://127.0.0.1:8080/quizzes/value-and-policy-iteration)
 - [Exploration in a bandit problem](http://127.0.0.1:8080/quizzes/exploring-actions)
 - [Learn before a trajectory ends](http://127.0.0.1:8080/quizzes/returns-and-bootstraps)
@@ -196,4 +257,5 @@ The [quiz library](http://127.0.0.1:8080/quizzes) offers 80 short lessons and 24
 - [Choose where a multi-step return stops](http://127.0.0.1:8080/quizzes/multistep-returns)
 - [Linear value approximation](http://127.0.0.1:8080/quizzes/shared-features)
 - [Give earlier features credit with eligibility traces](http://127.0.0.1:8080/quizzes/eligibility-traces)
+- [Where did this transition come from?](http://127.0.0.1:8080/quizzes/model-replay)
 - [Trace a replayed transition through a DQN](http://127.0.0.1:8080/quizzes/replay-targets)
