@@ -2,6 +2,7 @@ from collections.abc import Callable
 
 from nicegui import app, ui
 
+from .lab_view import render_lab
 from .maths import render_math
 from .practice import Event
 
@@ -94,6 +95,8 @@ def _comparison(view: dict) -> None:
 def _review(view: dict, dispatch: Callable[[Event], None]) -> None:
     ui.label("Compare your reasoning").classes("eyebrow")
     _comparison(view)
+    if "lab" in view:
+        render_lab(view["lab"])
     if view["passed"] or view["check"] == "wrong":
         ui.label("This stage counts as missed.").classes("note")
         ui.button("Continue", on_click=lambda: dispatch(Event("rate", "missed"))).props("no-caps unelevated")

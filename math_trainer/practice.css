@@ -166,3 +166,7 @@ a { color: var(--pine); text-underline-offset: .23em }
 .choice.picked, .success { background: var(--wash); color: var(--pine); opacity: 1 !important }
 .check .q-btn { margin-top: 10px }
 .success { margin-top: 18px; padding: 14px 18px; border-radius: 8px }
+.lab { font-size: 16px; margin: 22px 0; border-top: 1px solid var(--edge); font-variant-numeric: tabular-nums }
+.lab svg { width: 100%; max-width: 520px; display: block; margin: 12px auto; font-size: 17px; fill: var(--muted) }
+.lab .note { margin-top: 14px; font-weight: 650 }
+.lab .q-slider { display: block; max-width: 100% }
