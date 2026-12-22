@@ -40,6 +40,8 @@ class Progress:
             self.role, days = CYCLE[role]
             self.last_challenge = entry.ended
             self.due = entry.ended + timedelta(days=days)
+            if role == "contrast" and entry.guided_at:
+                self.due = max(self.due, entry.guided_at + timedelta(days=1))
             first = next((p for p, s in stages.items() if s.result != "independent"), None)
             self.repair = ("drill" if first == "work" else "bridge") if first else None
 

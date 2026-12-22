@@ -1,0 +1,1172 @@
+[
+  {
+    "id": "shared-gradients",
+    "title": "Backpropagation with a shared weight",
+    "source": "Bishop & Bishop §§8.1–8.2 and 10.2",
+    "idea": "When one weight is used at several locations, a change to it affects every path. Multiply local derivatives along each path and sum the signed contributions. For prediction $wx$ and loss $(wx-y)^2/2$, the contribution is $(wx-y)x$.",
+    "example": "A weight $w=1$ acts on inputs 2 and 3 with targets 1 and 4. The residuals are 1 and $-1$. The sum of the two half-squared losses has slope $1(2)-1(3)=-1$. Expanding both squares gives the same slope $13w-14$ at $w=1$.",
+    "questions": [
+      {
+        "ask": "Two sites contribute slopes 4 and −4 to a summed loss through the same parameter. What happens in one plain gradient step on that parameter?",
+        "choices": [
+          "It moves twice as far as for one site.",
+          "It stays fixed.",
+          "It follows the last site processed."
+        ],
+        "answer": 1,
+        "why": "The total derivative is $4-4=0$. Both errors may still be substantial. Zero net slope describes the shared parameter at this point.",
+        "hint": [
+          "Keep the signs when combining the slopes. Which way does each site pull?",
+          null,
+          "There is one update for the whole sum. Would reversing the site order change that sum?"
+        ]
+      },
+      {
+        "ask": "A shared weight $w=2$ acts on inputs $(3,-1)$ with targets $(4,-3)$. Compute $dL/dw$ for $L=\\sum_i(wx_i-y_i)^2/2$.",
+        "answer": 5,
+        "why": "The predictions are $(6,-2)$ and the residuals are $(2,1)$. Multiply each residual by its own input to get $2(3)+1(-1)=5$. An average loss would divide this sum by two.",
+        "hint": "At each site, multiply the prediction error by the signed input. Use prediction minus target."
+      },
+      {
+        "ask": "A model adds two branches, $w^2$ and $3w$. At $w=2$ the second branch is replaced by the constant 6. What happens to the output and its derivative at that point?",
+        "choices": [
+          "Both stay the same.",
+          "The output stays at 10 and the derivative falls from 7 to 4.",
+          "The output falls by 6 and the derivative is unchanged."
+        ],
+        "answer": 1,
+        "why": "The two expressions agree in value at $w=2$. Their derivatives are $2w+3$ and $2w$, since a constant contributes no slope. Matching one prediction does not fix a gradient.",
+        "hint": [
+          "Try a nearby weight. Does a constant change at the same rate as the original branch?",
+          null,
+          "Evaluate the second branch at the given weight and compare it with its replacement."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sampled-feedback",
+    "title": "Check a controller’s time step",
+    "source": "02465 · Herlau §§5.1.4, 11.2 and 13.1",
+    "idea": "Feedback uses the measured state to choose a command. Forward Euler simulates a continuous system by taking one step of duration $h$ along its current slope. For $\\dot x=-ax$, the Euler multiplier is $1-ah$. Repeated steps shrink any nonzero error only if the multiplier’s magnitude is below 1.",
+    "example": "With $\\dot x=-2x$ and $h=0.25$, Euler halves the error each step. An initial error of 4 becomes 2 and then 1. At $h=1$ the multiplier is $-1$. The numerical error alternates forever even though the exact solution $4e^{-2t}$ decays.",
+    "questions": [
+      {
+        "ask": "A gust pushes a platform after command one. Its new position is measured just before command two. Which controller can react to that gust on command two?",
+        "choices": [
+          "A command sequence fixed at launch",
+          "A rule using only the launch position",
+          "A rule using the new position"
+        ],
+        "answer": 2,
+        "why": "The new measurement can distinguish the gust from an undisturbed flight. Neither precomputed commands nor the old position carries that observation.",
+        "hint": [
+          "At what point could a fixed list of commands receive news of a gust?",
+          "Could two runs with identical launch positions experience different gusts?",
+          null
+        ]
+      },
+      {
+        "ask": "Simulate $\\dot x=-2x+u$ from $x=2$ with two forward Euler steps of $h=0.5$. At the start of each step set $u=-x$ using the current state. What is the final $x$?",
+        "answer": 0.5,
+        "why": "The slope is $-3x$, giving multiplier $1-3(0.5)=-0.5$. The states are $2,-1,0.5$. Holding the first command fixed would miss the sign reversal in the feedback.",
+        "hint": "After one Euler step, use the new state to recompute the command before stepping again."
+      },
+      {
+        "ask": "A simulator for $\\dot x=-3x$ uses forward Euler with $h=0.8$. Its nonzero state changes sign and grows. What does the equation predict?",
+        "choices": [
+          "True decay despite the growing simulation",
+          "An exact oscillation of fixed size",
+          "True growth at the same rate"
+        ],
+        "answer": 0,
+        "why": "The Euler multiplier is $1-3(0.8)=-1.4$, whose magnitude exceeds 1. The exact multiplier is $e^{-2.4}$, between zero and one. Reduce the step to test the numerical explanation.",
+        "hint": [
+          null,
+          "For a positive state, which way does the continuous slope point? How does it change near zero?",
+          "Try a smaller step. Does the simulated growth depend on the chosen step size?"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pid-control",
+    "title": "Read the three terms of a PID controller",
+    "source": "02465 · Herlau ch. 14",
+    "idea": "A PID controller uses current error, accumulated error and the rate of change. Take error $e$ as reference minus measurement. With sampling interval $h$ seconds, first update $I=I_{old}+he$, then form $D=(e-e_{old})/h$. The command is $K_Pe+K_II+K_DD$. Assume fixed positive gains, no filtering and no limits.",
+    "example": "Suppose the previous error was 1 and the current error is 3. With $h=0.5$ and old integral 2, the new integral is $2+0.5(3)=3.5$ and the derivative is $2/0.5=4$. Unit gains give command 10.5. If the error stays at 3 for another interval, the derivative falls to zero while the integral reaches 5.",
+    "questions": [
+      {
+        "ask": "A valve is stuck and the measured flow stays two units below the reference. Once the error is constant, which contribution keeps increasing with every sample?",
+        "choices": [
+          "The integral term",
+          "The proportional term",
+          "The derivative term"
+        ],
+        "answer": 0,
+        "why": "Every interval adds $2h$ to the integral. The proportional contribution stays at $2K_P$ and the derivative vanishes. The stored error can drive the command high even while the valve cannot respond.",
+        "hint": [
+          null,
+          "Which quantity in the proportional contribution changes if both error and gain are fixed?",
+          "Subtract two consecutive errors after the valve has been stuck for several samples."
+        ]
+      },
+      {
+        "ask": "The error falls from 4 to 2 in 0.25 seconds. The integral before the sample is 1.5. Use $K_P=2$, $K_I=0.5$ and $K_D=0.75$. What command follows the integral update?",
+        "answer": -1,
+        "why": "The updated integral is $1.5+0.25(2)=2$. The rate is $(2-4)/0.25=-8$. The contributions sum to $4+1-6=-1$. A rapidly falling positive error can give a negative command.",
+        "hint": "Multiply the current error by the interval for accumulation. Divide the signed change by the interval for the rate."
+      },
+      {
+        "ask": "A measurement error alternates between equal positive and negative offsets on successive samples. Halve the sampling interval and keep that same sequence of offsets. What happens to the magnitude of the derivative contribution from this noise?",
+        "choices": [
+          "It halves.",
+          "It doubles.",
+          "It stays fixed."
+        ],
+        "answer": 1,
+        "why": "Successive offsets still differ by twice their amplitude in magnitude. Dividing the same change by half the time doubles the apparent rate. This sensitivity motivates filtering noisy derivative estimates.",
+        "hint": [
+          "In the rate calculation, is the interval a multiplier or a divisor?",
+          null,
+          "The change per sample stays fixed. What happens to the change per second?"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "control-effort",
+    "title": "Balance tracking error and effort in LQR",
+    "source": "02465 · Herlau §16.1",
+    "idea": "A linear-quadratic regulator (LQR) pays for both a state error and the command used to correct it. For one step with next error $x+bu$ and effort price $r\\gt0$, minimise $J(u)=(x+bu)^2+ru^2$. The slope is $2b(x+bu)+2ru$ and the curvature $2(b^2+r)$ is positive.",
+    "example": "At $x=4$, $b=1$ and $r=3$, setting the slope to zero gives $8+8u=0$, so $u=-1$. The cost is $3^2+3=12$. Cancelling all error with $u=-4$ would cost 48. Doing nothing costs 16.",
+    "questions": [
+      {
+        "ask": "For $J(u)=(x+u)^2+ru^2$ with fixed $x\\ne0$, the unconstrained optimum is $u=-x/(1+r)$. As a positive $r$ rises, what changes?",
+        "choices": [
+          "Less effort and a larger residual",
+          "More effort and a smaller residual",
+          "Both effort and residual shrink"
+        ],
+        "answer": 0,
+        "why": "The command magnitude $|x|/(1+r)$ decreases. The remaining error has magnitude $|x|r/(1+r)$, which increases. The trade-off shifts because acting now costs more.",
+        "hint": [
+          null,
+          "Fix the initial error and increase the denominator of the optimal command. Check its magnitude.",
+          "Substitute the command into the next error. What remains when effort becomes very expensive?"
+        ]
+      },
+      {
+        "ask": "The next error is $6+2u$. What real command $u$ minimises $(6+2u)^2+2u^2$?",
+        "answer": -2,
+        "why": "Differentiate to get $4(6+2u)+4u=24+12u$. The zero is $u=-2$, a minimum since the curvature is 12. Choosing $-3$ would ignore the cost of effort.",
+        "hint": "Differentiate both terms. The expression inside the first square has slope 2."
+      },
+      {
+        "ask": "An actuator must obey $-1\\le u\\le1$. The cost is $(6+2u)^2+2u^2$. Which command minimises it?",
+        "choices": [
+          "$-2$",
+          "$0$",
+          "$-1$"
+        ],
+        "answer": 2,
+        "why": "The unconstrained minimum at $-2$ is infeasible. On the allowed interval the slope $24+12u$ stays positive, so moving to the left endpoint gives the lowest cost.",
+        "hint": [
+          "Check the proposed command against both actuator limits.",
+          "Compare doing nothing with a small negative command. Which lowers the cost?",
+          null
+        ]
+      }
+    ]
+  },
+  {
+    "id": "local-linearisation",
+    "title": "Check a local model against nonlinear motion",
+    "source": "02465 · Herlau §§17.1–17.2",
+    "idea": "For a transition $x^+=f(x,u)$, start from a nominal state and command $(x_0,u_0)$. Predict the next state by adding $f_x\\Delta x+f_u\\Delta u$ to $f(x_0,u_0)$, using Jacobians at the nominal pair. A candidate control step can look good locally. Check its cost by running the original dynamics.",
+    "example": "Let $f(x,u)=x^2+u$. At $(1,-1)$ the nominal next state is 0 and the slopes are 2 and 1. Changes $(0.2,-0.4)$ cancel to first order. The true next state is $1.2^2-1.4=0.04$. Expanding the square shows the omitted term is $(\\Delta x)^2$.",
+    "questions": [
+      {
+        "ask": "For $f(x,u)=x^2+u$, a proposed step changes both the state and command. You halve both changes while keeping the same nominal point. How does the absolute next-state prediction error change for a nonzero state change?",
+        "choices": [
+          "It falls by half.",
+          "It stays fixed because the slopes are unchanged.",
+          "It falls to one quarter."
+        ],
+        "answer": 2,
+        "why": "The command enters exactly linearly. Expanding $(x_0+\\Delta x)^2$ leaves the error $(\\Delta x)^2$, so halving the displacement multiplies that error by $1/4$.",
+        "hint": [
+          "Which power of the state change is missing from the first-order prediction?",
+          "Keep the tangent fixed and move the evaluation point toward its point of contact.",
+          null
+        ]
+      },
+      {
+        "ask": "Use $f(x,u)=x^2+u$ at the nominal pair $(3,-4)$. A candidate uses $(2.75,-3.5)$. What next state does the first-order model predict?",
+        "answer": 4,
+        "why": "The nominal next state is $9-4=5$. The changes are $-0.25$ and $0.5$, so the prediction is $5+6(-0.25)+0.5=4$. Direct simulation gives 4.0625, higher by the squared state change.",
+        "hint": "Evaluate both slopes at the nominal pair. Add the predicted change to the nominal next state."
+      },
+      {
+        "ask": "For $x^+=x^2+u$, minimise the squared next state. At one point on a candidate trajectory the state and command move from $(2,-3)$ to $(0.5,2)$. The local model predicts zero. Accept a step only if its actual cost falls. What should the optimiser do?",
+        "choices": [
+          "Accept because predicted cost is zero.",
+          "Reject and try a smaller change.",
+          "Accept because the current state is smaller."
+        ],
+        "answer": 1,
+        "why": "Nominal cost is $(4-3)^2=1$. The actual candidate gives next state $0.5^2+2=2.25$, with cost $2.25^2>1$. A shorter step reduces the neglected quadratic term. Check the new cost before accepting.",
+        "hint": [
+          "Run the proposed pair through the original transition. Which cost does the acceptance rule use?",
+          null,
+          "Which state enters the objective, the input to the transition or its output?"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "fourier-bins",
+    "title": "Read a spectrum and its phase",
+    "source": "02462 · lectures 4–5",
+    "idea": "The discrete Fourier transform (DFT) compares $N$ samples with rotating waves. At sample rate $f_s$ Hz, consecutive bins differ by $f_s/N$ Hz. Above half the sample rate, read bin $k$ as $(k-N)f_s/N$. Phase records alignment in time.",
+    "example": "For 8 samples at 80 Hz, bins 2 and 6 mean $20$ and $-20$ Hz. A real cosine uses this conjugate pair. Delaying it by one sample shifts the positive component by $-2\\pi(2/8)=-\\pi/2$ radians, one quarter-cycle, with unchanged magnitude.",
+    "questions": [
+      {
+        "ask": "A real cosine completes exactly 3 cycles in 10 samples. Its positive component lies in bin 3. Where is the matching negative component, counting from bin 0?",
+        "choices": [
+          "Bin 3",
+          "Bin 7",
+          "Bin 5"
+        ],
+        "answer": 1,
+        "why": "A real record has conjugate coefficients at $k$ and $N-k$. The partner is $10-3=7$. Bin 5 is the half-rate bin, which is its own partner.",
+        "hint": [
+          "Reflect bin 3 across zero on a circle of ten bins. Does it land on itself?",
+          null,
+          "Bin 5 sits halfway round the circle. Is bin 3 that far from zero?"
+        ]
+      },
+      {
+        "ask": "A recorder samples at 160 Hz and takes a 16-point transform. What signed frequency in Hz does bin 13 represent in the interval from $-80$ inclusive to 80 exclusive?",
+        "answer": -30,
+        "why": "Each bin spans $160/16=10$ Hz. Bin 13 is three bins below the wrap at 16, so its signed frequency is $(13-16)10=-30$ Hz. The equivalent 130 Hz lies outside the requested interval.",
+        "hint": "Count backwards from the wrap at bin 16. How many hertz does each step represent?"
+      },
+      {
+        "ask": "Circularly delay a 12-sample record by one sample. For the transform using $e^{-2\\pi i kn/N}$, what happens to a nonzero bin 3 coefficient?",
+        "choices": [
+          "It rotates by $-\\pi/2$ at fixed magnitude.",
+          "Its magnitude halves.",
+          "It rotates by $+\\pi/2$ at fixed magnitude."
+        ],
+        "answer": 0,
+        "why": "A delay sends the sample at $n$ to $n+1$, multiplying the coefficient by $e^{-2\\pi i(3/12)}=-i$. That factor has magnitude 1. An advance would reverse the sign of the angle.",
+        "hint": [
+          null,
+          "Write the complex exponential for the delay. What is its magnitude?",
+          "Move an impulse from index 0 to index 1. Check the sign in the transform exponent."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "frequency-filtering",
+    "title": "Keep Fourier filtering from wrapping around",
+    "source": "02462 · lecture 6, slides 19–24",
+    "idea": "Multiply two length $L$ discrete Fourier transforms and invert with the usual $1/L$ scaling. This computes circular convolution. A product $x[i]h[j]$ lands at index $(i+j)$ modulo $L$. For inputs of lengths $N$ and $M$ with zeros beyond their ends, linear convolution can reach index $N+M-2$.",
+    "example": "A click at index 3 of a four-sample record, counting from zero, has amplitude 2. A causal filter $(1,3)$ puts 2 at index 3 and 6 at index 4. A four-point transform sends the 6 to index 0, producing a false early response. Pad both inputs to length 5 to keep the tail.",
+    "questions": [
+      {
+        "ask": "A sensor records isolated trials with silence on both sides. A causal filter produces an apparent response before the only pulse, near the end of one trial. Which check directly tests for circular wraparound?",
+        "choices": [
+          "Double the pulse amplitude and repeat the same transform.",
+          "Replace each spectral coefficient by its magnitude.",
+          "Extend both arrays with enough zeros to hold the full tail and filter again."
+        ],
+        "answer": 2,
+        "why": "Padding gives late products their own output indices. A wrapped response then moves out of the beginning. Scaling preserves wraparound, and removing phase changes the timing being tested.",
+        "hint": [
+          "Does scaling the samples change where a late product lands?",
+          "Which part of a Fourier coefficient records the delay of a pulse?",
+          null
+        ]
+      },
+      {
+        "ask": "Use five-point transforms of $x=(1,0,0,2,3)$ and $h=(2,-1,3,0,0)$, indexed from zero. Multiply and invert. What is output sample 0?",
+        "answer": 5,
+        "why": "The nonzero products reaching index 0 have index sums 0 or 5. They contribute $1(2)+3(-1)+2(3)=5$. Zero-boundary linear filtering would give just 2 at the first sample.",
+        "hint": "For each nonzero filter tap, find the signal index that brings the sum back to zero modulo five."
+      },
+      {
+        "ask": "A firmware designer must keep the entire linear convolution of any 64 samples with any 9-tap filter. What is the shortest common transform length that guarantees this in one product?",
+        "choices": [
+          "64, because only the signal length matters",
+          "72, because the last possible index is 71",
+          "73, because the two lengths must be added"
+        ],
+        "answer": 1,
+        "why": "The final samples can contribute a nonzero product at $63+8=71$. Counting from index 0 requires 72 slots. More slots also work, but the last one would be unused.",
+        "hint": [
+          "Place a single nonzero value at the end of each array. Where does their product go?",
+          null,
+          "Add the largest zero-based indices, then count the slots up to and including that index."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "filter-before-decimating",
+    "title": "Filter before reducing the sample rate",
+    "source": "02462 · lectures 4 and 6",
+    "idea": "Keeping alternate samples halves the sample rate and the highest unambiguous frequency. Suppress higher frequencies before this step or they can masquerade as lower ones. Averaging neighbours softens fast changes. For a sinusoid at $f$ Hz sampled at $f_s$ Hz, its amplitude gain is $|\\cos(\\pi f/f_s)|$.",
+    "example": "To see where the gain comes from, average two unit phasors one sample apart. Their angle is $2\\pi f/f_s$, so their mean has length equal to the cosine of half that angle for $0\\le f\\le f_s/2$. At 30 Hz sampled at 120 Hz, the gain is $\\cos(\\pi/4)\\approx0.707$. At 60 Hz opposite samples cancel.",
+    "questions": [
+      {
+        "ask": "Apply $y[n]=(x[n]+x[n-1])/2$ to a constant sequence of threes and to a sequence alternating between 3 and $-3$. What outputs result away from the boundary?",
+        "choices": [
+          "Both become zero.",
+          "The constant stays at 3 and the alternating signal vanishes.",
+          "Both keep their full amplitude."
+        ],
+        "answer": 1,
+        "why": "Two equal neighbours average to their shared value. Opposite neighbours sum to zero. A filter can preserve the mean while removing this particular oscillation.",
+        "hint": [
+          "Average two neighbours from the constant sequence. Can their sum vanish?",
+          null,
+          "What is the sum of two neighbours in the alternating sequence?"
+        ]
+      },
+      {
+        "ask": "A 45 Hz sinusoid is sampled at 120 Hz. After averaging consecutive pairs, what fraction of its amplitude remains, to three decimals?",
+        "answer": 0.38268343236508984,
+        "why": "The gain is $\\cos(\\pi\\cdot45/120)=\\cos(3\\pi/8)\\approx0.383$. Squaring this would give a power ratio, a different quantity.",
+        "hint": "Take the cosine of half the phase change between neighbours. Use radians."
+      },
+      {
+        "ask": "A recording at 120 Hz may contain both 15 Hz and 45 Hz tones. You want only 15 Hz at a new rate of 60 Hz. Which step preserves the distinction?",
+        "choices": [
+          "Take a longer record after reducing the rate.",
+          "Take alternate samples, then reject 45 Hz.",
+          "Reject 45 Hz before taking alternate samples."
+        ],
+        "answer": 2,
+        "why": "At 60 samples per second, 45 Hz folds onto 15 Hz. Once the components overlap, a frequency filter cannot separate them. A two-sample average alone also leaves some 45 Hz energy.",
+        "hint": [
+          "If two tones produce identical samples, can a longer record at that rate tell them apart?",
+          "At the reduced rate, where does the 45 Hz component appear in the spectrum?",
+          null
+        ]
+      }
+    ]
+  },
+  {
+    "id": "spectrograms",
+    "title": "Locate a burst in a spectrogram",
+    "source": "02462 · lecture 6, slides 25–27",
+    "idea": "A spectrogram plots squared Fourier magnitudes in successive windows. With hop $H$, window $m$ spans samples $mH$ through $mH+N-1$. A rectangular window of $N$ samples at $f_s$ Hz puts the first spectral zero of a complex tone $f_s/N$ Hz from its peak. Longer windows narrow the peak but mix events over more time.",
+    "example": "At 800 Hz, a 40-sample window spans 50 ms and its first zero lies 20 Hz from the peak. A hop of 8 samples gives a new column every 10 ms. Padding each window to 160 transform points samples the spectrum every 5 Hz while retaining the same 50 ms of data and 20 Hz first-zero offset.",
+    "questions": [
+      {
+        "ask": "Two long, steady tones lie close together. Keeping the sample rate and rectangular window shape fixed, which change narrows each tone’s main lobe in Hz?",
+        "choices": [
+          "Halve the hop between windows.",
+          "Append as many zeros as recorded samples to each window.",
+          "Use twice as many recorded samples per window."
+        ],
+        "answer": 2,
+        "why": "Doubling the observed duration halves the first-zero offset. Padding samples the same lobe more densely. A shorter hop adds more time positions for the same window.",
+        "hint": [
+          "Look at a single window in isolation. Does its spectrum depend on the next start time?",
+          "Which samples actually contain additional cycles of the tone?",
+          null
+        ]
+      },
+      {
+        "ask": "A burst occupies samples 91 through 122 inclusive of a 241-sample record indexed from zero. Windows have length 96, start at 0 and advance by 24 samples. How many complete windows contain the entire burst?",
+        "answer": 2,
+        "why": "A start $s$ must satisfy $s\\le91$ and $s+95\\ge122$. Only 48 and 72 are multiples of 24 in the interval from 27 through 91. The window starting at 24 misses the end.",
+        "hint": "Bound the start from both ends of the burst. A window of 96 samples ends 95 indices after its start."
+      },
+      {
+        "ask": "A machine switches abruptly between tones. You increase the window from 96 to 192 samples and keep the hop at 24. What changes for a switch well inside a long recording?",
+        "choices": [
+          "More columns mix samples from both sides of the switch.",
+          "A shorter time interval contributes to each column.",
+          "The spacing of column times doubles."
+        ],
+        "answer": 0,
+        "why": "The hop still fixes the column spacing. Extending each window by 96 samples brings four more starts into range of the switch. Those added columns contain samples of both tones.",
+        "hint": [
+          null,
+          "At a fixed sample rate, what is the duration of twice as many samples?",
+          "Which parameter determines the time between two successive starts?"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "image-distance",
+    "title": "Compare images under changing light",
+    "source": "02462 · lecture 1, slides 40–48",
+    "idea": "Flatten a greyscale patch into a vector, keeping each pixel in the same position. Euclidean distance counts changes in intensity. For two nonzero patches, cosine similarity $x^Ty/(\\|x\\|\\|y\\|)$ compares directions. A positive gain cancels between numerator and denominator.",
+    "example": "A lamp doubles a patch from $(3,4)$ to $(6,8)$. The distance is $\\sqrt{3^2+4^2}=5$. The cosine is $(18+32)/(5\\cdot10)=1$, as expected for vectors on the same ray.",
+    "questions": [
+      {
+        "ask": "A camera doubles every pixel in a nonzero patch with no clipping. You need to detect that gain. Which quantity changes?",
+        "choices": [
+          "Euclidean distance from the original",
+          "Cosine similarity to the original",
+          "Neither quantity"
+        ],
+        "answer": 0,
+        "why": "The difference vector equals the original patch, so its length is positive. Both directions still agree exactly and the cosine stays at 1.",
+        "hint": [
+          null,
+          "Does doubling every pixel change the angle between the two patches?",
+          "Track one nonzero pixel. How far does its new value move from the original?"
+        ]
+      },
+      {
+        "ask": "What is the cosine similarity of the two-pixel patches $(1,2)$ and $(2,0)$? Give three decimals.",
+        "answer": 0.4472135954999579,
+        "why": "The dot product is 2. The lengths are $\\sqrt{5}$ and 2, giving $2/(2\\sqrt{5})\\approx0.447$. The dot product alone still depends on brightness.",
+        "hint": "Find each patch’s length separately. Divide the dot product by both lengths."
+      },
+      {
+        "ask": "A second camera returns an entirely black patch of zeros. What does the ordinary cosine formula give against a nonzero patch?",
+        "choices": [
+          "Zero",
+          "No defined value",
+          "One"
+        ],
+        "answer": 1,
+        "why": "The zero vector has length zero and no direction. The numerator and denominator both vanish. A system that reports zero here has supplied an extra convention.",
+        "hint": [
+          "A zero dot product tells you about the numerator. Check the denominator too.",
+          null,
+          "A cosine of one requires a shared direction. Which way does a zero vector point?"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "convolution-or-correlation",
+    "title": "Which way does the filter face?",
+    "source": "02462 · lecture 2, slides 13–25",
+    "idea": "A short kernel assigns a weight to each nearby sample. For real data, cross-correlation takes the dot product of a patch with the kernel in the listed order. Convolution reverses the kernel first. Compare the same complete window to avoid boundary effects.",
+    "example": "For a rising edge $(2,4,7)$ and kernel $(-1,0,1)$, correlation gives $-2+7=5$. Convolution gives $2-7=-5$. Reversing this kernel negates every weight, so opposite signs are a useful check.",
+    "questions": [
+      {
+        "ask": "Which kernel can distinguish the conventions on the window $(2,0,1)$ by producing different outputs?",
+        "choices": [
+          "$(1,2,1)$",
+          "$(1,0,-1)$",
+          "$(-1,2,-1)$"
+        ],
+        "answer": 1,
+        "why": "Reversing the first kernel changes the output from $2-1=1$ to $-2+1=-1$. Both other kernels read the same backwards.",
+        "hint": [
+          "Swap the two outer ones. Which pixel gets a different weight?",
+          null,
+          "Write the kernel backwards. Do the negative signs move to new positions?"
+        ]
+      },
+      {
+        "ask": "Use convolution on the complete patch $(3,1,5)$ with kernel $(2,-1,0)$ in the stated order. What is the single output?",
+        "answer": 9,
+        "why": "The aligned weights after reversal are $(0,-1,2)$. Their dot product is $0-1+10=9$. Using the listed order directly would give 5.",
+        "hint": "Write the weights from right to left before pairing each with a pixel."
+      },
+      {
+        "ask": "A library matches your convolution on every tested patch with kernel $(1,4,1)/6$. What can the tests establish about the library’s convention?",
+        "choices": [
+          "It always flips the kernel.",
+          "It never flips the kernel.",
+          "Either convention fits the tests."
+        ],
+        "answer": 2,
+        "why": "The smoothing kernel is symmetric, so flipping leaves every weight in place. An asymmetric kernel on an asymmetric patch can separate the two implementations.",
+        "hint": [
+          "Try the same window without flipping. Would even one product change?",
+          "Try reversing these three weights. Could this test detect the reversal?",
+          null
+        ]
+      }
+    ]
+  },
+  {
+    "id": "shared-kernels",
+    "title": "Count parameters in a CNN",
+    "source": "02462 · lecture 3, slides 5–18 · Bishop & Bishop §10.2",
+    "idea": "In a convolutional neural network (CNN), a layer reuses each filter across locations. Each standard dense filter has one weight per spatial offset and input channel, plus a bias if specified. Stride is the distance between successive windows. It changes how often weights are applied.",
+    "example": "A $2\\times2$ filter on a single channel with one bias learns $4+1=5$ numbers. On a $5\\times5$ image with stride 1 and no padding it has four starting positions per axis, giving 16 outputs. Each uses the same five numbers.",
+    "questions": [
+      {
+        "ask": "A kernel has width 3 and stride 2. Along a row of 9 pixels with one zero padded on each end, how many complete windows fit?",
+        "choices": [
+          "5",
+          "4",
+          "6"
+        ],
+        "answer": 0,
+        "why": "The padded length is 11. Starting at positions 0, 2, 4, 6 and 8 covers five windows. A start at 10 would extend past the row.",
+        "hint": [
+          null,
+          "Draw the zeros at both ends before marking every second starting position.",
+          "Mark the last proposed start. Is there room for all three pixels from there?"
+        ]
+      },
+      {
+        "ask": "Four standard $3\\times3$ filters each span all three RGB channels and have one bias each. How many trainable scalars are in the layer?",
+        "answer": 112,
+        "why": "Each filter needs $3\\cdot3\\cdot3=27$ weights and one bias. Together they need $4(27+1)=112$. Image size affects computation and leaves that count unchanged.",
+        "hint": "Count all channels for one filter. Add its bias before multiplying by the number of filters."
+      },
+      {
+        "ask": "A $3\\times3$ filter scans a $15\\times15$ image without padding. Its stride rises from 1 to 2 on both axes. What changes?",
+        "choices": [
+          "Fewer outputs, fewer trainable weights",
+          "Fewer outputs, same parameter count",
+          "Same output size, fewer trainable weights"
+        ],
+        "answer": 1,
+        "why": "Taking larger steps skips spatial locations. Every filter still spans the same inputs and keeps its bias. Sharing a weight means using it at each visited location.",
+        "hint": [
+          "If you skip a location, which weights do you still need at the next location?",
+          null,
+          "List valid starts on one axis for each stride. Does changing the starts resize the filter?"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "stride-and-pooling",
+    "title": "Stride, pooling and the location of a feature",
+    "source": "02462 · lecture 3, slides 5–18 · Bishop & Bishop §10.2",
+    "idea": "A detector scans an image in steps of $s$ pixels, its stride. On a padded axis of length $L$, complete windows of width $k$ start at $0,s,2s$ up to $L-k$. Max pooling then keeps the largest response in each pooling window, separately for each channel. It learns no weights.",
+    "example": "A width 3 filter with stride 2 sees a row of 8 pixels at starts 0, 2 and 4. Suppose it reports $(1,6,9)$. Width 2 max pooling with stride 2 and no padding keeps 6. The final 9 falls outside every complete pair. Padding can change which responses meet.",
+    "questions": [
+      {
+        "ask": "A detector sends one maximum per disjoint $2\\times2$ block. The unique highest response in the whole image swaps places with a smaller response in its block. What can the receiver infer from the pooled values alone?",
+        "choices": [
+          "The new pixel position of the peak",
+          "The block containing the peak and its height",
+          "The average of the four responses"
+        ],
+        "answer": 1,
+        "why": "The swap preserves the maximum and its block. Several arrangements give that same report. Even the sum is unknown because the three smaller responses can vary.",
+        "hint": [
+          "Compare the report before and after the swap. Is an index transmitted?",
+          null,
+          "Vary the smallest entry while keeping it below the peak. Which summaries change?"
+        ]
+      },
+      {
+        "ask": "Four $3\\times3$ filters scan a $17\\times21$ image with stride 2 and one zero on every border. Apply $2\\times2$ max pooling with stride 2 and no padding. Count all output scalars across channels, using complete windows only.",
+        "answer": 80,
+        "why": "The padded axes have lengths 19 and 23. Filter starts run through 16 and 20 in steps of 2, giving $9\\times11$ responses per channel. Complete pairs give $4\\times5$ pooled positions, hence $4\\cdot5\\cdot4=80$ scalars.",
+        "hint": "List filter starts on each padded axis. Pair the resulting positions on each axis before counting channels."
+      },
+      {
+        "ask": "Four $3\\times3$ filters scan a $17\\times21$ image with stride 2. Compare one zero on every border with no padding. Both use $2\\times2$ max pooling with stride 2, no pooling padding and complete windows only. What changes if you remove the image padding?",
+        "choices": [
+          "The output loses one row and one column per channel.",
+          "The output shape stays fixed and the values can change.",
+          "The values stay fixed because pooling discarded the extra row and column."
+        ],
+        "answer": 1,
+        "why": "Without padding the filters produce $8\\times10$ responses. Pooling still yields $4\\times5$ per channel. The first filter now starts on the image instead of the border, shifting the input region of every pooled value.",
+        "hint": [
+          "Count complete pairs in rows of lengths nine and eight. Do they differ?",
+          null,
+          "Locate the first filter’s centre in the original image with and without padding."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "word-representations",
+    "title": "How much context does a vector keep?",
+    "source": "02462 · lecture 7, word counts · fastText lecture, slides 27–30",
+    "idea": "A bag of words counts tokens and loses their order. A word embedding represents a word by several learned coordinates. A subword model can build a vector for a new spelling from familiar character fragments. Averaging fixed token vectors still loses word order.",
+    "example": "With vocabulary (rain, stops, play), both “rain stops play” and “play stops rain” give $(1,1,1)$. Their first ordered pairs differ, so a model that counts adjacent pairs can tell them apart. Each unigram vector still sums to three tokens.",
+    "questions": [
+      {
+        "ask": "Which representation can distinguish “birds chase cats” from “cats chase birds”, assuming exact tokenisation and no collisions?",
+        "choices": [
+          "The mean of fixed word embeddings",
+          "The counts of single words",
+          "The counts of ordered adjacent word pairs"
+        ],
+        "answer": 2,
+        "why": "Only the first sentence contains the pair “birds chase”. Each word appears once in both sentences, and reordering a sum leaves it unchanged.",
+        "hint": [
+          "Swap the first and last terms in a sum of three fixed vectors. Does the mean change?",
+          "Make one tally per word. Where in the tally would you record which word came first?",
+          null
+        ]
+      },
+      {
+        "ask": "A model represents a new word by the mean of three known fragment vectors $(3,1)$, $(-2,4)$ and $(5,-2)$. What is the first coordinate of the word vector?",
+        "answer": 2,
+        "why": "Take the first coordinate of each fragment and compute $(3-2+5)/3=2$. Averaging across the coordinates of a single fragment would hide which feature each number describes.",
+        "hint": "Line up the three vectors as rows. Average just the entries in the first column."
+      },
+      {
+        "ask": "A new inflection has no whole-word entry, but all its character fragments are known. What follows for a model that averages these fragment vectors?",
+        "choices": [
+          "It must return a zero vector.",
+          "It can produce a vector, whose usefulness still needs testing.",
+          "The vector must capture the intended meaning."
+        ],
+        "answer": 1,
+        "why": "The fragments provide all inputs to the average. Their familiarity says little about meaning in a particular context. Check performance on unfamiliar inflections from the target domain.",
+        "hint": [
+          "What condition on the sum of the fragment vectors would force the mean to vanish?",
+          null,
+          "Can familiar spelling fragments guarantee how a new word is used in a sentence?"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "latent-semantics",
+    "title": "Latent semantic analysis and lost labels",
+    "source": "02462 · lecture 7, slides 18–26",
+    "idea": "Latent semantic analysis compresses a term–document matrix $A$ by keeping leading singular directions. Here rows are terms, columns are documents and counts are uncentred. The eigenvalues of $A^TA$ are squared singular values. Their sum is the total squared entry size. Dropped eigenvalues sum to the squared reconstruction error.",
+    "example": "Documents $(2,1,0)$ and $(2,0,1)$ share a common term. Their Gram matrix has diagonal 5 and off-diagonal 4. Its sum and difference directions have eigenvalues 9 and 1. Keeping only the sum replaces both columns by their mean $(2,0.5,0.5)$, losing one tenth of the squared size and all evidence of which rare term occurred.",
+    "questions": [
+      {
+        "ask": "Two logs have count columns $(3,2,0)$ and $(3,0,2)$. Their Gram matrix has diagonal 13 and off-diagonal 9. Which unit direction in document coordinates captures the most squared size?",
+        "choices": [
+          "$(1,-1)/\\sqrt{2}$",
+          "$(1,0)$",
+          "$(1,1)/\\sqrt{2}$"
+        ],
+        "answer": 2,
+        "why": "The sum direction has eigenvalue $13+9=22$. The difference gives 4 and selecting the first document gives 13. The shared first term reinforces the sum.",
+        "hint": [
+          "Subtract the columns. What happens to their largest count?",
+          "Compare the squared length of one column with that of the normalised column sum.",
+          null
+        ]
+      },
+      {
+        "ask": "For the two logs with squared singular values 22 and 4, what fraction of total squared entry size is lost by the best rank-one approximation? Give a decimal to three places.",
+        "answer": 0.15384615384615385,
+        "why": "Only the smaller component is dropped. Its share is $4/(22+4)=2/13\\approx0.154$. The values already represent squared sizes.",
+        "hint": "Divide the discarded squared size by the original total. Check whether any further squaring is needed."
+      },
+      {
+        "ask": "Two logs have count columns $(3,2,0)$ and $(3,0,2)$. One is an alarm and one is routine. The label depends on which rare term occurs. A classifier only sees each log’s coordinate in the rank-one representation along the document direction $(1,1)/\\sqrt{2}$. What can it do on this pair?",
+        "choices": [
+          "Separate the logs with a nonlinear boundary.",
+          "Recover the missing term by increasing the retained singular value.",
+          "Give both logs the same deterministic prediction."
+        ],
+        "answer": 2,
+        "why": "Both logs have identical coordinates on the sum direction. Any deterministic function of that input must agree on the pair. Keeping the difference coordinate would distinguish them.",
+        "hint": [
+          "Place both compressed logs on a number line. Where could a boundary go?",
+          "If two coordinates coincide, can multiplying both by one common factor separate them?",
+          null
+        ]
+      }
+    ]
+  },
+  {
+    "id": "relative-embeddings",
+    "title": "Compare embeddings through shared anchors",
+    "source": "02462 · lecture 10, slides 24–34",
+    "idea": "Represent a nonzero embedding $x$ by its cosine similarities to a fixed ordered set of nonzero training anchors. Each coordinate is $x^Ta/(\\|x\\|\\|a\\|)$ for one anchor $a$. A common orthogonal transformation preserves dot products and lengths. The anchor directions determine which changes in a normalised code can be detected.",
+    "example": "For $(3,4)$ the two axis anchors give scores $(0.6,0.8)$. Rotate everything a quarter turn. The code becomes $(-4,3)$ and the anchors become $(0,1)$ and $(-1,0)$. The scores stay in their original order. Rotating only the code would give $(-0.8,0.6)$.",
+    "questions": [
+      {
+        "ask": "A new encoder applies the same reflection across a hyperplane through the origin to every code, including the anchors. Anchor identities and order are unchanged. What happens to the relative features passed to a frozen classifier?",
+        "choices": [
+          "Every score changes sign.",
+          "The score order reverses.",
+          "Each score stays fixed."
+        ],
+        "answer": 2,
+        "why": "A reflection matrix $Q$ obeys $Q^TQ=I$. Thus $(Qx)^T(Qa)=x^Ta$ and both norms survive. A negative determinant reverses orientation while preserving angles.",
+        "hint": [
+          "Try a code equal to its anchor. What is their similarity after a common reflection?",
+          "Which operation would exchange the identities of two anchors?",
+          null
+        ]
+      },
+      {
+        "ask": "A code is $(-3,4)$ and a training anchor is $(5,-12)$. What is the corresponding relative coordinate to three decimals?",
+        "answer": -0.9692307692307692,
+        "why": "The dot product is $-15-48=-63$ and the lengths are 5 and 13. The coordinate is $-63/65\\approx-0.969$. The vectors point in almost opposite directions.",
+        "hint": "Keep the signs in both products. Divide their sum by the product of the two vector lengths."
+      },
+      {
+        "ask": "In the plane both anchors are now $(1,0)$. Which pair of distinct unit codes becomes indistinguishable?",
+        "choices": [
+          "$(0,1)$ and $(0,-1)$",
+          "$(1,0)$ and $(-1,0)$",
+          "$(1,0)$ and $(0,1)$"
+        ],
+        "answer": 0,
+        "why": "Both vertical codes yield $(0,0)$. Duplicating the anchor repeats a measurement of the first component and leaves the vertical sign unseen. An independent second direction resolves this ambiguity.",
+        "hint": [
+          null,
+          "Check the sign of a cosine for opposite vectors. Is the absolute value taken?",
+          "Compare alignment with a horizontal anchor against perpendicularity to it."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "attention-mask",
+    "title": "Calculate one row of attention",
+    "source": "02462 · lecture 11, slides 41–49 · Bishop & Bishop §12.1.5",
+    "idea": "Each query compares with keys to score possible sources of information. Scale each dot product by dividing by the square root of the key width. Softmax turns the allowed scores into weights by exponentiating and dividing by their sum. Take their weighted sum of values. Masked keys receive zero weight.",
+    "example": "Scaled scores $(0,\\ln 2)$ give unnormalised weights $(1,2)$, hence probabilities $(1/3,2/3)$. For values $(3,9)$ the output is $(3+18)/3=7$. It lies between the inputs and closer to the value with the larger score.",
+    "questions": [
+      {
+        "ask": "Two queries each have width 4. There are three keys of width 4, each paired with a value of width 5. What is the output shape for one head before any output projection?",
+        "choices": [
+          "$2\\times5$",
+          "$2\\times3$",
+          "$3\\times4$"
+        ],
+        "answer": 0,
+        "why": "The score matrix has shape $2\\times3$. Multiplying its row weights by the $3\\times5$ value matrix gives one length-5 output for each of the two queries.",
+        "hint": [
+          null,
+          "That shape counts query–key pairs. What happens when the weights multiply the value matrix?",
+          "That shape describes the keys. How many coordinates does each value contribute?"
+        ]
+      },
+      {
+        "ask": "One query has already scaled scores $(0,\\ln 3)$ and scalar values $(-3,5)$. With no masking, what is the attention output?",
+        "answer": 3,
+        "why": "Exponentiate to get $(1,3)$. Dividing by 4 and weighting the values gives $(-3+15)/4=3$. Applying the scale again would change the ratio.",
+        "hint": "Exponentiate the scores once and normalise them. Keep the negative sign on the first value."
+      },
+      {
+        "ask": "A causal attention row has scores $(0,\\ln 3)$ and values $(2,6)$. Only the first position is visible. What should the output be?",
+        "choices": [
+          "$2$",
+          "$5$",
+          "$0.5$"
+        ],
+        "answer": 0,
+        "why": "Exclude the future key before normalising. The only allowed key gets weight 1. Dropping its neighbour after softmax without renormalising would leave weight $1/4$ on the first value.",
+        "hint": [
+          null,
+          "Which positions belong in the denominator when future tokens are hidden?",
+          "Do the weights on the visible positions still sum to one after masking?"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "state-and-horizon",
+    "title": "Build a Markov state",
+    "source": "02465 · Herlau §§5.1–5.2",
+    "idea": "A Markov state retains everything from the past that changes available actions, immediate costs or the distribution of the next state for each action. To test it, find histories with the same proposed state and compare what happens next. At a deadline the remaining time can matter too.",
+    "example": "A machine can pay 5 credits to cut costs by 3 per remaining shift, including this one. With two shifts left the saving is $2(3)-5=1$. With one shift it is $3-5=-2$. The same machine condition demands different choices, so track time or index the policy by shift.",
+    "questions": [
+      {
+        "ask": "Two pumps have identical output. Changing pump from the last shift costs 2 credits. A planner tracks only demand and shifts left. What should it add to price the next action?",
+        "choices": [
+          "The first pump ever used",
+          "The last pump used",
+          "The total number of switches so far"
+        ],
+        "answer": 1,
+        "why": "Two schedules can have the same switch count and end on different pumps. The last pump determines whether choosing pump A now incurs the fee.",
+        "hint": [
+          "Try histories AA and AB. Would choosing A next incur the same fee after each?",
+          null,
+          "Try histories AB and BA. Both have one switch. Would choosing A next cost the same?"
+        ]
+      },
+      {
+        "ask": "A state records an integer stock from 0 through 4, the last machine mode A or B, and 1, 2 or 3 shifts left. All combinations are possible. How many states are there before termination?",
+        "answer": 30,
+        "why": "There are five stock levels including zero, two previous modes and three remaining horizons. Their Cartesian product has $5\\cdot2\\cdot3=30$ elements. The terminal time is excluded.",
+        "hint": "List every stock level, including zero. How many mode and time pairs go with each?"
+      },
+      {
+        "ask": "A switch fee is removed. Output, next stock, allowed actions and every other cost depend only on current stock, time and the newly chosen mode. Which history can now be discarded?",
+        "choices": [
+          "The previous mode",
+          "Current stock even if it limits shipments",
+          "The time left even if costs change by shift"
+        ],
+        "answer": 0,
+        "why": "Changing only the previous mode leaves all future options and outcomes unchanged. Stock and time can still change a decision under the stated rules.",
+        "hint": [
+          null,
+          "Hold time and mode fixed. Can two stock levels allow different shipments?",
+          "Try the same command in two shifts. Could the price differ?"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "value-and-policy-iteration",
+    "title": "Evaluate a policy or improve it?",
+    "source": "02465 · Sutton & Barto §§4.1–4.4",
+    "idea": "A policy specifies which action to take. Its value is the expected sum of discounted rewards. With a known model, policy iteration evaluates that rule and then improves it. On each sweep, value iteration maximises the expected sum of immediate reward and discounted next value over actions at each state.",
+    "example": "In one state, staying earns 2 and returns to the same state. Exiting earns 5 and ends the process. At discount $0.5$, always staying gives $V=2+0.5V$, so $V=4$. Exiting improves it. Check the exit value by comparing $2+0.5(5)=4.5$ with 5.",
+    "questions": [
+      {
+        "ask": "Staying earns 3 and returns to the same state. Exiting earns 5 and ends the process. Discount is $0.75$. Starting from value zero, what does one value-iteration sweep assign?",
+        "choices": [
+          "$5$",
+          "$12$",
+          "$3$"
+        ],
+        "answer": 0,
+        "why": "Compare $3+0.75(0)$ with 5. The first sweep sees no continuation value yet. A value obtained by repeatedly staying answers a different question.",
+        "hint": [
+          null,
+          "Each sweep uses the previous values. What continuation value is available for sweep one?",
+          "That is the immediate reward for staying. What competing action must the sweep consider?"
+        ]
+      },
+      {
+        "ask": "A fixed policy earns 3 at each step and always returns to its starting state. The first reward is undiscounted and each later one has an extra factor of $0.75$. What is its infinite-horizon value?",
+        "answer": 12,
+        "why": "The return is $3+0.75V$ because the same policy restarts after one step. Solving $0.25V=3$ gives 12. The discount keeps the infinite sum finite.",
+        "hint": "After the first reward, the same policy restarts. Write its value again with one discount factor."
+      },
+      {
+        "ask": "A policy exits for reward 5 in its only state. An alternative earns 3 and returns to that state. At discount $0.75$, which action does one greedy improvement choose after exact evaluation?",
+        "choices": [
+          "Return to the state",
+          "Exit immediately",
+          "Both actions tie"
+        ],
+        "answer": 0,
+        "why": "The old policy has value 5. Taking the alternative once and then following the old policy earns $3+0.75(5)=6.75$, beating 5. Greedy improvement includes the future reward.",
+        "hint": [
+          null,
+          "Try returning once, then follow the old policy. Include the discounted reward from that next choice.",
+          "Compare the exit reward with the immediate reward for returning plus the discounted old value."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "exploring-actions",
+    "title": "Exploration in a bandit problem",
+    "source": "02465 · Sutton & Barto §§2.2–2.5",
+    "idea": "When only the chosen action reveals its reward, an unlucky early result can hide a good alternative. An epsilon-greedy rule chooses a uniformly random action with probability $\\epsilon$ and otherwise takes the best current estimate. The random draw includes that best action.",
+    "example": "With two actions, a unique leader and $\\epsilon=0.2$, deliberate exploitation contributes 0.8 to the leader’s probability. Exploration contributes another $0.2/2=0.1$. The probabilities 0.9 and 0.1 sum to one.",
+    "questions": [
+      {
+        "ask": "A factory keeps selecting the supplier with the best estimated yield. Each estimate changes only when that supplier is used. A neglected supplier improves silently. Why might the factory never detect it?",
+        "choices": [
+          "Its old estimate automatically rises with time.",
+          "The improved supplier may never be sampled again.",
+          "A high observed yield at one supplier fixes the other’s estimate."
+        ],
+        "answer": 1,
+        "why": "A greedy rule can keep the same leader indefinitely. New observations of that leader tell us nothing directly about an alternative whose yield changed.",
+        "hint": [
+          "What would trigger an update if another month passed with no order?",
+          null,
+          "Follow each supplier’s records separately. Whose observations enter each estimate?"
+        ]
+      },
+      {
+        "ask": "There are four actions and a unique leader. With probability $0.2$ draw uniformly from all four, otherwise choose the leader. What is the probability of choosing the leader?",
+        "answer": 0.85,
+        "why": "The two routes give $0.8+0.2/4=0.85$. The random draw sometimes returns the leader, so 0.8 counts only some of its selections.",
+        "hint": "Split selection into two routes. Can the random draw also pick the leader?"
+      },
+      {
+        "ask": "A supplier’s yield drifts. Compare its mean after 1,000 observations with a running estimate updated as $Q\\gets Q+0.1(R-Q)$ for each observed yield $R$. Which puts more weight on observation 1,001?",
+        "choices": [
+          "The mean of all observations",
+          "The running estimate with gain 0.1",
+          "Both give equal weight"
+        ],
+        "answer": 1,
+        "why": "The running estimate gives the new yield weight 0.1. The updated sample mean gives it $1/1001$. A larger gain responds sooner to drift but also reacts more to observation noise.",
+        "hint": [
+          "Write the new mean as a weighted sum of the old mean and one fresh observation.",
+          null,
+          "How does the newest observation’s weight in a sample mean depend on the sample count?"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "returns-and-bootstraps",
+    "title": "Learn before a trajectory ends",
+    "source": "02465 · Sutton & Barto §§5.1, 6.1 and 7.1",
+    "idea": "A Monte Carlo target sums actual rewards to the end of an episode. Temporal-difference (TD) learning can stop earlier and substitute an estimated value for the unseen tail. This is bootstrapping. With discount $\\gamma$, each step forward adds one factor of $\\gamma$.",
+    "example": "An episode pays 2 and then 4 before ending. With $\\gamma=0.5$ its return is $2+0.5(4)=4$. If the intermediate value estimate is 2, the one-step target is $2+0.5(2)=3$. The difference comes from the estimated tail.",
+    "questions": [
+      {
+        "ask": "A recording stops after one reward, but the process continues. You know the next state and its estimated value. Which target can you form for this transition with a known positive discount?",
+        "choices": [
+          "The complete realised return",
+          "A guaranteed zero future reward",
+          "A one-step target using the next value"
+        ],
+        "answer": 2,
+        "why": "The observed reward plus the discounted next estimate is available now. A logging cutoff leaves the future unknown. Only true termination establishes a zero continuation value by definition.",
+        "hint": [
+          "Which future rewards were actually recorded? Can an estimate tell you what really happened?",
+          "Does switching off the recorder change what the process does next?",
+          null
+        ]
+      },
+      {
+        "ask": "You observe rewards 1 and $-2$ on successive steps. The state reached after step two has estimated value 6. With $\\gamma=0.5$, what is the two-step target?",
+        "answer": 1.5,
+        "why": "Use $1+0.5(-2)+0.5^2(6)=1.5$. The value estimate starts two steps away, so it gets two discount factors.",
+        "hint": "Leave the first reward undiscounted. Apply one more discount factor at each following step."
+      },
+      {
+        "ask": "An episode actually ends on the first step with reward −3. A saved nonterminal value estimate of 8 belongs to the reset state. What should be the target for the final transition?",
+        "choices": [
+          "$-3+8$",
+          "$0$",
+          "$-3$"
+        ],
+        "answer": 2,
+        "why": "The final reward counts, and there is no continuation in this episode. Adding the reset value would let the next episode contribute to the previous one.",
+        "hint": [
+          "Which episode contains the reset state? Check where the return should stop.",
+          "Which part disappears at termination, the reward just received or the rewards still to come?",
+          null
+        ]
+      }
+    ]
+  },
+  {
+    "id": "on-and-off-policy",
+    "title": "Sarsa and Q-learning",
+    "source": "02465 · Sutton & Barto §§6.4–6.5",
+    "idea": "An action value $Q(s,a)$ estimates the return from taking action $a$ in state $s$. Both Sarsa and Q-learning move the old estimate partway towards a reward plus a discounted continuation. Sarsa uses the next action actually selected. Q-learning uses the largest available next estimate. Add the learning rate times the difference between the target and the old estimate to the old estimate.",
+    "example": "With reward 1 and discount $0.5$, the behaviour picks an action worth 2 when another is worth 8. The Sarsa target is $1+0.5(2)=2$. The Q-learning target is $1+0.5(8)=5$. The targets would agree if the chosen action were a maximiser.",
+    "questions": [
+      {
+        "ask": "A nonterminal state offers next action values 1 and 5. Exploration selects the first. With positive discount, which target is larger for the same transition?",
+        "choices": [
+          "Sarsa",
+          "Q-learning",
+          "The targets tie"
+        ],
+        "answer": 1,
+        "why": "Q-learning uses 5 and Sarsa uses 1. Their immediate reward is identical, so the gap is four times the discount. The behaviour still generated the same transition for both updates.",
+        "hint": [
+          "Identify the action selected during exploration. Compare its value with the largest available one.",
+          null,
+          "Cancel the common reward. Are the two continuation estimates equal?"
+        ]
+      },
+      {
+        "ask": "Take one Sarsa step from estimate 4. Reward is 2, discount is 0.8, the chosen next action has value 1 and the best has value 5. With learning rate 0.5, what is the updated estimate?",
+        "answer": 3.4,
+        "why": "The chosen action gives target $2+0.8(1)=2.8$. Move halfway from 4 towards it to obtain $4+0.5(2.8-4)=3.4$. Reporting 2.8 would skip the learning rate.",
+        "hint": "Use the chosen action to form a target, then move the old estimate partway towards it."
+      },
+      {
+        "ask": "A transition ends the episode with reward 2. Both methods start from estimate 4 and use learning rate 0.5. What do they store?",
+        "choices": [
+          "Both store 2.",
+          "Q-learning stores more than Sarsa.",
+          "Both store 3."
+        ],
+        "answer": 2,
+        "why": "Both use terminal target 2. Updating halfway from 4 gives 3. No next action is available to separate the two targets.",
+        "hint": [
+          "Check the learning rate. Does a single update replace the entire previous estimate?",
+          "What action could either method take after the episode has ended?",
+          null
+        ]
+      }
+    ]
+  },
+  {
+    "id": "multistep-returns",
+    "title": "Choose where a multi-step return stops",
+    "source": "02465 · Sutton & Barto §§7.1–7.2",
+    "idea": "For a fixed policy, an $n$-step target uses observed rewards $r_1$ through $r_n$, then estimates the rest with the value $V(s_n)$ of the state reached. Discount reward $r_k$ by $\\gamma^{k-1}$ and the estimate by $\\gamma^n$. If the episode ends on or before step $n$, include the final reward and use zero for all future value.",
+    "example": "With discount 0.5, rewards 4 and 2, and value estimates 6 after one step and 4 after two, the one-step target is $4+0.5(6)=7$. Two steps give $4+0.5(2)+0.25(4)=6$. The second observation replaces an estimate of 6 by $2+0.5(4)=4$ one step into the future.",
+    "questions": [
+      {
+        "ask": "A robot usually learns from three steps. It reaches a true terminal state after receiving rewards 3 and 5, then resets immediately. Which target belongs to the original start?",
+        "choices": [
+          "$3+\\gamma 5+\\gamma^2V(s_{reset})$",
+          "$3+\\gamma V(s_1)$",
+          "$3+\\gamma 5$"
+        ],
+        "answer": 2,
+        "why": "Both rewards belong to the episode and the continuation at termination is zero. Using the first successor’s value would stop one step early. The reset begins a different return.",
+        "hint": [
+          "Which episode contains the rewards predicted at the reset state?",
+          "The second reward was observed before termination. Where does it enter this expression?",
+          null
+        ]
+      },
+      {
+        "ask": "A continuing route yields rewards $-1,3,2$ on successive steps. After step three the estimated value is 10. With $\\gamma=0.5$, what is the three-step target?",
+        "answer": 2.25,
+        "why": "The reward terms contribute $-1+0.5(3)+0.25(2)=1$. The remaining value contributes $0.5^3(10)=1.25$, giving 2.25.",
+        "hint": "Work backwards from the last state. Discount the running total once before adding each preceding reward."
+      },
+      {
+        "ask": "Compare two- and three-step targets on the same continuing path with fixed estimates and positive discount. The third reward plus the discounted third-state value exceeds the second-state value. Which target is larger?",
+        "choices": [
+          "They agree because the first two rewards match.",
+          "The two-step target",
+          "The three-step target"
+        ],
+        "answer": 2,
+        "why": "Subtracting cancels both early rewards. The three-step target gains $\\gamma^2$ times the positive difference $r_3+\\gamma V(s_3)-V(s_2)$. A longer horizon can also lower the target if that difference is negative.",
+        "hint": [
+          "Cancel the two shared rewards. Which later quantities remain?",
+          "Compare both continuations at the second state before transporting them back to the start.",
+          null
+        ]
+      }
+    ]
+  },
+  {
+    "id": "shared-features",
+    "title": "Linear value approximation",
+    "source": "02465 · Sutton & Barto §§9.3–9.4",
+    "idea": "With features $x$ and weights $w$, a linear value estimate is $w^Tx$. For a fixed target $G$, the half-squared error gives the update $w\\gets w+\\alpha(G-w^Tx)x$. Other states share those weights. Their predictions change according to how much their feature vectors align with $x$.",
+    "example": "Start at $w=(0,0)$ and observe $x=(1,2)$ with target 4 and rate $0.25$. The update adds $0.25(4)(1,2)=(1,2)$. A different state with features $(1,1)$ now predicts 3. Its increase equals the feature dot product $1+2=3$.",
+    "questions": [
+      {
+        "ask": "An update adds $(2,1)$ to the weights. Which unvisited state sees no change in its linear value estimate?",
+        "choices": [
+          "$(1,-2)$",
+          "$(2,1)$",
+          "$(1,2)$"
+        ],
+        "answer": 0,
+        "why": "The prediction change is the dot product with the weight change. For $(1,-2)$ it is $2-2=0$. The other two vectors give 4 and 5.",
+        "hint": [
+          null,
+          "The features match the update direction. What is the dot product of a vector with itself?",
+          "Take the dot product with the weight change. Can two positive products cancel?"
+        ]
+      },
+      {
+        "ask": "Start with $w=(1,-1)$. Update once on features $(2,1)$ with target 5 and rate $0.25$ using half-squared error. What is the new prediction for features $(1,-1)$?",
+        "answer": 3,
+        "why": "The old training prediction is $2-1=1$. The update adds $0.25(5-1)(2,1)=(2,1)$, giving $w=(3,0)$. Its dot product with the test features is 3. The training prediction would instead be 6.",
+        "hint": "Update the weights using the training features. Then switch to the new features for prediction."
+      },
+      {
+        "ask": "Each state now has a separate one-hot vector with a single 1 in its own position. Use one plain gradient step on a single state with a fixed target and no regularisation. What happens to the other predictions?",
+        "choices": [
+          "They stay unchanged.",
+          "They all move by the same amount.",
+          "They all shrink towards zero."
+        ],
+        "answer": 0,
+        "why": "Only the coordinate selected by the current state can change. Every other one-hot vector selects a different coordinate. This representation behaves like a table of independent entries.",
+        "hint": [
+          null,
+          "Mark the active coordinate in each feature vector. Which states use the updated weight?",
+          "What term in the update would shrink a weight whose feature is zero?"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "eligibility-traces",
+    "title": "Give earlier features credit with eligibility traces",
+    "source": "02465 · Sutton & Barto §§12.1–12.2",
+    "idea": "In linear temporal-difference learning, an accumulating trace records recent features. Start each episode at zero. Before applying the current prediction error $\\delta_t$ (target minus prediction), set $z_t=\\gamma\\lambda z_{t-1}+x_t$. Here $x_t$ is the current feature vector, $\\gamma$ the discount and $\\lambda$ the trace parameter. Add $\\alpha\\delta_t z_t$ to the weights at rate $\\alpha$.",
+    "example": "Let $\\gamma\\lambda=0.3$. Visits with features $(1,0)$ and then $(0,1)$ give traces $(1,0)$ and $(0.3,1)$. The first feature still receives credit. With error 2 on the second visit and rate 0.1, the weight changes on that visit are $(0.06,0.2)$.",
+    "questions": [
+      {
+        "ask": "A feature takes value 1 on two consecutive visits starting with zero trace. With $0<\\gamma\\lambda<1$, how does its accumulating trace just before the second weight update compare with 1?",
+        "choices": [
+          "It exceeds 1.",
+          "It equals 1 because the feature is binary.",
+          "It falls below 1 because old visits decay."
+        ],
+        "answer": 0,
+        "why": "The first visit leaves a positive remnant $\\gamma\\lambda$. The second adds a fresh 1, giving $1+\\gamma\\lambda$. A rule that resets the active trace to 1 would behave differently.",
+        "hint": [
+          null,
+          "Does the trace store the latest feature alone or also a contribution from the previous visit?",
+          "After decaying the old trace, which new contribution still has to enter?"
+        ]
+      },
+      {
+        "ask": "Start with zero trace. Successive features are $(1,0),(1,1),(0,1)$. Use $\\gamma=0.8$, $\\lambda=0.5$ and rate $0.25$. The third error is $-3$. What is the change in the first weight from the third update alone?",
+        "answer": -0.42,
+        "why": "The decay factor is $0.8(0.5)=0.4$. The first trace component goes from 1 to 1.4 to 0.56. Its weight changes by $0.25(-3)(0.56)=-0.42$, even though the feature is now inactive.",
+        "hint": "Track only the first coordinate over all three visits. Multiply its final trace by the signed error and rate."
+      },
+      {
+        "ask": "Use a positive learning rate, nonzero error, current features $(0,1)$ and $\\lambda=0$. Which weights change?",
+        "choices": [
+          "Both weights, since both features appeared earlier",
+          "Neither weight, since the trace vanishes",
+          "Only the second weight"
+        ],
+        "answer": 2,
+        "why": "Zero trace decay factor removes all previous contributions. The current feature vector still enters with coefficient 1, giving the ordinary one-step update along $(0,1)$.",
+        "hint": [
+          "Which factor multiplies earlier visits when the trace parameter is zero?",
+          "Does the decay factor multiply the freshly added feature vector?",
+          null
+        ]
+      }
+    ]
+  },
+  {
+    "id": "replay-targets",
+    "title": "Trace a replayed transition through a DQN",
+    "source": "02465 · week 13 · Sutton & Barto §16.5",
+    "idea": "A deep Q-network (DQN) reuses stored transitions. In standard DQN the online network predicts $Q(s,a)$ for the recorded action. A frozen target network supplies the largest next action value for $y=r+\\gamma\\max_b Q_{target}(s',b)$. For true termination use $y=r$. Train the online network while holding the target network fixed. Periodically copy the online weights to the target network.",
+    "example": "A nonterminal move earns 1 with discount 0.5. The online prediction for the recorded action is 4. The target network gives next values $(6,2)$, so $y=1+0.5(6)=4$. Even if the online network prefers the second next action, this transition currently has zero error.",
+    "questions": [
+      {
+        "ask": "On a replayed nonterminal move, the target network gives next values $(3,7)$ and the online network gives $(9,1)$. The behaviour policy took the first next action. Which continuation enters the standard DQN target?",
+        "choices": [
+          "3 from the action taken in the recording",
+          "7 from maximising the target network",
+          "9 from maximising the online network"
+        ],
+        "answer": 1,
+        "why": "Standard DQN maximises over the frozen network’s next values. The recorded next action can differ from this maximiser. Using online values for both sides would couple the target directly to each training step.",
+        "hint": [
+          "Is the continuation chosen by replaying the behaviour policy or by comparing available actions?",
+          null,
+          "Which network is kept fixed between scheduled copies?"
+        ]
+      },
+      {
+        "ask": "A nonterminal transition has reward $-2$, discount 0.75 and frozen next values $(1,8)$. The online network predicts 5.5 for the recorded state and action. What is the signed error, target minus prediction?",
+        "answer": -1.5,
+        "why": "The target is $-2+0.75(8)=4$. Subtracting the prediction gives $4-5.5=-1.5$. The online estimate is too high for this sample.",
+        "hint": "Find the largest frozen next value and discount it. Include the immediate reward before subtracting the online prediction."
+      },
+      {
+        "ask": "Other replay samples change the online weights. Score the same stored transition again before the next target copy. Assume deterministic networks, fixed inputs and unchanged rewards. What can change?",
+        "choices": [
+          "The current prediction can change while the target stays fixed.",
+          "Both quantities must move by the same amount.",
+          "Both quantities must stay fixed because the transition is stored."
+        ],
+        "answer": 0,
+        "why": "Shared online weights can alter the prediction for a previously seen state and action. The reward and frozen next values stay fixed. A later weight copy can change the target for a nonterminal move.",
+        "hint": [
+          null,
+          "Has any update reached the network that supplies the continuation?",
+          "Does replay store a permanent prediction or evaluate the recorded state and action again?"
+        ]
+      }
+    ]
+  }
+]

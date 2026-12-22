@@ -55,8 +55,8 @@ def _geometry(key):
     elif key == "conditioning":
         parts = [_dot(138+36*col, 41+36*row, 10, GOLD if col < 2 else INK)
                  for col in range(10) for row in range(4)]
-        parts.append(_path([(111, 21), (210, 21), (210, 94), (274, 94), (274, 167),
-                            (111, 167), (111, 21)], INK))
+        parts.append(_path([(111, 21), (264, 21), (264, 94), (192, 94), (192, 131),
+                            (111, 131), (111, 21)], INK))
     elif key == "rank":
         for i in range(-3, 4):
             parts.append(_path([(100, 95+i*22), (245, 95+i*22), (405, 95)], INK))

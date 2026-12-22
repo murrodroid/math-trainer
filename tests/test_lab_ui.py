@@ -29,3 +29,17 @@ def test_prediction_before_exploration(server, local_page, topic, parameter, cou
     assert page.evaluate("document.body.scrollWidth <= innerWidth")
     page.get_by_role("button", name="Met the criteria").click()
     expect(page.get_by_text("Independent", exact=True)).to_have_count(1)
+
+
+def test_gradient_interaction(server, local_page):
+    page = local_page
+    page.goto(server + "/learn/backpropagation")
+    expect(page.get_by_role("slider")).to_have_count(0)
+    page.locator("button.choice").nth(1).click()
+    expect(page.locator(".readout")).to_contain_text("gradient is −2")
+    expect(page.locator(".readout")).to_contain_text("Path A contributes 2 and path B contributes −4")
+    slider = page.get_by_role("slider", name="Second target").locator('[tabindex="0"]')
+    slider.press("ArrowLeft")
+    expect(page.locator(".readout")).to_contain_text("gradient is 2")
+    page.get_by_role("button", name="Try again").click()
+    expect(page.get_by_role("slider")).to_have_count(0)

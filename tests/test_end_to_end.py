@@ -61,3 +61,35 @@ def test_delayed_transfer(tmp_path):
             session = db.save(replace(session, attempt=updated), session.version, now)
         db.end(session, now)
     assert summary(db.history()) == {"filter-fit": (True, True)}
+
+
+def test_reading_during_review(tmp_path, local_page):
+    """Check that reading a directly linked lesson or quiz delays only a pending transfer."""
+    from dataclasses import replace
+    from datetime import datetime, timezone
+    from pathlib import Path
+
+    from math_trainer.items import load_bank
+    from math_trainer.store import Store
+
+    path = tmp_path / "reading.db"
+    db = Store(path)
+    past = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    bank = load_bank(Path("content"))
+    session = db.begin(None, 5, past, item=bank["projection.contrast"])
+    finished = replace(session.attempt, screen="finished")
+    saved = db.save(replace(session, attempt=finished), session.version, past)
+    db.end(saved, past)
+    with running_server(path) as server:
+        local_page.goto(server + "/learn/counting")
+        assert db.history()[0].guided_at is None
+        local_page.goto(server + "/learn/projection")
+        first = db.history()[0].guided_at
+        assert first is not None
+        local_page.goto(server + "/quizzes/svd")
+        second = db.history()[0].guided_at
+        assert second > first
+        local_page.goto(server + "/quizzes/latent-semantics")
+        assert db.history()[0].guided_at > second
+        local_page.goto(server + "/quizzes")
+        assert len(db.history()) == 1

@@ -64,3 +64,19 @@ def test_phase_lab_waits_for_prediction(dynamics, decision):
         attempt = advance(item, attempt, event)
     assert learner_view(item, attempt)["lab"] == "phase"
     assert attempt.stages["meaning"].commitment == decision
+
+
+def test_alternative_invariance_proof(dynamics):
+    """Check the proposed explicit solution independently of the signed gap equation."""
+    case = dynamics["invariance.case"]
+    assert any("uniqueness" in criterion for criterion in case.steps[2].criteria)
+    for initial in (-1, 0, 3):
+        for t in (0, .5, 1):
+            # x = (1 + x0) exp(t) - 1, y = x². The field is affine, so unique.
+            dx = (1 + initial) * exp(t)
+            x = dx - 1
+            y, dy = x**2, 2 * x * dx
+            if t == 0:
+                assert (x, y) == (initial, initial**2)
+            assert dx == pytest.approx(1+x)
+            assert dy == pytest.approx(2*x+2*y)

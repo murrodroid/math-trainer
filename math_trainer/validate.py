@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import get_args
 
 from .items import Item, Mode, Role, load_bank
+from .study import load_units
 
 AREAS = {
     "filter-fit": "mlsp", "online-update": "mlsp",
@@ -63,6 +64,8 @@ def main() -> int:
     args = parser.parse_args()
     try:
         bank = load_bank(args.root)
+        if args.release:
+            groups = load_units(args.root.parent / "study")
     except ValueError as exc:
         print(exc, file=sys.stderr)
         return 1
@@ -71,6 +74,9 @@ def main() -> int:
         print(*errors, sep="\n", file=sys.stderr)
         return 1
     print(f"Validated {len(bank)} exercise(s).")
+    if args.release:
+        units = [u for group in groups.values() for u in group]
+        print(f"Validated {len(units)} quizzes with {sum(len(u.questions) for u in units)} questions.")
     return 0
 
 

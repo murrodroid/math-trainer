@@ -17,7 +17,7 @@ FEEDBACK = {
 def render_attempt(view: dict, dispatch: Callable[[Event], None]) -> None:
     screen = view["screen"]
     memory = app.storage.client
-    with ui.element("main").classes("sheet"):
+    with ui.element("div").classes("sheet"):
         with ui.row().classes("masthead"):
             with ui.row().classes("brand"):
                 ui.icon("functions").props("aria-hidden=true")

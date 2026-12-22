@@ -37,6 +37,7 @@ class Entry:
     started: datetime
     ended: datetime | None
     status: str
+    guided_at: datetime | None = None
 
 
 SCHEMA = """
@@ -53,6 +54,9 @@ CREATE TABLE IF NOT EXISTS stages (
     attempt_id INTEGER, phase TEXT, hints INTEGER, commitment TEXT,
     first_check TEXT, last_check TEXT, retries INTEGER, result TEXT,
     PRIMARY KEY (attempt_id, phase)
+);
+CREATE TABLE IF NOT EXISTS guidance (
+    contrast_id INTEGER PRIMARY KEY, viewed TEXT NOT NULL
 );
 """
 
@@ -161,11 +165,26 @@ class Store:
             db.execute("""UPDATE attempts SET status='abandoned', ended=?
                           WHERE session_id=? AND status='active'""", (now.isoformat(), session.id))
 
+    def viewed(self, family: str, now: datetime):
+        """Keep only the latest guidance for a pending transfer, even across a restart."""
+        with self._connect() as db:
+            db.execute("""
+                INSERT OR REPLACE INTO guidance(contrast_id, viewed)
+                SELECT id, ? FROM (
+                    SELECT id, item_id FROM attempts
+                    WHERE status='finished' AND item_id IN (?, ?, ?)
+                    ORDER BY id DESC LIMIT 1
+                ) WHERE item_id=?
+            """, (now.isoformat(), f"{family}.case", f"{family}.contrast",
+                  f"{family}.transfer", f"{family}.contrast"))
+
     def history(self) -> list[Entry]:
         with self._connect() as db:
-            rows = db.execute("""SELECT a.*,s.quick FROM attempts a JOIN sessions s
-                                 ON a.session_id=s.id ORDER BY a.id""")
+            rows = db.execute("""SELECT a.*,s.quick,g.viewed FROM attempts a
+                                 JOIN sessions s ON a.session_id=s.id
+                                 LEFT JOIN guidance g ON a.id=g.contrast_id ORDER BY a.id""")
             return [Entry(row["session_id"], bool(row["quick"]), _attempt(db, row),
                           datetime.fromisoformat(row["started"]),
                           datetime.fromisoformat(row["ended"]) if row["ended"] else None,
-                          row["status"]) for row in rows]
+                          row["status"], datetime.fromisoformat(row["viewed"]) if row["viewed"] else None)
+                    for row in rows]

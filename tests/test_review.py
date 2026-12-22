@@ -81,3 +81,13 @@ def test_order():
     assert choose(bank, history, SESSION, NOW + 2 * DAY).id == "b.contrast"
     history.append(done("case", 2, difficulty="goal", name="c"))
     assert choose(bank, history, SESSION, NOW + 2 * DAY).id == "c.bridge"
+
+
+def test_delayed_guidance():
+    from dataclasses import replace
+    contrast = replace(done("contrast", 1), guided_at=NOW + 4 * DAY)
+    history = [done("case", 0), contrast]
+    assert not choose(family(), history, SESSION, NOW + 4.99 * DAY)
+    assert choose(family(), history, SESSION, NOW + 5 * DAY).role == "transfer"
+    assert not summary(history + [done("transfer", 4)])
+    assert summary(history + [done("transfer", 5)]) == {"f": (True, True)}

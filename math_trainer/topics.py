@@ -74,3 +74,28 @@ TOPICS = {
         "Work backwards from future costs to choose an action under uncertainty.",
         "Decide whether to buy a reading", "Plan two cycles with an uncertain backlog"),
 }
+
+RELATED = {
+    "backpropagation": "shared-gradients",
+    "gradient-descent": "curvature",
+    "linear-maps": "basis-change",
+    "projection": "svd",
+    "regression": "orthogonal-fit",
+    "logistic-regression": "decision-costs",
+    "filter-fit": "covariance-and-prediction",
+    "online-update": "shared-features",
+    "linear-flow": "ode-modes",
+    "invariance": "chain-rule",
+    "rank": "elimination",
+    "counting": "graph-walks",
+    "conditioning": "conditional-means",
+    "sampling": "fourier-bins",
+    "bellman": "state-and-horizon",
+}
+
+# Other quizzes which directly rehearse the decision in a reserved transfer.
+EXTRA_GUIDANCE = {
+    "projection": ("spectrum", "distance-and-features", "latent-semantics"),
+    "filter-fit": ("conditional-means",),
+    "regression": ("likelihood-and-loss", "averages-and-approximation", "tail-bounds", "curvature"),
+}

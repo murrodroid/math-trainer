@@ -1,11 +1,11 @@
 """Only instantiated after a meaning prediction or an explicit pass."""
 
-from math import radians
+from math import cos, radians, tau
 
 from nicegui import ui
 
 from .diagrams import GOLD, INK, _dot, _path
-from .labs import descent, flow, variance
+from .labs import alarm, backups, descent, flow, gradient, returns, sampled, variance
 
 
 def _plot(bounds, labels, curves, markers):
@@ -57,7 +57,76 @@ def _descent(eta):
                    f"After six steps the point is ({values[-1][0]:.3f}, {values[-1][1]:.3f}).")
 
 
+def _bars(rows, limit, signed=False):
+    origin = 280 if signed else 148
+    scale = (132 if signed else 260) / limit
+    bars = [f'<svg viewBox="0 0 450 {len(rows)*40}" aria-hidden="true">']
+    for i, (label, value, colour) in enumerate(rows):
+        offset = value * scale
+        bars.append(f'<text x="0" y="{26+i*40}">{label} {value:g}</text>'
+                    f'<rect x="{origin+min(offset,0)}" y="{10+i*40}" width="{abs(offset)}" '
+                    f'height="18" rx="3" fill="{colour}"/>')
+    bars.append(_path([(origin, 4), (origin, len(rows)*40-4)], "#81998e", 1))
+    return "".join(bars) + "</svg>"
+
+
+def _gradient(weight, target):
+    paths = gradient(weight, target)
+    if paths is None:
+        return "", "At zero the activation has a corner. Choose a derivative convention before backpropagating."
+    a, b, total = paths
+    chart = _bars([("Path A", a, INK), ("Path B", b, GOLD), ("Total", total, INK)], 38, True)
+    message = (f"Path A contributes {a:g} and path B contributes {b:g}. "
+               f"The weight gradient is {total:g}. With step size 0.05, "
+               f"the next weight is {weight - .05 * total:g}.")
+    return chart, message.replace("-", "−")
+
+
+def _alarm(percent):
+    true, false, share = alarm(percent)
+    return (_bars([("True", true, INK), ("False", false, GOLD)], 600),
+            f"Per 800 packages, expect {true:g} true and {false:g} false flags. "
+            f"{share:.1%} of flagged packages are faulty.")
+
+
+def _walk(steps):
+    free, wall = returns(int(steps))
+    return (_bars([("Free", free, INK), ("Wall", wall, GOLD)], 70),
+            f"Of {2**int(steps)} command strings, {free} return to zero. "
+            f"{wall} return without crossing the wall. Why do odd lengths give zero?")
+
+
+def _sampling(rate):
+    a, b = sampled(rate)
+    paths = [([(n, cos(tau*f*n/rate)) for n in range(11)], colour)
+             for f, colour in ((18, INK), (42, GOLD))]
+    plot = _plot((0, 10, -1, 1), [(n, n) for n in range(0, 11, 2)], paths,
+                 [(n, y, colour) for path, colour in paths for n, y in path])
+    return plot, (f"Over eleven samples, the 18 Hz (green) and 42 Hz (orange) cosines appear at {a:g} and {b:g} Hz. "
+                  + ("The samples coincide." if a == b else "The samples differ."))
+
+
+def _delivery(fee):
+    fly, save, best = backups(fee)
+    choice = "Both choices tie." if fly == save else (
+        "Fly first." if fly < save else "Save the charge.")
+    return (_bars([("Fly first", fly, INK), ("Save", save, GOLD)], 10),
+            f"{choice} Flying first costs {fly:g}, saving the charge costs {save:g}. "
+            f"The minimum is {best:g} credits.")
+
+
+LESSON_LABS = {
+    "backpropagation": ("Which path dominates the gradient?", _gradient,
+                        [("Weight", -1, 2, .25, 1), ("Second target", 0, 8, 1, 5)]),
+    "counting": ("Return histories with and without a wall", _walk, [("Steps", 1, 8, 1, 4)]),
+    "conditioning": ("How many flags are true?", _alarm, [("Faulty packages (%)", 0, 100, 1, 50)]),
+    "sampling": ("Two cosines at the sample instants", _sampling, [("Samples per second", 50, 100, 1, 60)]),
+    "bellman": ("Cost of each first decision", _delivery, [("Second courier fee", 0, 10, 1, 2)]),
+}
+
+
 LABS = {
+    **LESSON_LABS,
     "covariance": ("Variance by direction", _covariance,
                    [("Covariance", -1.5, 1.5, .1, 1), ("Angle in degrees", -90, 90, 5, 45)]),
     "phase": ("Paths in the x–y plane", _phase, [("Vertical rate", -1, 1, .1, 0)]),

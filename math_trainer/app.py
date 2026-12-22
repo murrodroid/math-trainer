@@ -6,13 +6,15 @@ from pathlib import Path
 from fastapi import Request
 from nicegui import ui
 
-from . import hub
+from . import hub, quiz_ui
 from .items import load_bank
 from .practice import Event, advance, learner_view
 from .review import choose, quick_items
 from .store import Session, Stale, Store
+from .study import NEXT, load_units
 from .ui import render_attempt
-from .validate import validate_bank
+from .topics import EXTRA_GUIDANCE, RELATED
+from .validate import AREAS, validate_bank
 
 
 def now():
@@ -30,11 +32,14 @@ def main() -> None:
     parser.add_argument("--port", type=int, default=8080)
     parser.add_argument("--db", type=Path, default=Path.home() / ".math-trainer" / "practice.sqlite3")
     args = parser.parse_args()
-    bank = load_bank(Path(__file__).resolve().parents[1] / "content")
+    root = Path(__file__).resolve().parents[1]
+    bank = load_bank(root / "content")
+    groups = load_units(root / "study")
     if errors := validate_bank(bank):
         parser.error("\n".join(errors))
     store = Store(args.db)
     guided = quick_items(bank)
+    quizzes_by_id = {unit.id: unit for group in groups.values() for unit in group}
 
     def end(session):
         try:
@@ -73,7 +78,7 @@ def main() -> None:
     def home(request: Request, topic: str = ""):
         path = request.url.path
         style()
-        with ui.element("main").classes("hub"):
+        with ui.element("div").classes("hub"):
             hub.header(path)
             pending = hub.resume(store.resume(), end)
             if path == "/session":
@@ -85,14 +90,31 @@ def main() -> None:
     @ui.page("/learn/{key}")
     def learn(key: str):
         style()
-        with ui.element("main").classes("hub"):
+        with ui.element("div").classes("hub"):
             hub.header("/learn")
             hub.resume(store.resume(), end)
             if key not in hub.LESSONS or f"{key}.bridge" not in guided or f"{key}.drill" not in guided:
                 ui.label("Lesson unavailable.")
                 ui.link("Browse lessons", "/learn")
                 return
+            if key in AREAS:
+                store.viewed(key, now())
             hub.lesson(key, launch)
+
+    @ui.page("/quizzes")
+    @ui.page("/quizzes/{key}")
+    def quizzes(key: str = "", q: str = ""):
+        style()
+        with ui.element("div").classes("hub"):
+            hub.header("/quizzes")
+            hub.resume(store.resume(), end)
+            if unit := quizzes_by_id.get(key):
+                for family in AREAS:
+                    if key == RELATED[family] or key in EXTRA_GUIDANCE.get(family, ()):
+                        store.viewed(family, now())
+                quiz_ui.quiz(unit, quizzes_by_id.get(NEXT.get(key)))
+            else:
+                quiz_ui.library(groups, q)
 
     @ui.page("/practice")
     def practice():
@@ -102,7 +124,7 @@ def main() -> None:
             ui.navigate.to("/")
             return
         if not session.available(bank):
-            with ui.element("main").classes("sheet"):
+            with ui.element("div").classes("sheet"):
                 ui.label("The exercise changed. Your unfinished work won’t be graded.")
                 ui.button("Return home", on_click=lambda: end(session)).props("no-caps")
             return

@@ -43,3 +43,18 @@ def test_full_session(server, local_page):
     expect(page.get_by_role("button", name="Next exercise")).not_to_be_visible()
     page.get_by_role("button", name="End session").click()
     expect(page.get_by_role("heading", name="Choose a topic")).to_be_visible()
+
+
+@pytest.mark.parametrize("minutes", [5, 20])
+def test_filtered_session(server, local_page, minutes):
+    from playwright.sync_api import expect
+
+    page = local_page
+    page.goto(server + "/session")
+    page.get_by_text("All areas", exact=True).click()
+    page.get_by_role("option", name="Machine learning").click()
+    page.get_by_role("button", name=f"{minutes} min", exact=True).click()
+    page.get_by_role("button", name=f"Start {minutes} minutes").click()
+    expect(page.get_by_text("An image archive", exact=False)).to_be_visible()
+    assert "eigenvector" not in page.locator("main").inner_text().lower()
+    expect(page).to_have_url(server + "/practice")

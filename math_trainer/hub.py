@@ -1,17 +1,19 @@
 """Browse topics, choose guided work, or start a scheduled session."""
 
 from functools import partial
+from urllib.parse import urlencode
 
 from nicegui import ui
 
 from .diagrams import diagram
+from .lab_view import LESSON_LABS, render_lab
 from .lessons import LESSONS
 from .maths import render_math
 from .review import choose, next_due, summary
 from .store import Session
-from .topics import TOPICS
+from .topics import RELATED, TOPICS
 
-NAV = {"/": "Home", "/concepts": "Concepts", "/trainer": "Paper trainer", "/learn": "Learn"}
+NAV = {"/": "Home", "/concepts": "Concepts", "/trainer": "Paper trainer", "/learn": "Learn", "/quizzes": "Quizzes"}
 AREAS = {"machine-learning": "Machine learning", "mlsp": "Signal processing",
          "dynamical-systems": "Dynamical systems"}
 FILTERS = {"all": "All topics", "linear-algebra": "Linear algebra",
@@ -68,6 +70,8 @@ def _detail(key, launch):
                     lambda: ui.navigate.to(f"/learn/{key}"))
             _action("Concepts", topic.concept, "lightbulb", "3 min", partial(launch, key, "bridge"))
             _action("Paper trainer", topic.drill, "edit", "2 min", partial(launch, key, "drill"))
+            _action("Quiz", "Three questions with hints and explanations", "quiz", "3 min",
+                    lambda: ui.navigate.to(f"/quizzes/{RELATED[key]}"))
 
 
 def catalogue(path, bank, launch, initial):
@@ -86,6 +90,8 @@ def catalogue(path, bank, launch, initial):
             "/concepts": "What would you do? Think it through or type a draft before comparing.",
             "/trainer": "Solve one problem on paper. Check the number or compare your working.",
         }[path]).classes("intro")
+    if path == "/learn":
+        ui.link("Explore more skills in the quiz library", "/quizzes").classes("other-lessons")
     filters = ui.toggle(FILTERS, value="all", on_change=lambda: results.refresh())
     filters.props("flat no-caps").classes("filters")
 
@@ -118,6 +124,7 @@ def catalogue(path, bank, launch, initial):
         if not matches:
             ui.label("No matching topics").classes("rating").props("role=status")
             ui.label("Try a different search or select All topics.").classes("note")
+            ui.link("Search the quiz library", "/quizzes?" + urlencode({"q": query}))
             return
         current = selected if selected in matches else matches[0]
         with ui.element("div").classes("catalogue" if home else "directory"):
@@ -178,7 +185,8 @@ def scheduled(bank, history, clock, begin, pending):
         for family, (method, both) in scores.items():
             outcome = "Both independent" if both else "Method independent" if method else "Method needed help"
             ui.label(f"{TOPICS[family].title} · {outcome}").classes("note")
-    ui.label("Only the first unseen, due transfer in each topic counts.").classes("note")
+    ui.label("Only the first unseen, due transfer in each topic counts. Opening its lesson or "
+             "linked quiz puts this check off for at least 24 hours.").classes("note")
 
 
 def follow_up(session, bank, history, now, another, launch):
@@ -229,8 +237,11 @@ def lesson(key, launch):
                     correct = selected == note.correct
                     feedback = ("Correct. " if correct else "Try another approach. ") + note.choices[selected][1]
                     ui.html(render_math(feedback)).props("role=status").classes("hint" if not correct else "success")
+                    if key in LESSON_LABS:
+                        render_lab(key)
                     ui.button("Try again", on_click=lambda: quiz.refresh(None)).props("flat no-caps")
             quiz()
         ui.html("Practise this topic", tag="h2")
         _action("Concepts", TOPICS[key].concept, "lightbulb", "3 min", partial(launch, key, "bridge"))
         _action("Paper trainer", TOPICS[key].drill, "edit", "2 min", partial(launch, key, "drill"))
+        ui.link("Related quiz", f"/quizzes/{RELATED[key]}").classes("other-lessons")
