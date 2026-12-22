@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "id": "bellman.drill",
+  "family": "bellman",
+  "role": "drill",
+  "revision": 1,
+  "area": "machine-learning",
+  "skills": ["probability", "optimisation", "discrete-maths"],
+  "mode": "calculate",
+  "minutes": 2,
+  "scenario": "A computing service has two cycles to handle a job. In the first cycle, standard processing costs 1 credit and leaves a backlog with probability $3/4$. Accelerated processing costs 3 credits and leaves a backlog with probability $1/4$. In the second cycle, you observe whether a backlog remains. If so, clear it for 6 credits or leave it and pay a final penalty of 9 credits. An empty queue costs nothing. Add all costs without discounting.",
+  "method_terms": ["Bellman", "dynamic programming", "backward induction"],
+  "steps": [
+    {
+      "phase": "work",
+      "ask": "Work backwards from the last cycle. Which first action minimises the expected total cost and what is that cost?",
+      "hints": [
+        "At the start of the second cycle, what would you spend for each possible queue state?",
+        "For each first action, add its price to the probability-weighted cost of the remaining cycle."
+      ],
+      "reference": "The last cycle costs $\\min(6,9)=6$ with a backlog and 0 otherwise. Standard processing therefore costs $1+(3/4)6=5.5$ on average. Accelerated processing costs $3+(1/4)6=4.5$. Choose accelerated processing and clear any backlog.",
+      "criteria": [
+        "Optimise the second decision for each queue state, or compare the full plans in a tree.",
+        "Include both first-cycle prices and use the correct probabilities to justify the lower total."
+      ],
+      "pitfall": "Choosing the cheaper first cycle ignores how often it leaves expensive work for later.",
+      "numeric": {
+        "label": "Minimum expected credits to two decimals",
+        "expected": 4.5,
+        "atol": 0.005
+      }
+    },
+    {
+      "phase": "meaning",
+      "ask": "The final penalty drops to 3 credits. Which decisions change, and why?",
+      "hints": [
+        "Is clearing a backlog still worth the price?",
+        "How much expected second-cycle cost would the extra 2 credits for faster processing now avoid?"
+      ],
+      "reference": "Leave any backlog and pay 3. Standard processing now costs $1+(3/4)3=3.25$ in expectation and accelerated processing costs $3+(1/4)3=3.75$. Choose standard processing. Acceleration saves only 1.5 expected credits later and costs 2 extra now.",
+      "criteria": [
+        "Revise the cost of a backlog before comparing the first actions.",
+        "Justify the switch by comparing totals or by comparing the extra price with the expected saving."
+      ],
+      "pitfall": "Keeping the old value of the backlog freezes a decision that is no longer optimal."
+    }
+  ],
+  "sources": [
+    {
+      "locator": "02465 · Herlau (2025) §6.2, eq. 6.7",
+      "skill": "Use a finite-horizon Bellman backup with action-dependent transition probabilities."
+    }
+  ],
+  "verification": "Use four equally likely outcomes for each first action. With a penalty of 9, the least expensive standard plan incurs 7, 7, 7 and 1 credits. The best accelerated plan incurs 9, 3, 3 and 3. With a penalty of 3 the respective totals across all outcomes become 13 and 15."
+}

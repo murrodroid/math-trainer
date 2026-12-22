@@ -49,7 +49,17 @@ def answers():
     for feature, target in [(-2, 1), (3, -0.7)]:
         w -= 0.1 * derivative(lambda v: (feature * v - target)**2 / 2, w)
     position = (3 + 4j) * cmath.exp((-1 + 4j) * log(5))
+    walks = [w for w in product((-1, 1), repeat=4)
+             if sum(w) == 0 and min(sum(w[:i]) for i in range(1, 5)) >= 0]
+    # Subtract row three (1,0,0) from the first two to obtain a permuted identity.
+    basis = {(1, a, b) for a, b in ((1, 0), (0, 1), (0, 0))}
+    assert {(x-int(bool(y or z)), y, z) for x, y, z in basis} == {(1,0,0), (0,1,0), (0,0,1)}
     return {
+        "counting": str(len(walks)),
+        "rank": str(len(basis)),
+        "bellman": str(min(2, 4, 4 + 2)),
+        "conditioning": str(Fraction(6, 6 + 1)),
+        "sampling": str(min(rate for rate in (80, 84, 96) if rate > 2 * 42)),
         "backpropagation": f"{derivative(two_head_loss, 1):.0f}",
         "linear-maps": f"({x},{y})^T",
         "gradient-descent": str(step),

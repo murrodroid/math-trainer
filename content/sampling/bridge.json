@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "id": "sampling.bridge",
+  "family": "sampling",
+  "role": "bridge",
+  "revision": 1,
+  "area": "mlsp",
+  "skills": [
+    "discrete-maths",
+    "reasoning"
+  ],
+  "mode": "model",
+  "minutes": 3,
+  "scenario": "A line scanner sees stripes of brightness $1+\\cos(2\\pi f x)$ at integer pixel positions $x$. To save space, it keeps only even positions, starting at zero. The fabric has $f=0.4$ cycles per original pixel.",
+  "method_terms": [
+    "aliasing",
+    "Nyquist"
+  ],
+  "steps": [
+    {
+      "phase": "work",
+      "ask": "Could a coarser pattern give exactly the same stored values? Find its frequency in cycles per original pixel, between 0 and 0.25.",
+      "hints": [
+        "How far apart are retained positions?",
+        "Compare the phases of two patterns at x equal to twice an integer."
+      ],
+      "reference": "Yes. At $x=2n$, the oscillating part is $\\cos(2\\pi·0.8n)=\\cos(2\\pi·0.2n)$. The second frequency is 0.2 cycles per stored sample, or 0.1 cycles per original pixel.",
+      "criteria": [
+        "Give the frequency in the original units.",
+        "Show coincidence at all retained positions, or fold about the new half-rate."
+      ],
+      "pitfall": "A cycle per pair of pixels and a cycle per pixel differ by a factor of two.",
+      "numeric": {
+        "label": "Cycles per original pixel to three decimals",
+        "expected": 0.1,
+        "atol": 0.0005
+      }
+    },
+    {
+      "phase": "meaning",
+      "ask": "You need to keep only low-frequency stripes and avoid false coarse patterns. Should you smooth before or after dropping pixels?",
+      "hints": [
+        "At which stage do the two candidate fabrics still look different?",
+        "What would a filter applied to identical stored data produce?"
+      ],
+      "reference": "Low-pass filter before dropping pixels. Attenuate frequencies above the new half-rate of 0.25 cycles per original pixel while retaining the desired lower band. After sampling, these two inputs are indistinguishable.",
+      "criteria": [
+        "Place the filter before decimation and explain the irreversible overlap. Sampling more densely also avoids the ambiguity if storage permits."
+      ],
+      "pitfall": "Smoothing after the loss of information can remove a genuine coarse pattern along with its alias."
+    }
+  ],
+  "sources": [
+    {
+      "locator": "02462 lecture 4, slides 17–18",
+      "skill": "Identify information lost between samples."
+    }
+  ],
+  "verification": "At retained indices, the two phase angles sum to 2πn. At x=1 the two cosines have opposite signs."
+}

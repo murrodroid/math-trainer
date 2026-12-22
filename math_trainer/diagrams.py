@@ -1,6 +1,6 @@
 """Small mathematical illustrations for the topic browser only."""
 
-from math import cos, exp, sin
+from math import cos, exp, sin, tau
 
 INK = "#116448"
 GOLD = "#b66520"
@@ -34,7 +34,35 @@ def _network():
 def _geometry(key):
     parts = [_path([(72, 152), (530, 152)], "#86ac99", 1),
              _path([(115, 18), (115, 176)], "#86ac99", 1)]
-    if key == "linear-maps":
+    if key == "sampling":
+        def wave(f, n):
+            return 82 + 43*n, 95 - 61*cos(tau*f*n)
+        parts = [_path([wave(f, i/40) for i in range(401)], colour)
+                 for f, colour in ((.3, INK), (.7, GOLD))]
+        parts.extend(_dot(*wave(.3, n), 5) for n in range(11))
+    elif key in ("counting", "bellman"):
+        def level(k):
+            return [(100 + 100*k, 95 + (2*j-k)*18) for j in range(k + 1)]
+        parts = []
+        for k in range(4):
+            for i, point in enumerate(level(k)):
+                for end in level(k+1)[i:i+2]:
+                    parts.append(_path([point, end], "#84ab97", 1.8))
+        route = [0, 0, 1, 1, 2] if key == "counting" else [0, 1, 2, 2, 3]
+        parts.append(_path([level(k)[i] for k, i in enumerate(route)], GOLD, 4))
+        for k in range(5):
+            parts.extend(_dot(*point, 7, "#faf9f5", INK) for point in level(k))
+    elif key == "conditioning":
+        parts = [_dot(138+36*col, 41+36*row, 10, GOLD if col < 2 else INK)
+                 for col in range(10) for row in range(4)]
+        parts.append(_path([(111, 21), (210, 21), (210, 94), (274, 94), (274, 167),
+                            (111, 167), (111, 21)], INK))
+    elif key == "rank":
+        for i in range(-3, 4):
+            parts.append(_path([(100, 95+i*22), (245, 95+i*22), (405, 95)], INK))
+            parts.append(_dot(245, 95+i*22))
+        parts.append(_dot(405, 95, 8, GOLD))
+    elif key == "linear-maps":
         for i in range(-3, 4):
             for direction in (1, -1):
                 parts.append(_path([(300 + 50 * i + 19 * j * direction, 95 + 6 * i - 18 * j * direction)
@@ -47,7 +75,8 @@ def _geometry(key):
             x = 132 + i * 11
             y = 185 - x * .29 + 23 * sin(7 * i) + 10 * cos(3 * i)
             parts.append(_dot(x, y, 4.5, INK))
-            parts.append(_path([(x, y), (x, 185 - x * .29)], "#87ab98", 1))
+            foot = (x - .29 * (y - 185)) / (1 + .29**2) if key == "projection" else x
+            parts.append(_path([(x, y), (foot, 185 - foot * .29)], "#87ab98", 1))
         parts.append(_path([(98, 156.58), (510, 37.1)], GOLD, 3))
     elif key == "linear-flow":
         for i in range(1, 7):

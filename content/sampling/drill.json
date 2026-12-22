@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "id": "sampling.drill",
+  "family": "sampling",
+  "role": "drill",
+  "revision": 1,
+  "area": "mlsp",
+  "skills": [
+    "discrete-maths",
+    "reasoning"
+  ],
+  "mode": "calculate",
+  "minutes": 2,
+  "scenario": "A motor produces $x(t)=\\cos(2\\pi·73t)$ where time is in seconds. A logger takes exactly 100 samples per second, beginning at $t=0$.",
+  "method_terms": [
+    "aliasing",
+    "Nyquist"
+  ],
+  "steps": [
+    {
+      "phase": "work",
+      "ask": "Find a cosine between 0 and 50 Hz with exactly the same samples. Show why the match continues at every sample.",
+      "hints": [
+        "What time does sample n represent?",
+        "How does subtracting a whole number of turns change the cosine?"
+      ],
+      "reference": "At sample $n$ the angle is $2\\pi·73n/100$. Subtract $2\\pi n$ and use the evenness of cosine. The result is $\\cos(2\\pi·27n/100)$, a 27 Hz alias.",
+      "criteria": [
+        "Give 27 Hz and justify agreement for every integer index. A frequency folding argument is valid."
+      ],
+      "pitfall": "Taking the remainder modulo 100 alone leaves 73 outside the requested band.",
+      "numeric": {
+        "label": "Frequency in Hz to three decimals",
+        "expected": 27,
+        "atol": 0.0005
+      }
+    },
+    {
+      "phase": "meaning",
+      "ask": "A second logger can sample at 160 Hz. Can it separate these two frequencies?",
+      "hints": [
+        "Where is the new half-rate?",
+        "Compare the phases at sample 1 at the new rate."
+      ],
+      "reference": "Yes. Both frequencies lie below 80 Hz and their angles at $n=1$ are distinct inside $(0,\\pi)$, where cosine decreases strictly.",
+      "criteria": [
+        "Use the new frequency band or show just one unequal pair of samples."
+      ],
+      "pitfall": "Recording longer at the original rate repeats the same ambiguity."
+    }
+  ],
+  "sources": [
+    {
+      "locator": "02462 lecture 4, slides 17–18",
+      "skill": "Identify information lost between samples."
+    }
+  ],
+  "verification": "At 100 Hz, 73+27 is exactly one sampling rate. At 160 Hz the samples at n=1 differ in sign."
+}

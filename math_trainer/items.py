@@ -13,7 +13,7 @@ Role = Literal["case", "drill", "bridge", "contrast", "transfer"]
 Mode = Literal["model", "derive", "calculate", "prove", "explore"]
 Phase = Literal["goal", "method", "work", "meaning"]
 Skill = Literal["linear-algebra", "matrix-calculus", "probability",
-                "optimisation", "dynamics", "reasoning"]
+                "optimisation", "dynamics", "reasoning", "discrete-maths"]
 
 
 def plain_text(value: str) -> str:
@@ -42,7 +42,7 @@ class Source(Record):
 class Numeric(Record):
     label: Text
     expected: float
-    atol: float = Field(gt=0)
+    atol: float = Field(ge=0)
 
 
 class Step(Record):

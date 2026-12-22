@@ -21,7 +21,7 @@ def test_example():
     assert item.steps[2].numeric.expected == pytest.approx(1 / 3)
     assert validate_bank(bank) == []
     errors = validate_bank({item.id: item}, release=True)
-    assert sum("missing slot" in e for e in errors) == 37
+    assert sum("missing slot" in e for e in errors) == 47
     assert any("projection.bridge" in e for e in errors)
 
 
@@ -43,7 +43,7 @@ def test_bad_path(tmp_path, filename, duplicate):
 
 @pytest.mark.parametrize(("path", "value"), [
     ("steps.1.phase", "work"), ("steps.2.numeric.expected", float("inf")),
-    ("steps.2.numeric.atol", 0), ("steps.2.numeric.expected", True),
+    ("steps.2.numeric.atol", -1), ("steps.2.numeric.expected", True),
     ("steps.2.numeric.expected", "0.5"), ("steps.0.numeric", None),
     ("scenario", "<b>raw</b>"), ("steps.2.reference", r"$\href{javascript:evil}{x}$"),
     ("steps.0.ask", "$x"), ("steps.1.hints.0", " \t"),
@@ -85,3 +85,8 @@ def test_disclosure(record, tmp_path):
 def test_inequalities_in_separate_formulas(record):
     record["scenario"] = "Suppose $0<x$ and $y>0$."
     assert Item.model_validate(record).scenario == record["scenario"]
+
+
+def test_discrete_skill(record):
+    record["skills"] = ["reasoning", "discrete-maths"]
+    assert "discrete-maths" in Item.model_validate(record).skills

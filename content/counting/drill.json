@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "id": "counting.drill",
+  "family": "counting",
+  "role": "drill",
+  "revision": 1,
+  "area": "machine-learning",
+  "skills": ["discrete-maths", "reasoning"],
+  "mode": "calculate",
+  "minutes": 2,
+  "scenario": "A simulator builds a training set of six-command trajectories for a sliding camera. Each starts at 0 on an unbounded line and must end at 1. Each command moves one unit left, moves one unit right or waits in place. Exactly one command must be a wait. Every valid command sequence appears once.",
+  "method_terms": ["binomial coefficient", "product rule"],
+  "steps": [
+    {
+      "phase": "work",
+      "ask": "How many trajectories are in the training set? Explain how your count includes each sequence once.",
+      "hints": [
+        "How many moves change the position? How many more right moves than left moves are needed?",
+        "Fix the wait in one slot. Which of the remaining slots do you need to choose to determine the whole sequence?"
+      ],
+      "reference": "The five moves must include three right and two left to end one unit ahead. Choose the wait in 6 ways. Choose the two left slots among the five left over in $5\\cdot4/2=10$ ways. The right slots are then fixed, giving $6\\cdot10=60$ sequences.",
+      "criteria": [
+        "Use both the length and the final displacement to establish the move counts.",
+        "Count each ordering once. The equivalent count $6!/(3!2!1!)$ or a complete enumeration also works."
+      ],
+      "pitfall": "Ten counts the possibilities for a fixed wait slot. Moving the wait changes the recorded sequence even when the endpoint stays the same.",
+      "numeric": {
+        "label": "Number of trajectories",
+        "expected": 60,
+        "atol": 0
+      }
+    },
+    {
+      "phase": "meaning",
+      "ask": "With exactly two waits in the same six commands, could the simulator produce any training example ending at 1?",
+      "hints": [
+        "Compare the number of moves with the distance to the target.",
+        "What happens to the parity of the position after each move that changes it?"
+      ],
+      "reference": "No. Four moves from 0 always end at an even position. Equivalently, if $r$ moves go right, the displacement is $r-(4-r)=2r-4$, which cannot be 1.",
+      "criteria": [
+        "Rule out every ordering using parity, integer move counts or an exhaustive argument."
+      ],
+      "pitfall": "Enough moves to cover the distance do not guarantee that the remaining moves can cancel in pairs."
+    }
+  ],
+  "sources": [
+    {"locator": "01017 autumn 2025, weeks 8–9", "skill": "Count ordered outcomes by choosing slots for identical actions."},
+    {"locator": "Beelen et al., Discrete Mathematics 2.1.e, §§1.2 and 1.4", "skill": "Combine counts for successive choices and account for indistinguishable selections."}
+  ],
+  "verification": "Enumerate the 729 length-six tuples over {-1,0,1}. Among tuples summing to 1, exactly 60 have one zero and none have two zeros."
+}

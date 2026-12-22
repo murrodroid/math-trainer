@@ -14,7 +14,8 @@ AREAS = {
     "regression": "machine-learning", "projection": "machine-learning",
 }
 SUPPLEMENTAL = dict.fromkeys(("backpropagation", "linear-maps", "gradient-descent",
-                              "logistic-regression"), "machine-learning")
+                              "logistic-regression", "conditioning", "rank", "counting",
+                              "bellman"), "machine-learning") | {"sampling": "mlsp"}
 LABS = {"projection.bridge": "covariance", "linear-flow.bridge": "phase",
         "regression.bridge": "descent"}
 

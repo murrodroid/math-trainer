@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "id": "rank.bridge",
+  "family": "rank",
+  "role": "bridge",
+  "revision": 1,
+  "area": "machine-learning",
+  "skills": ["linear-algebra", "reasoning"],
+  "mode": "model",
+  "minutes": 3,
+  "scenario": "A workshop models power in watts as $P=ax+by$, where $x$ and $y$ are two motor settings. The motors have always run in a fixed ratio. Trials at $(1,2)$ and $(3,6)$ used 12 and 36 watts respectively. Assume the model and readings are exact.",
+  "method_terms": ["rank", "kernel", "identifiability"],
+  "steps": [
+    {
+      "phase": "work",
+      "ask": "Predict the power at $(4,8)$. Can the workshop also quote a unique power at $(2,2)$? Justify both decisions.",
+      "hints": [
+        "Which new setting keeps the ratio used in the trials?",
+        "Write the two equations for the coefficients. Can different pairs satisfy both?"
+      ],
+      "reference": "Both trials give $a+2b=12$. At $(4,8)$ the power is $4(a+2b)=48$ watts. At $(2,2)$ the power is $2a+2b$. The pairs $(a,b)=(4,4)$ and $(6,3)$ both fit, yet they predict 16 and 18 watts respectively. The second quote is ambiguous.",
+      "criteria": [
+        "Show why the observed combination fixes the first prediction.",
+        "Demonstrate the ambiguity with two fits or by varying one free coefficient."
+      ],
+      "pitfall": "Two exact readings can repeat the same constraint when one input row is a multiple of the other.",
+      "numeric": {
+        "label": "Power at (4, 8) in watts to three decimals",
+        "expected": 48,
+        "atol": 0.0005
+      }
+    },
+    {
+      "phase": "meaning",
+      "ask": "You can repeat the old trials a hundred times or measure once at $(1,1)$. Which would let you determine both coefficients, and why?",
+      "hints": [
+        "Which option can distinguish the fits you found?",
+        "Subtract the new measurement equation from the first trial equation. Which unknown remains?"
+      ],
+      "reference": "Choose $(1,1)$. If the new power is $p$, then $a+b=p$ and $a+2b=12$ give $b=12-p$ and $a=2p-12$. This independent equation raises the rank from one to two. Repetition leaves it unchanged.",
+      "criteria": [
+        "Choose the new ratio and justify uniqueness by elimination, a nonzero determinant or independent rows.",
+        "Explain why repeating the exact measurements adds no constraint."
+      ],
+      "pitfall": "Repeated noisy measurements can improve precision. The obstacle here is that the motors have never varied independently."
+    }
+  ],
+  "sources": [
+    {"locator": "Treil (2017), ch. 2 §7", "skill": "Use rank to check whether the observations identify a parameter vector."},
+    {"locator": "Herlau, Schmidt and Mørup (2023), §8.1", "skill": "Predict from a linear combination of features."}
+  ],
+  "verification": "The original rows sum to (4,8), so their outputs sum to 48. The direction (2,-1) leaves both trials unchanged but changes the prediction at (2,2) by 2. Stacking (1,2) and (1,1) gives determinant -1."
+}

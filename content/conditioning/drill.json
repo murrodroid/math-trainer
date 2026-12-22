@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "id": "conditioning.drill",
+  "family": "conditioning",
+  "role": "drill",
+  "revision": 1,
+  "area": "machine-learning",
+  "skills": [
+    "probability",
+    "reasoning"
+  ],
+  "mode": "calculate",
+  "minutes": 2,
+  "scenario": "A scheduler predicts the duration of a new job. One quarter of jobs take 9 minutes and the rest take 3. A flag appears on 80% of the long jobs and on two out of fifteen short jobs.",
+  "method_terms": [
+    "conditional expectation",
+    "Bayes"
+  ],
+  "steps": [
+    {
+      "phase": "work",
+      "ask": "A job is flagged. How many minutes should the scheduler predict to minimise expected squared error?",
+      "hints": [
+        "Which jobs belong in the average now?",
+        "Imagine 100 jobs. How many of each duration are flagged?"
+      ],
+      "reference": "Of 25 long jobs, 20 are flagged. Of 75 short jobs, 10 are flagged. The conditional mean is $(20·9+10·3)/30=7$ minutes. It minimises squared error because shifting the prediction by $a$ from the mean adds $a^2$ to the average cost.",
+      "criteria": [
+        "Use both ways a job can be flagged. A probability tree or Bayes’ rule works too.",
+        "Weight each duration by its share among flagged jobs."
+      ],
+      "pitfall": "Using 80% as the chance of a long job reverses the conditioning.",
+      "numeric": {
+        "label": "Predicted minutes to three decimals",
+        "expected": 7,
+        "atol": 0.0005
+      }
+    },
+    {
+      "phase": "meaning",
+      "ask": "The scheduler switches to absolute error. Should it keep the same prediction?",
+      "hints": [
+        "Compare the two candidate durations.",
+        "Which duration accounts for over half the flagged jobs?"
+      ],
+      "reference": "No. The median is 9 minutes. Between 3 and 9, raising a prediction by a minute reduces the error on twice as many flagged jobs as it increases it on. Above 9 both errors grow.",
+      "criteria": [
+        "Justify why 9 is optimal, using the median or the slopes of the expected loss."
+      ],
+      "pitfall": "The best predictor depends on the cost even when the evidence stays the same."
+    }
+  ],
+  "sources": [
+    {
+      "locator": "Pitman, Probability §§1.4–1.5, 6.2",
+      "skill": "Reweight outcomes after observing evidence."
+    }
+  ],
+  "verification": "On [3,9] the conditional squared loss is (2(9-z)^2+(3-z)^2)/3=(z-7)^2+8. The absolute loss decreases on that interval."
+}

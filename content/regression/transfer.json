@@ -47,7 +47,7 @@
       "reference": "A mean of $n$ pulses has variance $4/n$. Independence and Gaussian errors give weighted least squares with relative weights $4,4,1$. Fit the intercept and slope together. Fitting every individual pulse would give the same line because within-depth scatter is constant in the line parameters.",
       "criteria": [
         "Derive the precisions from the averaging process.",
-        "Use the weighted line fit or an equivalent elimination of the intercept. Give the deepest probe less influence per report."
+        "Use the weighted line fit or an equivalent elimination of the intercept. Give the deepest probe’s squared residual one quarter of the weight of either averaged report."
       ],
       "pitfall": "Using the same weight for every report discards the gain from averaging independent pulses."
     },

@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "id": "conditioning.bridge",
+  "family": "conditioning",
+  "role": "bridge",
+  "revision": 1,
+  "area": "machine-learning",
+  "skills": [
+    "probability",
+    "reasoning"
+  ],
+  "mode": "model",
+  "minutes": 3,
+  "scenario": "An inspection camera flags 90% of defective tiles and 10% of sound tiles. At a new factory only 1% of tiles are defective. A supervisor thinks a flagged tile is almost certainly defective. Assume the error rates still hold.",
+  "method_terms": [
+    "conditional expectation",
+    "Bayes"
+  ],
+  "steps": [
+    {
+      "phase": "work",
+      "ask": "Is the supervisor right? What fraction of the flagged tiles would you expect to be defective in a large batch?",
+      "hints": [
+        "Does the camera see more defective or sound tiles?",
+        "Count the true and false flags per 1,000 tiles."
+      ],
+      "reference": "Expect 9 true flags and 99 false flags per 1,000 tiles. Among flags the defective fraction is $9/(9+99)=1/12$. The large pool of sound tiles produces most flags.",
+      "criteria": [
+        "Use the defect rate and both conditional flag rates.",
+        "Divide by all flags. Odds or a frequency table are equally valid."
+      ],
+      "pitfall": "A high detection rate alone says little about how often an alarm is right.",
+      "numeric": {
+        "label": "Fraction of flags to three decimals",
+        "expected": 0.08333333333333333,
+        "atol": 0.0005
+      }
+    },
+    {
+      "phase": "meaning",
+      "ask": "What fraction of all tiles would need to be defective for exactly half of the flagged tiles to be defective?",
+      "hints": [
+        "What would have to be equal among the flags?",
+        "Call the defect fraction p. Express the frequency of each type of flag."
+      ],
+      "reference": "Balance the true and false flags. Solving $0.9p=0.1(1-p)$ gives $p=0.1$. At this rate each group contributes 9 flags per 100 tiles.",
+      "criteria": [
+        "Set equal contributions and obtain 10%, or verify it by counting and explain why it is unique."
+      ],
+      "pitfall": "Half the flags being correct need not mean half the tiles are defective."
+    }
+  ],
+  "sources": [
+    {
+      "locator": "Pitman, Probability §§1.4–1.5, 6.2",
+      "skill": "Reweight outcomes after observing evidence."
+    }
+  ],
+  "verification": "The prior odds 1/99 times likelihood ratio 9 give posterior odds 1/11. Prior odds 1/9 give equal posterior odds."
+}

@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "id": "rank.drill",
+  "family": "rank",
+  "role": "drill",
+  "revision": 1,
+  "area": "machine-learning",
+  "skills": ["linear-algebra", "reasoning"],
+  "mode": "calculate",
+  "minutes": 2,
+  "scenario": "A scheduler predicts run time in minutes by $x^T w$ with three real weights and no intercept. Rows of $X$ count three types of operation. The model fits $Xw=y$ exactly, with $X=\\begin{pmatrix}1&0&1\\\\0&1&1\\\\1&1&2\\end{pmatrix}$ and $y=(4,7,11)^T$.",
+  "method_terms": ["rank", "null space", "row space"],
+  "steps": [
+    {
+      "phase": "work",
+      "ask": "Find the rank of $X$ and the number of free weights. Predict the time for $x=(2,1,3)^T$ and show why every exact fit agrees.",
+      "hints": [
+        "How many rows give independent constraints?",
+        "Set $w_3=t$ and express the other weights in terms of $t$. What happens when you compute the new prediction?"
+      ],
+      "reference": "The first two rows are independent and sum to the third. The rank is 2, leaving one free parameter. Every fit has $w=(4-t,7-t,t)^T$. The new time is $2(4-t)+(7-t)+3t=15$ minutes. Equivalently, the new row is twice the first row plus the second.",
+      "criteria": [
+        "Justify rank 2 and one free parameter.",
+        "Obtain 15 minutes by cancelling the free parameter or combining observed rows and their times."
+      ],
+      "pitfall": "One fitted vector supplies a prediction but cannot establish that every fit gives the same prediction.",
+      "numeric": {
+        "label": "Run time in minutes to three decimals",
+        "expected": 15,
+        "atol": 0.0005
+      }
+    },
+    {
+      "phase": "meaning",
+      "ask": "The scheduler removes one operation of the third type, giving $x=(2,1,2)^T$. Can it still predict one exact time from these observations?",
+      "hints": [
+        "Which weight determines the effect of removing this operation?",
+        "How does the modified row act on the vector $(-1,-1,1)^T$?"
+      ],
+      "reference": "No. The time becomes $15-t$. For example, $t=1$ and $t=3$ give 14 and 12 minutes while fitting all three trials. The new row detects changes in a direction that the recorded jobs could not distinguish.",
+      "criteria": [
+        "Show dependence on the free parameter with a formula, two valid fits or a nonzero dot product with a null vector."
+      ],
+      "pitfall": "The previous prediction was fixed because of a relation among the counts. Removing one operation breaks that relation."
+    }
+  ],
+  "sources": [
+    {"locator": "Treil (2017), ch. 2 §§6–7", "skill": "Connect the solution set of a linear system to its kernel and row space."},
+    {"locator": "Herlau, Schmidt and Mørup (2023), §8.1", "skill": "Interpret the design matrix and a new feature vector."}
+  ],
+  "verification": "The top left two-by-two minor is one and the last column is the sum of the others. The new row equals the first plus the third, so the prediction is 4+11. Fits (2,5,2) and (4,7,0) give distinct times of 13 and 15 on the modified job."
+}

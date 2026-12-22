@@ -60,3 +60,10 @@ def test_learn_retry_and_paper(server, local_page):
     page.get_by_role("button", name="Try again").click()
     expect(page.get_by_text("One hidden value", exact=False)).to_be_visible()
     expect(page.get_by_role("button", name="Hint", exact=True)).to_be_visible()
+
+
+def test_probability_discovers_concept(server, local_page):
+    page = local_page
+    page.goto(server)
+    page.get_by_role("button", name="Probability", exact=True).click()
+    expect(page.get_by_role("button", name="Weighted regression", exact=True)).to_be_visible(timeout=1200)

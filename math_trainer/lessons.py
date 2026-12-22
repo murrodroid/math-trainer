@@ -249,4 +249,132 @@ LESSONS: dict[str, Lesson] = {
         ),
         correct=1,
     ),
+    "counting": Lesson(
+        principle=(
+            "A history records every action in order. A state keeps the information needed "
+            "to predict what happens next. Several histories can lead to the same state."
+        ),
+        example=(
+            "A robot starts at 0 on a line. Each command moves it one unit left or right. "
+            "Either move is always possible and future motion depends only on position. "
+            "The two-step histories are LL, LR, RL and RR. Both LR and RL end at 0.",
+            r"Take four steps from the start. Each step doubles the number of histories, "
+            r"giving $2^4=16$. If $r$ steps go right, the final position is "
+            r"$r-(4-r)=2r-4$. The five possible values of $r$ give just five positions, "
+            r"$-4,-2,0,2,4$.",
+            r"To return to 0, choose two of the four slots for right steps. There are "
+            r"$4\cdot3$ ways to pick the slots one after the other. Each pair is counted "
+            r"twice because swapping the order of selection gives the same two slots. "
+            r"That leaves $4\cdot3/2=6$ return histories.",
+        ),
+        question=(
+            "A wall now forbids any step into a negative position. "
+            "How many legal four-step histories start and end at 0?"
+        ),
+        choices=(
+            ("$6$", "This counts every return, including histories that go left immediately."),
+            ("$3$", "Starting right is necessary. A right followed by two left steps still crosses the wall."),
+            ("$2$", "The only legal returns are right, right, left, left and right, left, right, left."),
+        ),
+        correct=2,
+    ),
+    "rank": Lesson(
+        principle=(
+            r"Rank counts independent constraints. A linear model predicts $Xw$ on the training data. If a nonzero vector $v$ "
+            r"satisfies $Xv=0$, then $w$ and $w+v$ make identical predictions there. "
+            r"The data identify all weights only when the columns of $X$ are independent."
+        ),
+        example=(
+            r"A bakery models batch time as $b+aA+cB$, where $A$ and $B$ indicate recipes. "
+            r"Every recorded batch used exactly one of them. Recipe A takes 6 minutes and B takes 9.",
+            r"The design rows are $(1,1,0)$ and $(1,0,1)$. They are independent, so the rank "
+            r"is 2. Changes invisible to both predictions form a kernel of dimension $3-2=1$.",
+            r"Adding $t$ to the baseline $b$ and subtracting $t$ from both recipe effects "
+            r"preserves both predictions. The observations determine $c-a=3$ minutes, "
+            r"even though the baseline is unknown.",
+        ),
+        question=(
+            r"The bakery adds a third recipe as the baseline, keeping the same three columns. "
+            r"Its row is $(1,0,0)$. What is the rank after observing all three recipes?"
+        ),
+        choices=(
+            ("$2$", "The original dependence used the fact that the indicators always summed to one. The new row breaks that equality."),
+            ("$1$", "Even before the new observation, the two distinct recipe rows were linearly independent."),
+            ("$3$", "Subtract the new row from each original row. Together with the new row, these give all three coordinate directions."),
+        ),
+        correct=2,
+    ),
+    "conditioning": Lesson(
+        principle=(
+            "After observing a flag, restrict attention to flagged cases. Bayes’ rule asks "
+            "what fraction of that smaller group came from each possible cause. "
+            "A detector’s hit rate answers a different question about cases whose cause is known."
+        ),
+        example=(
+            r"A detector flags three quarters of faulty packages and one eighth of sound ones. "
+            r"One package in five is faulty. Imagine 40 packages with these proportions.",
+            r"Of the 8 faulty packages, expect $8·3/4=6$ flags. Of the 32 sound ones expect $32/8=4$.",
+            r"Among all flags, the probability of a fault is $6/(6+4)=3/5$. "
+            r"In symbols, for fault $F$ and alarm $A$, $P(F\mid A)=P(A\mid F)P(F)/P(A)$.",
+        ),
+        question="Half the packages are now faulty. With unchanged detection rates, what fraction of flagged packages are faulty?",
+        choices=(
+            ("$6/7$", "For every eight faulty and eight sound packages, six true flags accompany one false flag on average."),
+            ("$3/4$", "This is the fraction flagged among faulty packages. Count false flags too."),
+            ("$3/5$", "That value used the original mix. The ratio of faulty to sound packages has quadrupled."),
+        ),
+        correct=0,
+    ),
+    "sampling": Lesson(
+        principle=(
+            r"Samples only show a wave at certain instants. Two waves can agree at every instant "
+            r"you measure and differ in between. This is aliasing. To preserve a real baseband signal limited to "
+            r"$B$ Hz regardless of phase, sample uniformly and strictly faster than $2B$ Hz."
+        ),
+        example=(
+            r"A shaft vibrates at either 18 or 42 Hz. Assume a unit cosine, zero phase and "
+            r"a sampling rate of 60 Hz. Sample $n$ occurs at $t=n/60$ seconds.",
+            r"The two sample angles are $2\pi·18n/60$ and $2\pi·42n/60$. Their sum is $2\pi n$. "
+            r"Cosines agree under reflection and a whole number of turns.",
+            r"A longer recording at 60 Hz still cannot distinguish them. At 90 Hz, both frequencies "
+            r"fall below half the sample rate and their samples at $n=1$ already differ.",
+        ),
+        question="Which sample rate in Hz guarantees a margin above twice the highest frequency in a band up to 42 Hz?",
+        choices=(
+            ("$80$", "Frequencies above 40 Hz can fold into the lower band."),
+            ("$96$", "Half the rate is 48 Hz, above the entire band."),
+            ("$84$", "At equality a 42 Hz sine starting at zero can vanish at every sample."),
+        ),
+        correct=1,
+    ),
+    "bellman": Lesson(
+        principle=(
+            r"A Bellman backup turns tomorrow’s best costs into today’s best cost. "
+            r"Set the value at the horizon to the final penalty. Working backwards, "
+            r"add each action’s immediate cost to the expected value of its next state. "
+            r"Minimise over feasible actions. For known transitions, no discount and immediate costs $c_t$ this gives "
+            r"$V_t(s)=\min_a\{c_t(s,a)+E[V_{t+1}(S')\mid s,a]\}$."
+        ),
+        example=(
+            r"A drone must cover two deliveries with one battery charge. Flying uses the "
+            r"charge and costs nothing. A courier costs 4 credits for the first delivery "
+            r"and 7 for the second. There is no recharging or reward for spare charge.",
+            r"Let $V_t(b)$ be the minimum cost from delivery $t$ onwards with $b$ charges. "
+            r"After both deliveries $V_3(b)=0$. For the last delivery, $V_2(0)=7$ "
+            r"and $V_2(1)=0$.",
+            r"For the first delivery, flying costs $0+V_2(0)=7$ in total. "
+            r"Booking the courier costs $4+V_2(1)=4$. So $V_1(1)=4$. "
+            r"Save the charge for the more expensive trip.",
+        ),
+        question=(
+            r"The courier lowers the second fee to 2 credits. Starting again with one charge, "
+            r"what is the minimum total cost for both deliveries?"
+        ),
+        choices=(
+            ("$0$", "Flying both deliveries would require a second charge."),
+            ("$4$", "This saves the charge for the second trip. Compare which courier fee the drone can now avoid."),
+            ("$2$", r"Fly first and pay the courier second. The new value is $\min(0+2,4+0)=2$."),
+        ),
+        correct=2,
+    ),
 }

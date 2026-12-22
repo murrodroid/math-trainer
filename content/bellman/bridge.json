@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "id": "bellman.bridge",
+  "family": "bellman",
+  "role": "bridge",
+  "revision": 1,
+  "area": "machine-learning",
+  "skills": ["probability", "optimisation", "reasoning"],
+  "mode": "model",
+  "minutes": 3,
+  "scenario": "A parcel scanner gets one shot. The light is equally likely to be bright or dim. A short exposure incurs 1 penalty point in bright light and 9 in dim light. A long exposure incurs 5 in bright light and 3 in dim light. The scanner can pay 1 point to learn the light level before choosing the exposure. Otherwise it must choose without seeing the light.",
+  "method_terms": ["value of information", "Bellman", "feedback policy"],
+  "steps": [
+    {
+      "phase": "work",
+      "ask": "Should the scanner pay for the reading? Give the exposure rule and the minimum expected total penalty.",
+      "hints": [
+        "Without a reading, which exposure could you commit to for both light levels?",
+        "With a reading, compare exposures separately in each condition. Where does the fee enter?"
+      ],
+      "reference": "Without a reading, short costs $(1+9)/2=5$ on average and long costs $(5+3)/2=4$. Pay for the reading. Choose short in bright light and long in dim light. The expected total is $1+(1+3)/2=3$ points.",
+      "criteria": [
+        "Find the best fixed choice and the best choice for each observed condition. A decision tree or a table of rules works.",
+        "Include the fee and compare the two expected totals."
+      ],
+      "pitfall": "Averaging the cheaper exposure in each condition for the free option gives the scanner information it lacks.",
+      "numeric": {
+        "label": "Minimum expected points to two decimals",
+        "expected": 3,
+        "atol": 0.005
+      }
+    },
+    {
+      "phase": "meaning",
+      "ask": "A delay means the reading now arrives only after the exposure is locked. Should the scanner still pay? Explain which choices remain possible.",
+      "hints": [
+        "What can the scanner observe when it commits to an exposure?",
+        "Would any choice be different between bright and dim light if the fee were paid?"
+      ],
+      "reference": "Skip the reading and choose long for an expected 4 points. Even with the reading, the exposure must be fixed before the light level is known. Paying adds 1 point to the best fixed cost, for a total of 5.",
+      "criteria": [
+        "Explain why the action cannot depend on the delayed observation.",
+        "Choose the best fixed exposure and account for the unnecessary fee."
+      ],
+      "pitfall": "An accurate measurement can be worthless if it arrives after the last decision."
+    }
+  ],
+  "sources": [
+    {
+      "locator": "02465 · Herlau (2025) §5.1.4",
+      "skill": "Compare a fixed choice with an action conditioned on an observed state."
+    }
+  ],
+  "verification": "Enumerate all four rules for bright and dim. Before the fee their costs are 5, 2, 7 and 4 points. Only the two constant rules with costs 5 and 4 are available without a timely reading. A random mixture cannot improve on its cheapest component."
+}

@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "id": "counting.bridge",
+  "family": "counting",
+  "role": "bridge",
+  "revision": 1,
+  "area": "machine-learning",
+  "skills": ["discrete-maths", "reasoning"],
+  "mode": "model",
+  "minutes": 3,
+  "scenario": "A robot learning to navigate starts at 0 on an infinite line. Each action moves it one unit left or right. It earns one point the first time it enters position 1 and zero otherwise. The robot will keep moving after the second action. At each step a training table groups histories that give the same current position and the same record of whether the point was earned.",
+  "method_terms": ["equivalence class", "state augmentation"],
+  "steps": [
+    {
+      "phase": "work",
+      "ask": "How many groups are there after exactly two actions? Could we use position alone to predict the next reward from a chosen action?",
+      "hints": [
+        "List the possible pairs of actions and mark any visit to position 1.",
+        "Compare two histories that end at 0. What happens if both take a step to the right?"
+      ],
+      "reference": "The two left steps give $(-2,0)$ and the two right steps give $(2,1)$, with the second entry recording whether the robot earned the point. Left then right gives $(0,0)$. Right then left gives $(0,1)$. There are four groups. From 0, moving right earns a point only in the first of those two histories.",
+      "criteria": [
+        "Identify four distinct reachable pairs. A table or a tree works.",
+        "Show that the same position and next action can lead to different rewards."
+      ],
+      "pitfall": "A robot can leave the reward site. Its final position hides whether it collected the point earlier.",
+      "numeric": {
+        "label": "Number of groups",
+        "expected": 4,
+        "atol": 0
+      }
+    },
+    {
+      "phase": "meaning",
+      "ask": "Suppose the robot earns a point every time it enters position 1. How many different positions must the table keep after two actions, and can it drop the reward record?",
+      "hints": [
+        "Which positions appear more than once in your list?",
+        "For a fixed position and next action, what information determines the new reward?"
+      ],
+      "reference": "Keep the three positions $-2,0,2$. The next position follows from the present position and action, and it earns a point exactly when it is 1. The two histories at 0 can now share a row even if their past rewards differ.",
+      "criteria": [
+        "Count the three reachable positions.",
+        "Explain why knowing the past reward no longer changes any future reward for the same actions."
+      ],
+      "pitfall": "The table predicts future rewards. Recovering the total earned so far would be a different task."
+    }
+  ],
+  "sources": [
+    {"locator": "01017 autumn 2025, weeks 8 and 11", "skill": "Group finite histories by an equivalence relation before counting distinct outcomes."}
+  ],
+  "verification": "Enumerate all length-two sequences over {-1,1}. Group by the last partial sum and whether any partial sum equals 1. Appending +1 to the two histories at zero distinguishes their first-visit rewards."
+}

@@ -53,4 +53,24 @@ TOPICS = {
         "Invariant sets", "gesture",
         "Test whether motion along a curve keeps a system inside a constraint.",
         "Choose a command that keeps a scanner on track", "Differentiate a moving constraint"),
+    "rank": Topic(
+        "Rank & identifiability", "view_column",
+        "Decide what the data tell you when several sets of weights fit equally well.",
+        "Separate the effects of two motors", "Predict with dependent features"),
+    "counting": Topic(
+        "Counting paths & states", "alt_route",
+        "Build discrete maths from a robot walk. Count possible histories and decide what to remember.",
+        "Decide when histories can share a state", "Count commands that reach a target"),
+    "conditioning": Topic(
+        "Conditional probability", "call_split",
+        "Use prior rates and new evidence to update a prediction.",
+        "Interpret a factory alarm", "Predict a job’s duration after a flag"),
+    "sampling": Topic(
+        "Sampling & aliasing", "equalizer",
+        "Find which signals become indistinguishable after sampling.",
+        "Recognise false stripes in an image", "Find a lower frequency with identical samples"),
+    "bellman": Topic(
+        "Bellman backups", "account_tree",
+        "Work backwards from future costs to choose an action under uncertainty.",
+        "Decide whether to buy a reading", "Plan two cycles with an uncertain backlog"),
 }

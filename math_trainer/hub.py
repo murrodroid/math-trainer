@@ -14,7 +14,8 @@ from .topics import TOPICS
 NAV = {"/": "Home", "/concepts": "Concepts", "/trainer": "Paper trainer", "/learn": "Learn"}
 AREAS = {"machine-learning": "Machine learning", "mlsp": "Signal processing",
          "dynamical-systems": "Dynamical systems"}
-FILTERS = {"all": "All topics", "linear-algebra": "Linear algebra", **AREAS}
+FILTERS = {"all": "All topics", "linear-algebra": "Linear algebra",
+           "discrete-maths": "Discrete maths", "probability": "Probability", **AREAS}
 
 
 def icon(name):
@@ -107,10 +108,11 @@ def catalogue(path, bank, launch, initial):
             item = bank.get(f"{key}.drill")
             if not item or f"{key}.bridge" not in bank:
                 continue
-            if filters.value not in ("all", item.area, *item.skills):
+            skills = set(item.skills) | set(bank[f"{key}.bridge"].skills)
+            if filters.value not in ("all", item.area, *skills):
                 continue
             keywords = (topic.title, topic.description, topic.concept, topic.drill,
-                        AREAS[item.area], *(tag.replace("-", " ") for tag in item.skills))
+                        AREAS[item.area], *(tag.replace("-", " ") for tag in skills))
             if query in " ".join(keywords).casefold():
                 matches.append(key)
         if not matches:
