@@ -1,0 +1,37 @@
+#!/bin/sh
+# One integrator runs this after all file owners have finished and committed.
+set -eu
+cd "$(git rev-parse --show-toplevel)"
+branch=$(git branch --show-current)
+candidate=$(git rev-parse --verify HEAD)
+base=$(git rev-parse --verify refs/heads/main)
+
+stop() {
+    echo "$1" >&2
+    exit 1
+}
+
+check_candidate() {
+    [ -n "$branch" ] && [ "$branch" != main ] || stop "Start from a task branch."
+    [ "$(git branch --show-current)" = "$branch" ] &&
+        [ "$(git rev-parse HEAD)" = "$candidate" ] &&
+        [ "$(git rev-parse refs/heads/main)" = "$base" ] ||
+        stop "Branch or revision changed. Review the new commits and rerun."
+    changes=$(git status --porcelain --untracked-files=normal) || stop "Could not read the checkout status."
+    [ -z "$changes" ] ||
+        stop "Finish or set aside outstanding work first."
+    git merge-base --is-ancestor "$base" "$candidate" ||
+        stop "Integrate the latest main on the task branch and rerun."
+}
+
+check_candidate
+git diff --cached --check
+git diff --check "$base" "$candidate"
+uv run --locked python -m math_trainer.validate content --release
+uv run --locked pytest -q
+check_candidate
+git switch main
+[ "$(git rev-parse HEAD)" = "$base" ] || stop "Main changed during checkout. Run checks again."
+git merge --ff-only "$candidate"
+[ "$(git rev-parse HEAD)" = "$candidate" ] || stop "Unexpected main revision."
+echo "Local main is at $candidate. No remote was changed."

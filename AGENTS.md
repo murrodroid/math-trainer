@@ -22,7 +22,9 @@ Use the [source guide](docs/sources.md) for read-only access. Keep course files,
 
 For docs, check relative links, examples and `git diff --cached --check`. For implementation, run the focused checks in the plan and the available full suite. Report what actually ran. Never mark a future task complete just because its design is documented.
 
-## Git
+## Parallel work and Git
+
+Follow [parallel tasks in one checkout](docs/parallel-work.md). Assign disjoint files and one integrator. Have independent reviewers check the teaching decisions, calculations and combined behaviour. Use change-based branch prefixes such as `feat/`, `fix/`, `docs/` or `test/`. Finish on local main using [the tested fast-forward script](scripts/finish-task).
 
 Keep each implementation focused. Use a short imperative subject that names the change and the method used, such as `feat: schedule practice by missed step` or `docs: plan practice through method selection`. Use concise branch names such as `feat/step-review` when a branch is needed.
 
