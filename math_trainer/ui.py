@@ -123,4 +123,3 @@ def _summary(view: dict) -> None:
     ui.label("Skills and sources").classes("eyebrow")
     ui.label(" · ".join(view["skills"]))
     ui.label(" · ".join(view["sources"])).classes("note")
-    ui.button("Practise again", on_click=lambda: ui.navigate.to("/practice")).props("no-caps unelevated")
