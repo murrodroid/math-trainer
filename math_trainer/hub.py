@@ -40,6 +40,8 @@ def header(path):
 
 
 def resume(session, end):
+    if session and not session.quick and session.attempt.screen == "finished":
+        ui.link("Return to session summary", "/practice").classes("other-lessons")
     if session and session.attempt.screen != "finished":
         with ui.row().classes("resume"):
             ui.label("You have an unfinished exercise.")
@@ -206,11 +208,14 @@ def follow_up(session, bank, history, now, another, launch):
         _next_review(bank, history, session.area, now)
 
 
-def lesson(key, launch):
+def lesson(key, launch, store):
     note = LESSONS[key]
     with ui.element("article").classes("sheet lesson"):
         ui.link("All lessons", "/learn")
         ui.label(TOPICS[key].title).classes("display").props("role=heading aria-level=1")
+        previous = store.lesson_checks().get(key)
+        saved = ui.label("Check passed" if previous else "Review this check").classes("note")
+        saved.set_visibility(previous is not None)
         ui.html(render_math(note.principle))
         ui.html("Worked example", tag="h2")
         with ui.element("ol"):
@@ -235,6 +240,9 @@ def lesson(key, launch):
                                 button.classes("picked")
                 if selected is not None:
                     correct = selected == note.correct
+                    store.check_lesson(key, correct)
+                    saved.set_text("Check passed" if store.lesson_checks()[key] else "Review this check")
+                    saved.set_visibility(True)
                     feedback = ("Correct. " if correct else "Try another approach. ") + note.choices[selected][1]
                     ui.html(render_math(feedback)).props("role=status").classes("hint" if not correct else "success")
                     if key in LESSON_LABS:

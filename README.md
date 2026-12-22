@@ -1,34 +1,36 @@
 # Math Trainer
 
-Short, active practice in **Machine Learning**, **Machine Learning for Signal Processing (MLSP)** and **Dynamical Systems**.
-
-Imagine a sensor whose readings need correcting. Yesterday you had reliable averages over a long recording. Today you only get one new observation at a time, and the sensor drifts. What should you optimise? Which information would you use? Would you still use yesterday’s method?
-
-The trainer asks for a decision like that before revealing a formula. You can reason on paper or type a draft and compare one step at a time. A method you chose yourself and a calculation you carried out correctly count as separate achievements.
+Pick a mathematical modelling topic, decide how you want to practise and check your reasoning one step at a time. Try [backpropagation](http://127.0.0.1:8080/?topic=backpropagation), [counting paths](http://127.0.0.1:8080/?topic=counting) or [conditional probability](http://127.0.0.1:8080/?topic=conditioning) after starting the app.
 
 ## Run locally
 
-The first playable version includes one greenhouse calibration exercise. From the repository root, use uv with Python 3.11 or newer.
+From the checkout, use uv with Python 3.11 or newer.
 
 ```sh
 uv sync --locked
-uv run --offline app --no-browser
+uv run --offline --locked app --no-browser
 ```
 
-Open [practice](http://127.0.0.1:8080/practice). Omit `--no-browser` to open it automatically. All maths renders locally.
+Open [Home](http://127.0.0.1:8080/). Omit `--no-browser` to open it automatically. After setup the app uses local files, binds to loopback and renders equations locally. No account or course archive is needed.
 
-Start **On paper** or choose **Type here** for an optional scratchpad. Commit your goal and method before comparing either. During work, check a decimal or choose **I have an answer** to compare on paper. The final breakdown separates self-review from numerical checks.
+**Press Ctrl+C once in the terminal to close the app.** Wait for “Progress saved.” Run the same command with the same database to continue. Closing the browser alone leaves the local server running.
 
-Leaving or reloading clears drafts and starts a fresh attempt. Saved progress, scheduling, further exercises and experiments are planned.
+## Choose a way to practise
 
-See the [development guide](docs/README.md#development-tools) for validation and browser tests.
+| Start from | What to do |
+| --- | --- |
+| [Learn](http://127.0.0.1:8080/learn) | Work through a short example. Answer a question and try changing a parameter where a demonstration is available. |
+| [Concepts](http://127.0.0.1:8080/concepts) | Predict what happens in a scenario. Think it through, use paper or type in the scratchpad, then compare the argument. |
+| [Paper trainer](http://127.0.0.1:8080/trainer) | Calculate an update, projection or probability by hand. Check a number or compare on paper. |
+| [Quizzes](http://127.0.0.1:8080/quizzes) | Find a skill and try three questions with targeted hints. Retry or follow a related skill. |
+| [Mixed session](http://127.0.0.1:8080/session) | Pick 5, 10 or 20 minutes. Choose a goal and method before seeing the reference. Revisit decisions after a delay. |
 
-## Start here
+There are 15 topic lessons, 48 staged exercises, eight interactive activities and 80 quizzes with 240 questions. Six topic families support delayed review. The [curriculum](docs/curriculum.md) lists the available practice. The [knowledge map](docs/knowledge-map.md) covers a larger set of skills and teaching ideas. Its author notes include solutions.
 
-- [How a practice session works](docs/learning-design.md) covers the learning goals, feedback and review rules.
-- [Initial implementation plan](docs/superpowers/plans/2026-12-18-initial-app.md) breaks the first release into testable changes.
-- [First 30 exercises](docs/curriculum.md) maps methods, skills and experiments across the three areas.
-- [Documentation guide](docs/README.md) includes source lookup, authoring, an original worked example and future features.
-- [Agent instructions](AGENTS.md) explain how to contribute.
+## Progress and privacy
 
-Private course materials are optional references for authors. Learners need only the included exercise bank.
+One local learner uses each SQLite file. The default is `~/.math-trainer/practice.sqlite3`. Use `--db PATH` for a separate learner or a disposable session. Stop the app before copying or restoring the file. Keep backups outside the checkout.
+
+The app saves each accepted practice action immediately. Resume unfinished exercises and quizzes from Home. Recorded help, stage results, lesson checks, quiz outcomes and review timing survive a restart. An open explanation stays available. A wrong answer still counts after resuming. Raw answers and scratchpad text are temporary and clear when leaving or reloading. Numerical checks use stated tolerances. The learner assesses proofs and reasoning against explicit criteria.
+
+See [how practice works](docs/learning-design.md), [development and tests](docs/README.md), [parallel tasks and integration](docs/parallel-work.md) and [contributor instructions](AGENTS.md).

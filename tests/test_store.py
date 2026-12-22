@@ -62,3 +62,23 @@ def test_revision_unavailable(tmp_path):
     with pytest.raises(Stale):
         db.save(session, session.version, NOW)
     assert db.history()[0].status == "abandoned"
+
+
+def test_quiz_save_checks_revision_and_version(tmp_path):
+    from math_trainer.store import QuizProgress
+    from math_trainer.study import load_units
+
+    unit = load_units(Path("study"))["foundations"][0]
+    db = Store(tmp_path / "quiz.db")
+    initial = QuizProgress(screen="choices")
+    first = db.save_quiz(unit, initial)
+    with pytest.raises(Stale):
+        db.save_quiz(unit, initial)
+    updated = db.save_quiz(unit, replace(first, screen="wrong"))
+    with pytest.raises(Stale):
+        db.save_quiz(unit, first)
+    assert db.quizzes({unit.id: unit}) == {unit.id: updated}
+    revised = unit.model_copy(update={"revision": 2})
+    assert not db.quizzes({unit.id: revised})
+    db.save_quiz(revised, initial)
+    assert db.quizzes({unit.id: unit})[unit.id] == updated

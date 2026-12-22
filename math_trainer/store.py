@@ -1,13 +1,15 @@
 """One local learner. Only assessment state crosses the storage boundary."""
 
+import json
 import sqlite3
 from contextlib import closing, contextmanager
 from dataclasses import dataclass, replace
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 from .items import Item
 from .practice import Attempt, Stage, start
+from .study import Unit
 
 
 class Stale(Exception):
@@ -40,6 +42,23 @@ class Entry:
     guided_at: datetime | None = None
 
 
+@dataclass(frozen=True)
+class QuizProgress:
+    """Keep outcomes and position. Never retain the selected option or typed answer."""
+    screen: str = "prompt"
+    results: tuple[str, ...] = ()
+    previous: tuple[str, ...] = ()
+    version: int = 0
+
+    @property
+    def position(self):
+        return len(self.results) - int(self.screen == "feedback")
+
+    @property
+    def completed(self):
+        return bool(self.previous) or self.screen == "summary"
+
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS sessions (
     id INTEGER PRIMARY KEY, area TEXT, remaining INTEGER, quick INTEGER,
@@ -57,6 +76,14 @@ CREATE TABLE IF NOT EXISTS stages (
 );
 CREATE TABLE IF NOT EXISTS guidance (
     contrast_id INTEGER PRIMARY KEY, viewed TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS lesson_checks (
+    topic TEXT PRIMARY KEY, passed INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS quizzes (
+    unit TEXT, revision INTEGER, version INTEGER, updated TEXT,
+    screen TEXT, results TEXT, previous TEXT,
+    PRIMARY KEY (unit, revision)
 );
 """
 
@@ -164,6 +191,40 @@ class Store:
             db.execute("UPDATE sessions SET active=0 WHERE id=?", (session.id,))
             db.execute("""UPDATE attempts SET status='abandoned', ended=?
                           WHERE session_id=? AND status='active'""", (now.isoformat(), session.id))
+
+    def check_lesson(self, topic: str, passed: bool):
+        with self._connect() as db:
+            db.execute("""INSERT INTO lesson_checks VALUES(?, ?)
+                          ON CONFLICT(topic) DO UPDATE SET passed=max(passed, excluded.passed)""",
+                       (topic, passed))
+
+    def lesson_checks(self) -> dict[str, bool]:
+        with self._connect() as db:
+            return {r["topic"]: bool(r["passed"]) for r in db.execute("SELECT * FROM lesson_checks")}
+
+    def quizzes(self, units: dict[str, Unit]) -> dict[str, QuizProgress]:
+        with self._connect() as db:
+            return {
+                row["unit"]: QuizProgress(row["screen"], tuple(json.loads(row["results"])),
+                                          tuple(json.loads(row["previous"])), row["version"])
+                for row in db.execute("SELECT * FROM quizzes ORDER BY updated DESC")
+                if (unit := units.get(row["unit"])) and unit.revision == row["revision"]
+            }
+
+    def save_quiz(self, unit: Unit, progress: QuizProgress) -> QuizProgress:
+        with self._connect() as db:
+            if not progress.version:
+                # Claim a new revision once, even if another tab opened it earlier.
+                db.execute("INSERT OR IGNORE INTO quizzes(unit, revision, version) VALUES(?, ?, 0)",
+                           (unit.id, unit.revision))
+            result = db.execute("""
+                UPDATE quizzes SET version=version+1, updated=?, screen=?, results=?, previous=?
+                WHERE unit=? AND revision=? AND version=?
+            """, (datetime.now(timezone.utc).isoformat(), progress.screen, json.dumps(progress.results),
+                  json.dumps(progress.previous), unit.id, unit.revision, progress.version))
+            if not result.rowcount:
+                raise Stale
+            return replace(progress, version=progress.version + 1)
 
     def viewed(self, family: str, now: datetime):
         """Keep only the latest guidance for a pending transfer, even across a restart."""

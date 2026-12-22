@@ -87,6 +87,7 @@ class Question(Record):
 
 class Unit(Record):
     id: str = Field(pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$")
+    revision: int = Field(default=1, ge=1)
     title: Text
     source: Text
     idea: Text

@@ -1,15 +1,17 @@
-"""Guided study. Quiz answers and scores stay on the current page."""
+"""Guided study with a resumable local checkpoint for each quiz."""
 
+from dataclasses import replace
 from functools import partial
 
 from nicegui import ui
 
 from .maths import render_math
+from .store import QuizProgress, Stale
 from .study import GROUPS, ROUTES, SUBJECT, Unit
 from .ui import FEEDBACK
 
 
-def library(groups, query=""):
+def library(groups, progress, query=""):
     index = {u.id: (u, group) for group, units in groups.items() for u in units}
     with ui.element("div").classes("page-title"):
         ui.label("Quiz library").props("role=heading aria-level=1").classes("display")
@@ -18,6 +20,8 @@ def library(groups, query=""):
         with search.add_slot("prepend"):
             ui.icon("search")
     ui.label("Each quiz has three questions. Try them from memory or open the worked example first.").classes("intro")
+    if progress:
+        ui.label(f"{sum(s.completed for s in progress.values())} of {len(index)} quizzes complete").classes("note")
     filters = ui.toggle({"all": "All skills", **GROUPS}, value="all", on_change=lambda: listing.refresh())
     filters.props("flat no-caps").classes("filters")
 
@@ -44,19 +48,31 @@ def library(groups, query=""):
                 for unit in hits:
                     with ui.element("div").classes("unit-row"):
                         ui.label(unit.title).classes("action-title").props(f"id=title-{unit.id}")
-                        ui.button("Start quiz", on_click=partial(ui.navigate.to, f"/quizzes/{unit.id}")).props(
+                        state = progress.get(unit.id)
+                        action = "View results" if state and state.screen == "summary" else "Resume quiz" if state else "Start quiz"
+                        ui.button(action, on_click=partial(ui.navigate.to, f"/quizzes/{unit.id}")).props(
                             f"outline no-caps aria-describedby=title-{unit.id}")
         if not any_hits:
             ui.label("No matching quizzes. Try another word or select All skills.").props("role=status")
     listing()
 
 
-def quiz(unit: Unit, following: Unit | None):
-    results = []
+def quiz(unit: Unit, following: Unit | None, store):
+    state = store.quizzes({unit.id: unit}).get(unit.id, QuizProgress())
+
+    def save(**fields):
+        nonlocal state
+        try:
+            state = store.save_quiz(unit, replace(state, **fields))
+            return True
+        except Stale:
+            ui.navigate.reload()
+            return False
+
     with ui.element("article").classes("sheet lesson"):
         ui.link("Quiz library", "/quizzes")
-        ui.label(SUBJECT[unit.id]).classes("note")
         ui.label(unit.title).classes("display").props("role=heading aria-level=1")
+        ui.label(SUBJECT[unit.id]).classes("note")
         ui.html(render_math(unit.idea))
         with ui.element("details").classes("worked"):
             ui.html("Worked example", tag="summary")
@@ -64,20 +80,21 @@ def quiz(unit: Unit, following: Unit | None):
 
         @ui.refreshable
         def display():
-            index = len(results)
-            if index == len(unit.questions):
+            results = state.results
+            index = state.position
+            if state.screen == "summary":
                 ui.html("Quiz complete", tag="h2")
                 checked = index - results.count("paper")
                 if checked:
                     ui.label(f"{results.count('first')} of {checked} correct on the first try").classes("rating")
                 ui.label(f"{results.count('retry')} after a retry · {results.count('missed')} missed · "
                          f"{results.count('paper')} compared on paper")
-                ui.label("Guided practice is separate from delayed checks. Leaving clears this quiz.").classes("note")
+                ui.label("Saved locally. Guided practice is separate from delayed checks.").classes("note")
                 ui.label(unit.source).classes("note")
 
                 def restart():
-                    results.clear()
-                    display.refresh()
+                    if state.screen == "summary" and save(screen="prompt", previous=results, results=()):
+                        display.refresh()
 
                 with ui.row().classes("actions"):
                     ui.button("Retry quiz", on_click=restart).props("outline no-caps")
@@ -88,27 +105,28 @@ def quiz(unit: Unit, following: Unit | None):
                 return
 
             q = unit.questions[index]
-            mistakes = 0
-            resolved = False
-
             def respond(value=None):
-                nonlocal mistakes, resolved
-                if resolved:
+                if state.screen in ("feedback", "summary") or state.position != index:
                     return
                 result = "paper" if value is None else q.check(value)
                 if result in ("invalid", "blank"):
                     feedback.set_text(FEEDBACK[result])
                     return
                 if result == "wrong":
-                    mistakes += 1
+                    if not save(screen="wrong"):
+                        return
                     hint = q.hint[value] if q.choices else q.hint
                     feedback.set_text(f"Try again. {hint}")
                     return
-                resolved = True
+                mistakes = state.screen == "wrong"
                 if result == "paper":
                     status = "missed" if mistakes else "paper"
                 else:
                     status = "retry" if mistakes else "first"
+                if save(screen="feedback", results=results + (status,)):
+                    explanation(status)
+
+            def explanation(status):
                 controls.clear()
                 with controls:
                     ui.label("Explanation").classes("rating")
@@ -121,10 +139,10 @@ def quiz(unit: Unit, following: Unit | None):
                         ui.label("Correct on the first try." if status == "first" else "Correct after a retry.")
 
                     def proceed():
-                        if len(results) != index:
+                        if state.position != index or state.screen != "feedback":
                             return
-                        results.append(status)
-                        display.refresh()
+                        if save(screen="summary" if index + 1 == len(unit.questions) else "prompt"):
+                            display.refresh()
 
                     label = "Next question" if index + 1 < len(unit.questions) else "See results"
                     ui.button(label, on_click=proceed).props("no-caps unelevated")
@@ -137,11 +155,18 @@ def quiz(unit: Unit, following: Unit | None):
                     ui.textarea("Scratchpad").props("outlined rows=2 autocomplete=off")
                     ui.label("Cleared on the next question or when you leave.").classes("note")
                 with ui.column().classes("quiz-actions") as controls:
+                    if state.screen == "feedback":
+                        explanation(results[-1])
+                        return
                     feedback = ui.label().props("role=status")
+                    if state.screen == "wrong":
+                        feedback.set_text("Try again. Your previous answer was incorrect.")
                     if q.choices:
                         ui.label("Give a reason on paper before looking at the options.").classes("note")
 
                         def offer_choices():
+                            if state.screen == "prompt" and not save(screen="choices"):
+                                return
                             reveal.set_visibility(False)
                             options.clear()
                             with options:
@@ -151,6 +176,8 @@ def quiz(unit: Unit, following: Unit | None):
 
                         reveal = ui.button("Show choices", on_click=offer_choices).props("unelevated no-caps")
                         options = ui.column().classes("quiz-options")
+                        if state.screen in ("choices", "wrong"):
+                            offer_choices()
                     else:
                         ui.label("Enter the exact value as a decimal or integer." if q.exact else "Round to three decimal places.").classes("note")
                         field = ui.input("Your answer").props("outlined inputmode=decimal autocomplete=off")

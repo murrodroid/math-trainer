@@ -81,6 +81,13 @@ def main() -> None:
         with ui.element("div").classes("hub"):
             hub.header(path)
             pending = hub.resume(store.resume(), end)
+            if path == "/":
+                for key, state in store.quizzes(quizzes_by_id).items():
+                    if state.screen != "summary":
+                        with ui.row().classes("resume"):
+                            ui.label(quizzes_by_id[key].title)
+                            ui.link("Resume quiz", f"/quizzes/{key}")
+                        break
             if path == "/session":
                 with ui.element("section").classes("sheet schedule"):
                     hub.scheduled(bank, store.history(), now, begin, pending)
@@ -99,7 +106,7 @@ def main() -> None:
                 return
             if key in AREAS:
                 store.viewed(key, now())
-            hub.lesson(key, launch)
+            hub.lesson(key, launch, store)
 
     @ui.page("/quizzes")
     @ui.page("/quizzes/{key}")
@@ -112,9 +119,9 @@ def main() -> None:
                 for family in AREAS:
                     if key == RELATED[family] or key in EXTRA_GUIDANCE.get(family, ()):
                         store.viewed(family, now())
-                quiz_ui.quiz(unit, quizzes_by_id.get(NEXT.get(key)))
+                quiz_ui.quiz(unit, quizzes_by_id.get(NEXT.get(key)), store)
             else:
-                quiz_ui.library(groups, q)
+                quiz_ui.library(groups, store.quizzes(quizzes_by_id), q)
 
     @ui.page("/practice")
     def practice():
@@ -167,8 +174,14 @@ def main() -> None:
 
         display()
 
-    ui.run(host="127.0.0.1", port=args.port, title="Math Trainer",
-           show=not args.no_browser, reload=False, language="en-US", tailwind=False)
+    print("Progress saves automatically. Press Ctrl+C to stop Math Trainer.", flush=True)
+    try:
+        ui.run(host="127.0.0.1", port=args.port, title="Math Trainer",
+               show=not args.no_browser, reload=False, language="en-US", tailwind=False)
+    except KeyboardInterrupt:
+        # Uvicorn replays the interrupt after shutting down its server.
+        pass
+    print("Math Trainer closed. Progress saved.")
 
 
 if __name__ == "__main__":
