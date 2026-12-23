@@ -1,5 +1,6 @@
 """The original two pairs per skill should not be the whole Intuition experience."""
 
+from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from random import Random
@@ -32,7 +33,7 @@ def test_twenty_distinct_prompts_before_review_even_with_constant_randomness(key
         assert question(key, a.form, a.seed) == a.task
         assert a.task.target is None
         assert a.task.ask != issue(key, 4, a.seed).ask
-        rows.append(a)
+        rows.append(replace(a, result="independent"))
     assert [a.form for a in rows] == [1, 3] * 10
     assert len({a.task.ask for a in rows}) == 20
     for form in (1, 3):
@@ -123,7 +124,7 @@ def test_repeated_cycles_change_order_and_leave_space_between_repeats(tmp_path, 
 
 def test_release_catches_missing_duplicate_and_reserved_prompts(monkeypatch):
     units = {u.id: u for group in load_units(Path("study")).values() for u in group}
-    assert validate_intuition(units) == 540
+    assert validate_intuition(units) == 2880
     slot = ("vectors", 1)
     tasks = DECKS[slot]
     monkeypatch.setitem(DECKS, slot, tasks[:-1])

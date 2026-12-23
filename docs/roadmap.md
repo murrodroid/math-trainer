@@ -6,7 +6,7 @@ The [skill practice plan](superpowers/plans/2026-12-22-skill-practice.md) adds a
 
 [Learn while solving](superpowers/plans/2026-12-23-learn-panel.md) lets the learner consult teaching material during an attempt. The [four study tabs](superpowers/plans/2026-12-23-study-tabs.md) implement the [section map](section-map.md). The usability pilot and measurement of learning outcomes are still open.
 
-The [Intuition expansion](superpowers/plans/2026-12-23-intuition-variety.md) addresses the 27 skills with the fewest verbal questions. In the pilot, check whether learners can explain a different assumption or construct a counterexample after recognising a familiar topic.
+The [first Intuition expansion](superpowers/plans/2026-12-23-intuition-variety.md) addresses the 27 skills with the fewest verbal questions. The [next expansion](superpowers/plans/2026-12-23-intuition-coverage.md) covers the remaining 117 by [auditing the argument behind each question](intuition-audit.md). In the pilot, check whether learners can explain a different assumption or construct a counterexample after recognising a familiar topic.
 
 ## First decision after the pilot
 

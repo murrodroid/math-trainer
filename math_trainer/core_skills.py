@@ -75,6 +75,19 @@ CORE = {
         "Sequential decision-making · finite-horizon dynamic programming"),
 }
 
+def mean_interval(width, *, coverage):
+    if coverage:
+        return (f"An exact 95% confidence procedure for a mean gives an interval of width {width}. "
+                "Under its assumptions, is the long-run coverage of the fixed mean 95%?",
+                None, "Identify what varies under repetition.",
+                "Yes. Across repetitions the endpoints vary while the mean stays fixed. "
+                "The coverage rate describes the procedure.")
+    return (f"Can a mean confidence interval of width {width} imply all future observations lie inside?",
+            None, "What varies in a future individual?",
+            "No. An interval for the mean only targets that parameter. "
+            "Individual variation remains even for large samples.")
+
+
 def build(key, form, rng):
     a, b = rng.randint(2, 15), rng.randint(2, 12)
     c = a + b
@@ -127,10 +140,7 @@ def build(key, form, rng):
         tasks = (
             (f"For an independent normal sample of size {a*a} with known standard deviation {a*b}, find the mean interval half-width at critical value 2.",
              2*b, "Scale by the square root of the size.", f"The standard error is {b}, giving half-width {2*b}."),
-            (f"An exact 95% confidence procedure for a mean gives an interval of width {a}. Under its assumptions, is the long-run coverage of the fixed mean 95%?",
-             None, "Identify what varies under repetition.", "Yes. Across repetitions the endpoints vary while the mean stays fixed. The coverage rate describes the procedure.") if alternate else
-            (f"Can a mean confidence interval of width {a} imply all future observations lie inside?", None,
-             "What varies in a future individual?", "No. An interval for the mean only targets that parameter. Individual variation remains even for large samples."),
+            mean_interval(a, coverage=alternate),
             (f"Independent normal readings have known standard deviation {a*b}. What minimum sample size gives standard error of the mean at most {b}?",
              a*a, "Solve the inequality before squaring.", f"The square root of sample size must reach {a}, so take {a*a}."),
             (f"Would copying each of {a} readings four times halve the uncertainty of their mean?", None,

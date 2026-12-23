@@ -2,7 +2,7 @@
 
 [Learn](http://127.0.0.1:8080/learn) groups 144 skills into 34 subjects in nine fields. The [reference index](skill-index.md) lists every skill, including discrete maths prerequisites. Each has four rotating forms of practice and one reserved application. Five interactive experiments cover span, projection, stretching, eigenvectors and quadratic forms across 20 linear algebra skills. The least-squares lesson also lets you move a fitted point and track squared error.
 
-[Intuition](http://127.0.0.1:8080/intuition) and [Calculations](http://127.0.0.1:8080/calculations) each have two forms per skill. The verbal bank includes 129 contrast pairs for 102 skills alongside the seeded prompts. The [27 skills that previously had just two pairs](#expanded-intuition-practice) each have 20 questions. Exact repeats rotate and add no new evidence.
+[Intuition](http://127.0.0.1:8080/intuition) and [Calculations](http://127.0.0.1:8080/calculations) each have two forms per skill. Intuition rotates 20 questions per skill, alternating explanations and challenges. Review questions add no new evidence.
 
 Six [modelling decisions](http://127.0.0.1:8080/modelling) cover combining noisy measurements, evaluating a classifier across sites, a feedback controller, downsampling, counting paths and allocating a constrained resource. Each can expand into a calculation with an interpretation.
 
@@ -14,7 +14,9 @@ An **area** is where the problem arises. A **skill** is the maths used. A **fami
 
 ## Expanded Intuition practice
 
-These 27 sets contain 540 questions. Each skill keeps its four original scenarios and adds eight prompts about predictions or explanations and eight about contrasts or counterexamples. These are original variations on the principles in the linked [reference chapters](skill-index.md), which give the readings for each topic. The [rotation rules](learning-design.md#skill-practice) keep them separate from reserved checks.
+The [audit of the other 117 skills](intuition-audit.md) groups number changes and paired examples by what the learner must explain. It lists each skill’s original decisions and the additions. These sets contain 2,340 reasoning tasks across nine fields. The original generators still provide examples when their turn comes around.
+
+The first 27 sets below contain 540 fixed questions. Each skill keeps its four original scenarios and adds eight prompts about predictions or explanations and eight about contrasts or counterexamples. The original pairs in these sets still rotate as individual questions. Both expansions use the principles in the linked [reference chapters](skill-index.md), which give the readings for each topic. The [rotation rules](learning-design.md#skill-practice) keep them separate from reserved checks.
 
 | Area | Skills with expanded sets |
 | --- | --- |

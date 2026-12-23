@@ -5,7 +5,7 @@ import re
 import pytest
 
 from math_trainer.catalogue import INDEX
-from math_trainer.intuition import CONTRASTS, DECKS, question
+from math_trainer.intuition import CONTRASTS, DECKS, EXTENSIONS, baseline, question
 from math_trainer.maths import render_math
 from math_trainer.rotation import Task, issue
 
@@ -34,17 +34,16 @@ def test_every_contrast_has_distinct_matched_feedback_and_renders():
         assert key in INDEX and form in (1, 3)
         assert first[0] != second[0] and first[1] != second[1]
         pair = {Task(ask, None, hint, why) for ask, why in (first, second)}
-        deck = DECKS.get((key, form))
-        if deck:
-            assert pair <= set(deck)
+        if (key, form) in EXTENSIONS:
+            assert {baseline(key, form, seed) for seed in range(8)} == pair
         else:
-            assert {question(key, form, seed) for seed in range(8)} == pair
+            assert pair <= set(DECKS[key, form])
         for text in (hint, *first, *second):
             assert text.strip() and render_math(text)
 
 
 def test_least_squares_distinguishes_training_from_unseen_data():
-    variants = [question("orthogonal-fit", 1, n) for n in range(8)]
+    variants = [question("orthogonal-fit", 1, 10 * n) for n in range(8)]
     training = next(task for task in variants if "training" in task.ask)
     assert "zero" in training.why and "predictor" in training.ask
     assert any("unseen" in task.ask for task in variants)

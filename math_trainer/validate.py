@@ -91,22 +91,21 @@ def validate_skills(units):
 
 
 def validate_intuition(units):
-    """Check every fixed prompt in skills previously limited to two contrast pairs."""
+    """Render every reasoning task and check the complete Intuition index."""
     from .catalogue import INDEX
-    from .intuition import CONTRASTS, DECKS
+    from .intuition import DECKS
     from .maths import render_math
     from .rotation import issue
 
-    skills = {key for key in INDEX if (key, 1) in CONTRASTS and (key, 3) in CONTRASTS}
-    expected = {(key, form) for key in skills for form in (1, 3)}
+    expected = {(key, form) for key in INDEX for form in (1, 3)}
     if expected != DECKS.keys():
         raise ValueError(f"Check Intuition coverage for {sorted(expected ^ DECKS.keys())}")
     seen = {q.ask for unit in units.values() for q in unit.questions}
     seen.update(issue(key, 4, seed=27).ask for key in INDEX)
     count = 0
     for (key, form), deck in DECKS.items():
-        if len(deck) < 10:
-            raise ValueError(f"{key}: Intuition form {form} needs at least ten questions")
+        if len(deck) != 10:
+            raise ValueError(f"{key}: Intuition form {form} needs ten questions")
         for i, task in enumerate(deck):
             slot = f"{key}: Intuition form {form}, question {i + 1}"
             if task.ask in seen:
@@ -142,7 +141,7 @@ def main() -> int:
     if args.release:
         print(f"Validated {len(units)} quizzes with {sum(len(u.questions) for u in units)} questions.")
         print(f"Validated {count} references and sampled {count * 5} problem forms.")
-        print(f"Validated {questions} questions in the expanded Intuition sets.")
+        print(f"Validated {questions} Intuition slots including one example per generated group.")
     return 0
 
 

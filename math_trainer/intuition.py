@@ -3,16 +3,19 @@
 from collections import Counter
 from random import Random
 
-from . import intuition_geometry, intuition_statistics, intuition_systems
+from . import (
+    core_skills, intuition_algebra, intuition_calculus, intuition_counting, intuition_decisions,
+    intuition_estimation, intuition_evaluation, intuition_geometry, intuition_logic,
+    intuition_models, intuition_networks, intuition_probability, intuition_signals,
+    intuition_statistics, intuition_systems,
+)
 from .rotation import Task, issue
 
 
-def question(key: str, form: int, seed: int) -> Task:
-    """Reproduce a direct Intuition question from its skill, form and seed."""
+def baseline(key: str, form: int, seed: int) -> Task:
+    """Reproduce an example from the pre-expansion forms for the 117 audited skills."""
     if form not in (1, 3):
         raise ValueError("Intuition requires form 1 or 3")
-    if deck := DECKS.get((key, form)):
-        return deck[seed % len(deck)]
     pair = CONTRASTS.get((key, form))
     if pair is None:
         return issue(key, form, seed)
@@ -829,24 +832,126 @@ def _decks():
     return decks
 
 
+# Both earlier forms turned on the same condition in these skills. The source
+# form moves into the destination's pool, leaving space for a new question.
+MERGED = {("spectral-bounds", 1): 3, ("ratios", 3): 1, ("shared-noise", 3): 1}
+
+
+# One old interval form interleaved two different questions. Give prediction
+# its own place in the challenge form alongside the old duplicate-data task.
+def _interval(seed, coverage):
+    return Task(*core_skills.mean_interval(Random(seed).randint(2, 15), coverage=coverage))
+
+
+PREDICTIONS = {core_skills.mean_interval(n, coverage=False)[0] for n in range(2, 16)}
+
+
+def _original(key, form, seed):
+    """Choose one example of a previous reasoning task, preserving seeded variety."""
+    if (key, form) == ("intervals", 1):
+        return _interval(seed, True)
+    other = 4 - form
+    if (key, other) in MERGED:
+        return baseline(key, other if seed % 2 else form, seed // 2)
+    if key == "gaussian-radius":
+        # The old contrast mixed a rotation question with a radial-density question.
+        hint, radial, sector = CONTRASTS[key, 3]
+        if form == 3:
+            return Task(radial[0], None, hint, radial[1])
+        if seed % 2:
+            return Task(sector[0], None, "Compare the density before and after the rotation.", sector[1])
+        seed //= 2
+    return baseline(key, form, seed)
+
+
+def _extensions():
+    banks = (intuition_algebra, intuition_logic, intuition_counting, intuition_calculus,
+             intuition_probability, intuition_estimation, intuition_models, intuition_evaluation,
+             intuition_networks, intuition_signals, intuition_decisions)
+    cards = {}
+    for bank in banks:
+        for slot, entries in bank.CARDS.items():
+            if slot in cards or slot in DECKS:
+                raise ValueError(f"Duplicate Intuition set {slot}")
+            cards[slot] = tuple(Task(ask, None, clue, why) for ask, clue, why in entries)
+    return cards
+
+
 DECKS = _decks()
+EXTENSIONS = _extensions()
+NEW_QUESTIONS = {task.ask for cards in EXTENSIONS.values() for task in cards}
+for slot, cards in EXTENSIONS.items():
+    first = () if slot in MERGED else (_original(*slot, 0),)
+    if slot == ("intervals", 3):
+        first += (_interval(0, False),)
+    DECKS[slot] = first + cards
+
+
+def question(key: str, form: int, seed: int) -> Task:
+    """The low part of a seed selects the decision, the rest its example."""
+    if form not in (1, 3):
+        raise ValueError("Intuition requires form 1 or 3")
+    deck = DECKS[key, form]
+    example, index = divmod(seed, len(deck))
+    if (key, form, index) == ("intervals", 3, 1):
+        return _interval(example, False)
+    if index == 0 and (key, form) in EXTENSIONS and (key, form) not in MERGED:
+        return _original(key, form, example)
+    return deck[index]
+
+
+def _group(key, form, ask):
+    if (key, form) not in EXTENSIONS or ask in NEW_QUESTIONS:
+        return ask
+    if key == "intervals" and ask in PREDICTIONS:
+        return "original-prediction"
+    if key == "gaussian-radius" and ask == CONTRASTS[key, 3][2][0]:
+        form = 1
+    return f"original-{MERGED.get((key, form), form)}"
+
+
+def identity(a):
+    """Keep number changes and paired cases together, including saved snapshots."""
+    if a.reasoning:
+        return a.reasoning
+    if a.mode != "intuition" and (a.key, a.form) in CONTRASTS:
+        return a.task.ask  # A separate mixed challenge replaced in direct Intuition.
+    return _group(a.key, a.form, a.task.ask)
+
+
+def rated_groups(rows):
+    return {identity(a) for a in rows if a.result in ("independent", "assisted")}
 
 
 def draw(key, rows, views, rng):
     """Balance exposures, alternate forms and reshuffle without immediate repeats."""
-    cards = {task.ask: (form, seed, task) for form in (1, 3)
-             for seed, task in enumerate(DECKS[key, form])}
-    # Ratings already include completed turns, even from before we tracked skips.
-    history = [a.task.ask for a in rows if a.task.ask in cards]
-    counts = Counter(history)
-    for ask, skips in views:
-        if ask in cards:
-            counts[ask] += skips
-            history.append(ask)
+    cards = {_group(key, form, task.ask): (form, index) for form in (1, 3)
+             for index, task in enumerate(DECKS[key, form])}
+    # Mixed work can establish evidence, but only direct visits advance this deck.
+    # Repeated numerical examples saved before grouping count as one old visit.
+    history = []
+    counts = Counter()
+    for row in rows:
+        if row.mode != "intuition":
+            continue
+        name = identity(row)
+        if name in cards:
+            history.append(name)
+            if row.reasoning or name == row.task.ask:
+                counts[name] += 1
+            else:
+                counts[name] = 1
+    for name, skips in views:
+        if name in cards:
+            counts[name] += skips
+            history.append(name)
     last_form = cards[history[-1]][0] if history else 3
     recent = set(history[-8:])
 
-    def priority(ask):
-        return counts[ask], cards[ask][0] == last_form, ask in recent, rng.random()
+    def priority(name):
+        return counts[name], cards[name][0] == last_form, name in recent, rng.random()
 
-    return cards[min(cards, key=priority)]
+    selected = min(cards, key=priority)
+    form, index = cards[selected]
+    seed = index + len(DECKS[key, form]) * rng.getrandbits(40)
+    return form, seed, question(key, form, seed), selected, selected in rated_groups(rows)

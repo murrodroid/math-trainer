@@ -15,7 +15,7 @@ uv run python -m math_trainer.validate content
 uv run pytest -q
 ```
 
-Use `uv run python -m math_trainer.validate content --release` to check all 53 exercise slots, the sibling quiz bank, reference coverage and one generated sample of every problem form. The [single-checkout workflow](parallel-work.md) explains how to assign files, review decisions independently and run these checks before integrating on main.
+Use `uv run python -m math_trainer.validate content --release` to check all 53 exercise slots, the sibling quiz bank, reference coverage, one generated sample of every problem form and the 2,880 Intuition slots. The [single-checkout workflow](parallel-work.md) explains how to assign files, review decisions independently and run these checks before integrating on main.
 
 ## Building the trainer
 
@@ -25,6 +25,7 @@ Use `uv run python -m math_trainer.validate content --release` to check all 53 e
 4. [Guest launch and dark mode](superpowers/plans/2026-12-23-launch-and-theme.md) describes temporary progress and browser theme checks.
 5. [Learn while solving](superpowers/plans/2026-12-23-learn-panel.md) covers in-question reading, disclosure and assistance.
 6. [Four study tabs](superpowers/plans/2026-12-23-study-tabs.md) covers the [section map](section-map.md), named checkpoints and modelling decisions. The [roadmap](roadmap.md) lists ideas to test later.
+7. [Intuition coverage](superpowers/plans/2026-12-23-intuition-coverage.md) covers the [audit of generated questions](intuition-audit.md) and how to keep repeated reasoning out of the rotation.
 
 ## Adding synthetic practice
 
