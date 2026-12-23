@@ -15,7 +15,7 @@ uv run python -m math_trainer.validate content
 uv run pytest -q
 ```
 
-Use `uv run python -m math_trainer.validate content --release` to check all 53 exercise slots, the sibling quiz bank, reference coverage, one generated sample of every problem form, the 3,520 Intuition slots, 32 signal processing chapters and all 2,048 signal calculation variants. The [single-checkout workflow](parallel-work.md) explains how to assign files, review decisions independently and run these checks before integrating on main.
+Use `uv run python -m math_trainer.validate content --release` to check all 53 exercise slots, the sibling quiz bank, reference coverage, one generated sample of every problem form, the 3,520 Intuition slots, 32 signal processing chapters and all 11,264 calculation examples. The [single-checkout workflow](parallel-work.md) explains how to assign files, review decisions independently and run these checks before integrating on main.
 
 ## Building the trainer
 
@@ -41,3 +41,5 @@ Use `uv run python -m math_trainer.validate content --release` to check all 53 e
 The learning design owns learner-facing rules. The exercise format owns data fields. The curriculum owns coverage. The plan owns the implementation order. Link to the owning document instead of copying a second version of a rule.
 
 When a decision changes, update the owning document, affected examples and tests in the same change. Keep future proposals in the roadmap until scoped. When replacing a plan, retain the old one as history and update the links here, in [AGENTS.md](../AGENTS.md) and in the [project overview](../README.md).
+
+See the [calculation audit](calculation-audit.md) for the mathematical demands behind the example counts.

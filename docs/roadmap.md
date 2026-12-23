@@ -10,6 +10,8 @@ The [first Intuition expansion](superpowers/plans/2026-12-23-intuition-variety.m
 
 The [signal processing guide](superpowers/plans/2026-12-24-signal-reference.md) connects sampling, filtering and inference. The [practice expansion](superpowers/plans/2026-12-24-signal-practice.md) adds both practice tabs to every chapter. In the pilot, check whether readers can move from a worked example to a decision about a different signal.
 
+The [calculation expansion](superpowers/plans/2026-12-24-calculation-variety.md) applies the eight-type rotation to the remaining 144 skills. During the pilot, check whether solving a changed problem improves later method selection.
+
 ## First decision after the pilot
 
 For two weeks, use the app alongside ordinary problem solving. Keep a few genuinely new, unlabelled problems outside regular practice. For each, record whether the learner could state the goal, select a method with a reason, write a first step and interpret the result before consulting a reference.

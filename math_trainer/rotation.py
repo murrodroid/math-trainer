@@ -27,10 +27,17 @@ class Task:
         return f"{self.target:.3f}" if self.tolerance else str(self.target)
 
 
+# Separate the new deck from the original 48-bit seeds used in saved and mixed rounds.
+CALCULATION_BASE = 1 << 48
+
+
 def issue(key, form, seed):
     if key in SIGNALS:
         from .signal_practice import build
         return Task(*build(key, form, seed))
+    if form in (0, 2) and seed >= CALCULATION_BASE:
+        from .calculations import build
+        return build(key, form, seed)
     rng = Random(seed)
     if key in ALGEBRA:
         return Task(*algebra_problems.build(key, form, rng))
@@ -196,12 +203,15 @@ def generate(scope, key, mode, rows, now, *, views=()):
     # Rotate mathematical demands first. Within each, prefer an unrecognised prompt.
     recent = {a.form: i for i, a in enumerate(rows, 1)}
     forms = sorted(FORMS[mode], key=lambda f: recent.get(f, 0))
-    if key in SIGNALS and forms[0] in (0, 2):
-        from .signal_practice import draw_calculation, method
+    if mode == "calculations" or (key in SIGNALS and forms[0] in (0, 2)):
+        from .calculations import draw_calculation, method
         requested = None if mode == "calculations" else forms[0]
         form, seed = draw_calculation(rows, views, Random(randbits(48)), form=requested)
+        if key not in SIGNALS:
+            seed += CALCULATION_BASE
         group = method(form, seed)
-        repeat = any(a.result in ("independent", "assisted") and a.reasoning == group for a in rows)
+        from .intuition import rated_groups
+        repeat = group in rated_groups(rows)
         return Round(key, scope, form, seed, issue(key, form, seed), mode, now.isoformat(),
                      repeat=repeat, reasoning=group)
     seen = {a.task.ask: i for i, a in enumerate(rows, 1)}
@@ -279,14 +289,14 @@ class Rotation:
             """, (previous.id, key, name, int(skipped)))
             views = db.execute("SELECT prompt,skips FROM intuition_views WHERE skill=? ORDER BY id",
                                (key,)).fetchall()
-        elif previous and key in SIGNALS and mode == "calculations":
+        elif previous and mode == "calculations" and previous.reasoning:
             db.execute("""
                 INSERT INTO signal_calculation_views(id,skill,form,seed,visits) VALUES(?,?,?,?,1)
                 ON CONFLICT(skill,form,seed) DO UPDATE SET id=excluded.id, visits=visits+1
-            """, (previous.id, key, previous.form, previous.seed))
+            """, (previous.id, key, previous.form, previous.seed % 32))
             views = db.execute("SELECT form,seed,visits FROM signal_calculation_views WHERE skill=? ORDER BY id",
                                (key,)).fetchall()
-        elif previous and not previous.result:
+        elif previous and not previous.result and mode != "calculations":
             rows.append(previous)
         a = replace(generate(key, key, mode, rows, now, views=views), screen="work")
         cursor = db.execute("INSERT INTO study_prompts(skill,mode,payload,updated) VALUES(?,?,?,?)",
@@ -315,10 +325,17 @@ class Rotation:
 
     def _check_repeat(self, db, changed):
         # A saved checkpoint can predate grouping or a rating in another tab.
-        if changed.result in ("independent", "assisted") and (changed.mode == "intuition" or changed.key in SIGNALS):
-            from .intuition import identity, rated_groups
-            rows = self._history(db).get(changed.key, [])
+        if changed.result not in ("independent", "assisted"):
+            return changed
+        from .intuition import identity, rated_groups
+        rows = self._history(db).get(changed.key, [])
+        if changed.mode in ("intuition", "calculations") or changed.key in SIGNALS:
             return replace(changed, repeat=identity(changed) in rated_groups(rows))
+        if changed.form in (0, 2):
+            # Preserve the existing unlabelled method-selection assessment. A named
+            # calculation already rated on this same demand still counts as review.
+            direct = rated_groups(r for r in rows if r.mode == "calculations")
+            return replace(changed, repeat=changed.repeat or identity(changed) in direct)
         return changed
 
     def act(self, a, event, now):

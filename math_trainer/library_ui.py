@@ -206,7 +206,7 @@ def practice_actions(key, start, rows, *, quiz=False):
                 ui.label(f"{status.independent} different problem types solved independently. "
                          f"Method {status.method}/{status.method_attempts} · Work {status.work}/{status.attempts}.")
                 ui.label("Method and reasoning are self-assessed. A wrong number caps Work. "
-                         "Exact repeats and redos are excluded. Strong requires three types and a delayed check.").classes("note")
+                         "Repeated calculation types in Calculations and redos add no evidence. Strong requires three forms and a delayed check.").classes("note")
 
 
 def signal_record(status):

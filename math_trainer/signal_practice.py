@@ -1,6 +1,5 @@
 """Signal practice uses independent rotations of methods and of their numerical data."""
 
-from collections import Counter
 from math import isfinite
 
 from . import (signal_practice_adaptive, signal_practice_basics, signal_practice_inference,
@@ -26,36 +25,6 @@ def build(key, form, seed):
     else:
         raise ValueError("Invalid signal problem form")
     return ask, None, hint, why
-
-
-def method(form, seed):
-    return f"calculation-{2*form + seed%4}"
-
-
-def draw_calculation(rows, views, rng, *, form=None):
-    """The named tab advances only on its own visits. Mixed sessions use their own history."""
-    counts = Counter()
-    last = []
-    if views:
-        for f, seed, visits in views:
-            counts[f, seed] = visits
-            last.append((f, seed % 4))
-    else:
-        for a in rows:
-            if a.form in (0, 2) and (form is not None or a.mode == "calculations"):
-                counts[a.form, a.seed % 32] += 1
-                last.append((a.form, a.seed % 4))
-    if form is None:
-        form = 2 if last and last[-1][0] == 0 else 0
-
-    def priority(index):
-        visits = sum(counts[form, index + 4*i] for i in range(8))
-        return visits, (form, index) in last[-3:], rng.random()
-
-    index = min(range(4), key=priority)
-    seen = {a.seed % 32 for a in rows if a.form == form}
-    seed = min(range(index, 32, 4), key=lambda s: (counts[form, s], s in seen, rng.random()))
-    return form, seed
 
 
 def validate():

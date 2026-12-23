@@ -133,7 +133,7 @@ def exercise(a, log, clock, start, chapters, viewed):
                      f"     Work · {'Independent' if a.work else 'Needs review'}")
             if a.repeat:
                 ui.label("This calculation type has already been rated. This review adds no new evidence."
-                         if a.key in SIGNALS and a.task.target is not None
+                         if a.form in (0, 2)
                          else "This problem was seen before and adds no new evidence.").classes("note")
             state = evidence(log.history()[a.key])
             progress = (signal_record(state) if a.key in SIGNALS else

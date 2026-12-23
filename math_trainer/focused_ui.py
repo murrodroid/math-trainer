@@ -162,7 +162,7 @@ def render(a, log, clock, chapters, guidance):
                         score("Calculation", a.work)
                     if a.repeat:
                         ui.label("You’ve practised this reasoning before. This review adds no new evidence."
-                                 if thinking or a.key in SIGNALS else "An exact repeat adds no new evidence.").classes("note")
+                                 if thinking else "You’ve practised this calculation type before. New numbers add no extra credit.").classes("note")
             with ui.row().classes("task-footer"):
                 if a.screen in ("work", "done"):
                     button(another, partial(send, "fresh"), "flat" if not a.result else "unelevated")

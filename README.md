@@ -34,6 +34,8 @@ Every signal processing chapter has its own practice. Try [Kalman Intuition](htt
 
 Try [least squares](http://127.0.0.1:8080/reference/orthogonal-fit). Move the prediction until the error is smallest, follow the derivation, then try the two practice tabs. Each tab keeps a separate question per topic. Switch topics with the searchable picker. Earlier bookmarks for Concepts and Paper trainer open the corresponding new tab.
 
+[Calculations](http://127.0.0.1:8080/calculations) rotates through eight mathematical demands per skill and eight sets of givens for each. Across 176 skills that gives 1,408 types and 11,264 numerical examples. The [calculation audit](docs/calculation-audit.md) compares the original 144 skills before and after the expansion.
+
 Try [least-squares regression in Intuition](http://127.0.0.1:8080/intuition?skill=line-fit). Choose **Another intuition question** to alternate between predictions and challenges. Each of the 176 skills has 20 positions in the rotation. The [117-skill audit](docs/intuition-audit.md) shows which generated examples share a reasoning task. Skips advance the rotation and leave your score alone.
 
 Start a [modelling decision](http://127.0.0.1:8080/modelling) from Home or Intuition. Pick a method and stop after feedback, or solve the full case with the same givens. [Guided quizzes](http://127.0.0.1:8080/quizzes) combine choices and a calculation. [Mixed sessions](http://127.0.0.1:8080/session) offer unlabelled challenges, skill history and 5, 10 or 20 minutes of staged practice.

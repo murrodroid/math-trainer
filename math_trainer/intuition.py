@@ -917,6 +917,9 @@ def identity(a):
     """Keep number changes and paired cases together, including saved snapshots."""
     if a.reasoning:
         return a.reasoning
+    if a.form in (0, 2) and a.key not in SIGNALS:
+        from .calculations import original_group
+        return original_group(a.key, a.form)
     if a.mode != "intuition" and (a.key, a.form) in CONTRASTS:
         return a.task.ask  # A separate mixed challenge replaced in direct Intuition.
     return _group(a.key, a.form, a.task.ask)

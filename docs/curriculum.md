@@ -16,6 +16,10 @@ An **area** is where the problem arises. A **skill** is the maths used. A **fami
 
 The [32-chapter reading order](skill-index.md#signal-processing) connects seven groups of ideas, from digitising a signal to nonlinear regression. Each chapter includes a worked example and a separate self-check. Nine include an interactive prediction. The 32 topics add 640 Intuition questions and 256 calculation types. Each calculation has eight sets of givens. The 32 delayed applications stay out of both tabs. Links to the [underlying maths](learning-design.md#skill-practice) remain available for prerequisite review.
 
+## Calculation variety
+
+The [skill-by-skill audit](calculation-audit.md) covers the 144 skills outside the signal guide. Each now has eight calculation types. The original 285 demands and 867 additions give 1,152 types across these skills. The 9,216 numerical examples include eight sets of givens per type. Related topics sometimes use the same mathematics.
+
 ## Expanded Intuition practice
 
 The [audit of the other 117 skills](intuition-audit.md) groups number changes and paired examples by what the learner must explain. It lists each skill’s original decisions and the additions. These sets contain 2,340 reasoning tasks across nine fields. The original generators still provide examples when their turn comes around.
