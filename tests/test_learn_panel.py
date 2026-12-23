@@ -136,7 +136,8 @@ def test_scheduled_help_saves_without_refreshing_inputs(server, local_page):
     page.reload()
     button(page, "I have an answer").click()
     button(page, "Compare").click()
-    for _ in range(2):
+    for phase in ("Goal", "Method"):
+        expect(page.get_by_text(f"{phase} / Review", exact=True)).to_be_visible()
         button(page, "Met the criteria").click()
     button(page, "I have an answer").click()
     button(page, "Compare").click()
