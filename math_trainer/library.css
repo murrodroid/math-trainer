@@ -66,3 +66,31 @@
   .chapter .actions .q-btn, .exercise .actions .q-btn { padding: 9px 12px }
   .exercise .task-text { font-size: 22px }
 }
+
+.signal-start { margin-bottom: 16px; font-size: 15px }
+.signal-reading .chapter-jumps { padding-bottom: 18px; border-bottom: 1px solid var(--edge) }
+.signal-reading ol { padding-left: 26px }
+.signal-reading li::marker { color: var(--pine) }
+.signal-reading .signal-check { margin-top: 30px; border-block: 1px solid var(--edge); padding-bottom: 22px }
+.signal-check .note, .signal-check .actions { margin: 14px 0 }
+.signal-answer { color: var(--strong) }
+.signal-practice { display: flex; align-items: baseline; gap: 8px 18px; flex-wrap: wrap; padding: 14px 0; font-size: 15px; border-bottom: 1px solid var(--edge) }
+.signal-practice a:first-child { margin-right: auto; font-size: 16px; color: var(--ink) }
+.signal-next { margin-block: 30px; display: grid; gap: 12px; font-size: 16px }
+.signal-next a:first-of-type { font-weight: 600 }
+.signal-reading math { max-width: 100%; overflow-x: auto }
+@media (max-width: 620px) {
+  .signal-practice a:first-child { flex-basis: 100% }
+  .signal-index .skill-line .q-icon { grid-column: 2; grid-row: 1 / 3 }
+}
+
+.signal-plot { margin-top: 20px; padding: 18px; border-radius: 12px; background: var(--surface); border: 1px solid var(--edge) }
+.signal-plot svg { width: 100%; max-height: 240px; display: block; font-size: 15px }
+.signal-plot .note { margin-top: 12px; font-variant-numeric: tabular-nums }
+.signal-plot .q-slider { padding-inline: 5px }
+.signal-plot .q-slider:focus-within { outline: 2px solid var(--focus); outline-offset: 3px }
+.signal-plot [role=status] { font-size: 16px; line-height: 1.5; margin-top: 8px }
+@media (max-width: 560px) {
+  .signal-plot { padding: 12px }
+  .signal-plot svg { font-size: 21px }
+}

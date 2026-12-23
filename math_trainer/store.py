@@ -101,6 +101,9 @@ CREATE TABLE IF NOT EXISTS stages (
 CREATE TABLE IF NOT EXISTS guidance (
     contrast_id INTEGER PRIMARY KEY, viewed TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS signal_readings (
+    chapter TEXT PRIMARY KEY, explained INTEGER
+);
 CREATE TABLE IF NOT EXISTS lesson_checks (
     topic TEXT PRIMARY KEY, passed INTEGER NOT NULL
 );
@@ -237,6 +240,19 @@ class Store:
             db.execute("""INSERT INTO lesson_checks VALUES(?, ?)
                           ON CONFLICT(topic) DO UPDATE SET passed=max(passed, excluded.passed)""",
                        (topic, passed))
+
+    def signal_read(self, chapter: str, explained: bool | None = None):
+        """Keep reading order and optional self-assessment separate from practice grades."""
+        with self._connect(write=True) as db:
+            db.execute("""
+                INSERT OR REPLACE INTO signal_readings(chapter, explained)
+                VALUES (?, COALESCE(?, (SELECT explained FROM signal_readings WHERE chapter=?)))
+            """, (chapter, explained, chapter))
+
+    def signal_progress(self) -> dict[str, bool | None]:
+        with self._connect() as db:
+            return {r["chapter"]: None if r["explained"] is None else bool(r["explained"])
+                    for r in db.execute("SELECT * FROM signal_readings ORDER BY rowid DESC")}
 
     def lesson_checks(self) -> dict[str, bool]:
         with self._connect() as db:

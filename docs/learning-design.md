@@ -12,6 +12,10 @@ Each named skill keeps its own question in each practice tab. An explanation is 
 
 Home offers a [modelling decision](../math_trainer/modelling_cases.py), also available from Intuition. Choose a method and justify the first step, then compare or opt into a calculation with the same givens. Feedback or reading help marks a later continuation as guided. These six rotating cases have their own checkpoint and remain outside the delayed checks.
 
+## Signal processing guide
+
+The [guide](skill-index.md#signal-processing) remembers the last chapter opened. Read in order or jump to a topic. For an experiment, make a prediction, vary a parameter and explain the change. For a self-check, explain the answer before comparing. Mark **I explained it** or **Review again** to keep a reminder. These are personal reading notes and never count as independent practice. Opening the chapter, revealing the answer or opening its experiment records guidance for the linked skills. Returning to the chapter hides the answer and resets the experiment.
+
 ## Skill practice
 
 Practise a skill to switch between calculating, explaining, solving a changed problem and testing an argument. Prioritise the least recently seen problem type in the selected mode. Try fresh data before showing an exact repeat. **Practise another** stays in the same scope. **Same skill** narrows a mix. **Challenge me** selects an argument or contrast. **Redo this problem** reuses the saved data. Redos and recognisable exact repeats are identified and excluded from evidence.

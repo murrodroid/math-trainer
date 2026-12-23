@@ -28,6 +28,8 @@ The theme follows your system setting until you choose one. Click or slide the s
 | [Intuition](http://127.0.0.1:8080/intuition) | Predict, explain or challenge a claim in words. Compare your reason with the explanation. |
 | [Calculations](http://127.0.0.1:8080/calculations) | Solve a mathematical problem directly. Check a number or compare on paper, then assess setup and calculation separately. |
 
+In [Signal processing](http://127.0.0.1:8080/learn?field=signals), start with [digital sampling](http://127.0.0.1:8080/learn/signals/sampling), explore a [spectrogram](http://127.0.0.1:8080/learn/signals/stft) or look up a method such as [Kalman filtering](http://127.0.0.1:8080/learn/signals/kalman). The guide remembers the last chapter and your self-checks.
+
 Try [least squares](http://127.0.0.1:8080/reference/orthogonal-fit). Move the prediction until the error is smallest, follow the derivation, then try the two practice tabs. Each tab keeps a separate question per topic. Switch topics with the searchable picker. Earlier bookmarks for Concepts and Paper trainer open the corresponding new tab.
 
 Try [least-squares regression in Intuition](http://127.0.0.1:8080/intuition?skill=line-fit). Choose **Another intuition question** to alternate between predictions and challenges. Each of the 144 skills has 20 positions in the rotation. The [117-skill audit](docs/intuition-audit.md) shows which generated examples share a reasoning task. Skips advance the rotation and leave your score alone.

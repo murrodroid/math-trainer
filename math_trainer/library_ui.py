@@ -5,7 +5,7 @@ from urllib.parse import urlencode
 
 from nicegui import ui
 
-from . import algebra_labs, hub
+from . import algebra_labs, hub, signal_ui
 from .catalogue import APPLICATIONS, FIELDS, INDEX, MEMBERS, PREPARE
 from .diagrams import diagram
 from .maths import render_math
@@ -21,7 +21,7 @@ FIELD_ART = {
     "optimisation": ("gradient-descent", "Find better solutions and decide when a local optimum is enough."),
     "dynamics": ("linear-flow", "Follow a system through time and see how feedback changes its behaviour."),
     "ml": ("backpropagation", "Fit and evaluate models, from a straight line to a network with attention."),
-    "signals": ("sampling", "Follow information through sampling, transformation and filtering."),
+    "signals": ("sampling", "Turn samples into spectra, remove noise, separate sources and track changing signals."),
     "decisions": ("bellman", "Weigh present costs against future outcomes and learn from observations."),
 }
 
@@ -124,7 +124,7 @@ def directory(field, subject, query, chapters, units, log, start):
             hits, topics = matches(q, chapters, units)
             with ui.element("section").classes("search-results"):
                 button("Clear search", lambda: search.set_value(""), "flat")
-                if not hits and not topics:
+                if not signal_ui.search_results(q) and not hits and not topics:
                     ui.label("No matching topics").classes("rating").props("role=status")
                 quiz_search(q, units)
                 applications(topics)
@@ -154,6 +154,8 @@ def directory(field, subject, query, chapters, units, log, start):
                         ui.label(title).props("role=heading aria-level=2 tabindex=-1").classes("field-name")
                         ui.label(description).classes("description")
                     ui.html(diagram(illustration)).classes("field-art").props("aria-hidden=true")
+                if field == "signals":
+                    signal_ui.directory(log.store, subject)
                 for i, (branch, (name, keys)) in enumerate(subjects.items()):
                     with ui.element("details").classes("subject") as section:
                         if branch == subject or (not i and subject not in subjects):
@@ -229,6 +231,12 @@ def reference(key, chapters, units, log, start, guidance):
         ui.html("Watch for", tag="h2")
         ui.html(render_math(error))
         ui.label(source).classes("source note")
+        if field == "signals":
+            with ui.element("div").classes("links"):
+                ui.link("Signal processing guide", "/learn?field=signals")
+                for slug, chapter in signal_ui.BOOK.items():
+                    if key in chapter.related:
+                        ui.link(chapter.title, signal_ui.url(slug))
         ui.html("Test your understanding", tag="h2")
         practice_links(key)
         with ui.row().classes("actions extra-practice"):

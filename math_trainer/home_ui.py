@@ -4,7 +4,7 @@ from functools import partial
 
 from nicegui import ui
 
-from . import hub, library_ui, modelling
+from . import hub, library_ui, modelling, signal_ui
 from .catalogue import APPLICATIONS, FIELDS, INDEX, MEMBERS
 from .maths import render_math
 from .paths import step_url
@@ -18,7 +18,7 @@ def _results(q, chapters, units, clear):
         with ui.row().classes("search-tools"):
             library_ui.button("Clear search", clear, "flat")
             library_ui.quiz_search(q, units)
-        if not hits and not topics:
+        if not signal_ui.search_results(q) and not hits and not topics:
             ui.label("No matching topics").classes("rating").props("role=status")
         for topic in topics:
             label = TOPICS[topic].title
@@ -49,6 +49,8 @@ def _browse(key, chapters):
                 @ui.refreshable
                 def skills():
                     with ui.element("div").classes("browse-list"):
+                        if area.value == "signals":
+                            ui.link("Signal processing guide", "/learn?field=signals")
                         for skill in MEMBERS[branch.value]:
                             ui.link(chapters[skill][0], "/?skill=" + skill)
                         primary = [k for k, v in APPLICATIONS.items() if INDEX[v][0] == area.value]

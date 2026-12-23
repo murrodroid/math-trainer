@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 from fastapi import Request
 from nicegui import ui
 
-from . import focused_ui, home_ui, hub, learn_panel, library_ui, modelling, quiz_ui, work_ui
+from . import focused_ui, home_ui, hub, learn_panel, library_ui, modelling, quiz_ui, signal_ui, work_ui
 from .catalogue import APPLICATIONS, INDEX, lesson_reference, references
 from .items import load_bank
 from .paths import PATHS, destination
@@ -198,6 +198,17 @@ def serve(args, store, bank, groups):
             hub.header("/learn")
             resume()
             library_ui.directory(field, subject, q, chapters, quizzes_by_id, rotation, start)
+
+    @ui.page("/learn/signals/{key}")
+    def signal_chapter(key: str):
+        style()
+        with ui.element("div").classes("hub"):
+            hub.header("/learn")
+            if key not in signal_ui.BOOK:
+                ui.link("Browse signal processing", "/learn?field=signals")
+                return
+            resume()
+            signal_ui.read(key, chapters, store, guidance)
 
     @ui.page("/intuition")
     @ui.page("/calculations")

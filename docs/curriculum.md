@@ -12,6 +12,10 @@ The [quiz paths](#quiz-paths) cover additional skills. The [knowledge map](knowl
 
 An **area** is where the problem arises. A **skill** is the maths used. A **family** groups problems that practise the same decision. A **mode** describes the main action. A **role** determines when an exercise appears.
 
+## Signal processing guide
+
+The [32-chapter reading order](skill-index.md#signal-processing) connects seven groups of ideas, from digitising a signal to nonlinear regression. Each chapter includes a worked example and a separate self-check. Nine include an interactive prediction. The underlying [practice skills](learning-design.md#skill-practice) keep their usual Intuition and Calculations tasks.
+
 ## Expanded Intuition practice
 
 The [audit of the other 117 skills](intuition-audit.md) groups number changes and paired examples by what the learner must explain. It lists each skill’s original decisions and the additions. These sets contain 2,340 reasoning tasks across nine fields. The original generators still provide examples when their turn comes around.

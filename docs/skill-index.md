@@ -232,7 +232,66 @@ Each skill has four rotating problem forms and a separate application reserved f
 - [Multi-head attention](http://127.0.0.1:8080/reference/attention-heads)
 - [Sequence context and position](http://127.0.0.1:8080/reference/transformer-context)
 
-## [Signal processing](http://127.0.0.1:8080/learn?field=signals)
+## Signal processing
+
+The [reading guide](http://127.0.0.1:8080/learn?field=signals) opens the last group you visited. Follow the order below or search for a method. A † marks an interactive experiment. Each chapter ends with a self-check and links to the practice skills it uses.
+
+### Signals and systems
+
+- [From voltage to digital samples](http://127.0.0.1:8080/learn/signals/sampling) †
+- [Sinusoids, phase and periodicity](http://127.0.0.1:8080/learn/signals/periodicity)
+- [Impulse response and linear systems](http://127.0.0.1:8080/learn/signals/lti)
+
+### Fourier analysis and filtering
+
+- [Fourier series and harmonics](http://127.0.0.1:8080/learn/signals/fourier-series)
+- [Continuous and discrete-time Fourier transforms](http://127.0.0.1:8080/learn/signals/fourier-transform)
+- [Sampling theorem and reconstruction](http://127.0.0.1:8080/learn/signals/reconstruction) †
+- [DFT bins, amplitude and spectral leakage](http://127.0.0.1:8080/learn/signals/dft) †
+- [The convolution theorem and fast filtering](http://127.0.0.1:8080/learn/signals/convolution)
+- [FIR and IIR filters](http://127.0.0.1:8080/learn/signals/filters) †
+- [Short-time Fourier analysis and spectrograms](http://127.0.0.1:8080/learn/signals/stft) †
+
+### Estimation and linear prediction
+
+- [Random signals and power spectra](http://127.0.0.1:8080/learn/signals/random-signals)
+- [Parameter estimation and uncertainty](http://127.0.0.1:8080/learn/signals/estimation)
+- [Matrix derivatives and batch least squares](http://127.0.0.1:8080/learn/signals/least-squares)
+- [Constrained filtering and beamforming](http://127.0.0.1:8080/learn/signals/constraints)
+- [Wiener filtering and linear prediction](http://127.0.0.1:8080/learn/signals/wiener)
+
+### Adaptive filters
+
+- [Least mean squares and step size](http://127.0.0.1:8080/learn/signals/lms) †
+- [Normalised LMS and affine projection](http://127.0.0.1:8080/learn/signals/nlms)
+- [Recursive least squares and forgetting](http://127.0.0.1:8080/learn/signals/rls)
+
+### Sparse signals and source separation
+
+- [Sparse signals and compressed sensing](http://127.0.0.1:8080/learn/signals/sparsity)
+- [Orthogonal matching pursuit](http://127.0.0.1:8080/learn/signals/pursuit)
+- [Soft thresholding and ISTA](http://127.0.0.1:8080/learn/signals/shrinkage) †
+- [Dictionary learning with K-SVD](http://127.0.0.1:8080/learn/signals/k-svd)
+- [Nonnegative matrix factorisation](http://127.0.0.1:8080/learn/signals/nmf)
+- [Independent component analysis](http://127.0.0.1:8080/learn/signals/ica)
+
+### Inference and tracking
+
+- [Bayesian signal estimation and MAP](http://127.0.0.1:8080/learn/signals/bayesian)
+- [Expectation maximisation for Gaussian mixtures](http://127.0.0.1:8080/learn/signals/em)
+- [State-space models and smoothing](http://127.0.0.1:8080/learn/signals/state-space)
+- [Hidden Markov models and Viterbi decoding](http://127.0.0.1:8080/learn/signals/hmm)
+- [Kalman filtering and uncertainty](http://127.0.0.1:8080/learn/signals/kalman) †
+
+### Nonlinear regression
+
+- [Kernels and feature spaces](http://127.0.0.1:8080/learn/signals/kernels) †
+- [Kernel ridge regression](http://127.0.0.1:8080/learn/signals/kernel-ridge)
+- [Support vector regression](http://127.0.0.1:8080/learn/signals/svr)
+
+### Practice skills
+
+Use these shorter references for focused Intuition and Calculations practice.
 
 ### Sampling and transforms
 

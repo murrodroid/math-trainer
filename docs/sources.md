@@ -76,3 +76,16 @@ Read `README.md`, `coach.py`, `learning.py`, `progress.py` or `labs/core.js` for
 For each item retain a minimal locator, for example `02471 · E22 · 2.3`, and a short description of the skill borrowed. Record private revision hashes, local paths and verification notes only in a private working log when needed. Never commit an account name, private URL, raw extract, course file or learner data. Keep all references hidden until the exercise is complete.
 
 Finish with [the authoring checks](authoring.md).
+
+## Signal processing reference
+
+Use the [DSP primer](https://github.com/philgzl/dsp-primer) to check the scope of signal acquisition, convolution, Fourier analysis and digital filtering. The [prerequisite list](https://courses.compute.dtu.dk/02471/prereq/) and [public outline](https://courses.compute.dtu.dk/02471/overview/) provide the background and application topics. The [guide](skill-index.md#signal-processing) follows mathematical dependencies. Its examples are original.
+
+| Source locator | Teaching decision | Implementation |
+| --- | --- | --- |
+| DSP primer and 02471 preliminaries | Separate a clock error from clipping, choose a transform, interpret a windowed spectrum and compare filter responses. | [Signals, transforms and filters](../math_trainer/signal_basics.py) |
+| 02471 lectures 2–5 | Distinguish population moments from observed data and select a batch, adaptive or recursive estimator. | [Estimation and adaptation](../math_trainer/signal_adaptive.py) |
+| 02471 lectures 6–8 | Identify the sparse representation, choose a shrinkage rule or learn components under explicit assumptions. | [Sparse recovery and source models](../math_trainer/signal_sparse.py) |
+| 02471 outline, modules 9–13 | Separate posterior inference from path decoding and compare state estimation with nonlinear regression. | [Inference and kernels](../math_trainer/signal_inference.py) |
+
+For additional mathematical checks see [Beck and Teboulle on shrinkage](https://www.cs.cmu.edu/~airg/readings/2012_02_21_a_fast_iterative_shrinkage-thresholding.pdf), [Aharon, Elad and Bruckstein on K-SVD](https://www.khoury.northeastern.edu/home/eelhami/courses/EE290A/K-SVD_Elad.pdf), [overlap-add reconstruction](https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.stft.html#notes), [kernel spaces](https://web.stanford.edu/class/stats305c/lectures/RKHS.html) and [Smola and Schölkopf on support vector regression](https://alex.smola.org/papers/2004/SmoSch04.pdf). Match the chosen loss scaling and transform conventions before comparing formulae.

@@ -8,6 +8,8 @@ The [skill practice plan](superpowers/plans/2026-12-22-skill-practice.md) adds a
 
 The [first Intuition expansion](superpowers/plans/2026-12-23-intuition-variety.md) addresses the 27 skills with the fewest verbal questions. The [next expansion](superpowers/plans/2026-12-23-intuition-coverage.md) covers the remaining 117 by [auditing the argument behind each question](intuition-audit.md). In the pilot, check whether learners can explain a different assumption or construct a counterexample after recognising a familiar topic.
 
+The [signal processing guide](superpowers/plans/2026-12-24-signal-reference.md) connects sampling, filtering and inference. Check whether readers can move from a worked example to a decision about a different signal before expanding the graded banks.
+
 ## First decision after the pilot
 
 For two weeks, use the app alongside ordinary problem solving. Keep a few genuinely new, unlabelled problems outside regular practice. For each, record whether the learner could state the goal, select a method with a reason, write a first step and interpret the result before consulting a reference.
