@@ -88,7 +88,7 @@ def check(key, chapter, store, viewed):
 
 
 def read(key, chapters, log, guidance, start):
-    from .library_ui import practice_actions
+    from .library_ui import practice_actions, topic_menu, topic_reading
 
     store = log.store
 
@@ -115,6 +115,7 @@ def read(key, chapters, log, guidance, start):
                 ui.link("Experiment", "#experiment")
             ui.link("Self-check", "#check")
             ui.link("Practice", "#practice")
+        topic_menu(skill_key)
         for title, paragraph in c.sections:
             ui.html(title, tag="h2")
             ui.html(render_math(paragraph))
@@ -123,6 +124,7 @@ def read(key, chapters, log, guidance, start):
             for step in c.example:
                 with ui.element("li"):
                     ui.html(render_math(step))
+        topic_reading(skill_key)
         ui.html("Watch for", tag="h2")
         ui.html(render_math(c.pitfall))
         if key in signal_labs.LABS:

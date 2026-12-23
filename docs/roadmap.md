@@ -8,7 +8,7 @@ The [skill practice plan](superpowers/plans/2026-12-22-skill-practice.md) adds a
 
 The [first Intuition expansion](superpowers/plans/2026-12-23-intuition-variety.md) addresses the 27 skills with the fewest verbal questions. The [next expansion](superpowers/plans/2026-12-23-intuition-coverage.md) covers the remaining 117 by [auditing the argument behind each question](intuition-audit.md). In the pilot, check whether learners can explain a different assumption or construct a counterexample after recognising a familiar topic.
 
-The [signal processing guide](superpowers/plans/2026-12-24-signal-reference.md) connects sampling, filtering and inference. The [practice expansion](superpowers/plans/2026-12-24-signal-practice.md) adds both practice tabs to every chapter. In the pilot, check whether readers can move from a worked example to a decision about a different signal.
+The [signal processing guide](superpowers/plans/2026-12-24-signal-reference.md) connects sampling, filtering and inference. The [practice expansion](superpowers/plans/2026-12-24-signal-practice.md) adds both practice tabs to every chapter. The [coverage review](superpowers/plans/2026-12-24-signal-coverage.md) connects each chapter to the techniques those questions require. In the pilot, check whether readers can move from a worked example to a decision about a different signal.
 
 The [calculation expansion](superpowers/plans/2026-12-24-calculation-variety.md) applies the eight-type rotation to the remaining 144 skills. During the pilot, check whether solving a changed problem improves later method selection.
 

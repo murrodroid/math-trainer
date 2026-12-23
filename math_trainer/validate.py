@@ -129,8 +129,8 @@ def main() -> int:
             units = [u for group in groups.values() for u in group]
             by_key = {u.id: u for u in units}
             count = validate_skills(by_key)
-            from . import calculations, learn_coverage, signal_book, signal_practice
-            additions = learn_coverage.validate()
+            from . import calculations, learn_coverage, signal_book, signal_coverage, signal_practice
+            additions = learn_coverage.validate() + signal_coverage.validate()
             examples = calculations.validate()
             readings = signal_book.validate()
             verbal, numeric, reserved = signal_practice.validate()

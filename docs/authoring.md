@@ -98,3 +98,9 @@ For the original 144 skills, update the gap summary and ordered heading and para
 ```sh
 uv run python -c "from math_trainer.learn_coverage import audit; print(audit(), end='')" > docs/learn-audit.md
 ```
+
+For the 32 signal lessons, use the chapter slug in the relevant [signal bank](../math_trainer/signal_coverage.py). Check all verbal prompts and each calculation method against the original chapter and its additional sections. Keep the order stable, run the [signal coverage checks](../tests/test_signal_coverage.py) after regenerating the [chapter audit](signal-learn-audit.md), and check both practice tabs.
+
+```sh
+uv run python -c "from math_trainer.signal_coverage import audit; print(audit(), end='')" > docs/signal-learn-audit.md
+```

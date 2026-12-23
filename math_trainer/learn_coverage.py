@@ -1,6 +1,6 @@
 """Reviewed extensions to the original Learn chapters and their coverage index."""
 
-from . import learn_analysis, learn_decisions, learn_foundations, learn_models, learn_systems
+from . import learn_analysis, learn_decisions, learn_foundations, learn_models, learn_systems, signal_coverage
 from .catalogue import INDEX, SIGNALS
 from .maths import render_math
 
@@ -10,6 +10,8 @@ LESSONS = {key: entry for bank in BANKS for key, entry in bank.LESSONS.items()}
 
 
 def sections(key):
+    if key in SIGNALS:
+        return signal_coverage.LESSONS[SIGNALS[key]][1]
     return LESSONS[key][1]
 
 

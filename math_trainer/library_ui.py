@@ -218,6 +218,22 @@ def signal_record(status):
 
 
 
+def topic_menu(key):
+    with ui.element("details").classes("chapter-topics"):
+        with ui.element("summary"):
+            ui.label("More in this lesson")
+            hub.icon("expand_more")
+        with ui.element("nav").props('aria-label="Lesson sections"'):
+            for i, (heading, _) in enumerate(learn_coverage.sections(key), 1):
+                ui.link(heading, f"#topic-{i}")
+
+
+def topic_reading(key):
+    for i, (heading, paragraph) in enumerate(learn_coverage.sections(key), 1):
+        ui.html(heading, tag="h2").props(f"id=topic-{i} tabindex=-1")
+        ui.html(render_math(paragraph)).classes("topic-reading")
+
+
 def reference(key, chapters, units, log, start, guidance):
     field, branch = INDEX[key]
     title, subjects = FIELDS[field]
@@ -246,13 +262,7 @@ def reference(key, chapters, units, log, start, guidance):
                     ui.link("Derivation", "#why")
                     ui.link("Worked example", "#example")
                     ui.link("Practice", "#practice")
-                with ui.element("details").classes("chapter-topics"):
-                    with ui.element("summary"):
-                        ui.label("More in this lesson")
-                        hub.icon("expand_more")
-                    with ui.element("nav").props('aria-label="Lesson sections"'):
-                        for i, (heading, _) in enumerate(learn_coverage.sections(key), 1):
-                            ui.link(heading, f"#topic-{i}")
+                topic_menu(key)
             if fit:
                 ui.element("fit-illustration")
         before = PREPARE.get(key, ())
@@ -269,9 +279,7 @@ def reference(key, chapters, units, log, start, guidance):
                                     "$(1,1)$ when $(2-t)+(4-t)=0$. This gives $t=3$ and squared error $2$. "
                                     "Now try a model with a different direction.")).classes("fit-example")
             ui.html(render_math(text))
-        for i, (heading, paragraph) in enumerate(learn_coverage.sections(key), 1):
-            ui.html(heading, tag="h2").props(f"id=topic-{i} tabindex=-1")
-            ui.html(render_math(paragraph)).classes("topic-reading")
+        topic_reading(key)
         if key in algebra_labs.LABS:
             algebra_labs.render(key, chapters, guidance)
         ui.html("Watch for", tag="h2")

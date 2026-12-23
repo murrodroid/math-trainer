@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 from playwright.sync_api import expect
 
-from math_trainer.catalogue import INDEX, SIGNALS
+from math_trainer.catalogue import INDEX, SIGNALS, reference_url
 from math_trainer.intuition import DECKS
 from math_trainer.rotation import CALCULATION_BASE, issue
 
@@ -25,14 +25,17 @@ def test_learn_coverage():
         assert not any(t.ask in text for t in questions), key
 
 
-@pytest.mark.parametrize("key,mode", [("vectors", "intuition"), ("attention-heads", "calculations")])
+@pytest.mark.parametrize("key,mode", [
+    ("vectors", "intuition"), ("attention-heads", "calculations"),
+    ("signal-sampling", "intuition"), ("signal-kalman", "calculations"),
+])
 def test_read_sections_from_lesson_and_prompt(key, mode, server, local_page):
-    from math_trainer.learn_coverage import LESSONS
+    from math_trainer.learn_coverage import sections
     page = local_page
     page.set_viewport_size({"width": 360, "height": 800})
-    page.goto(server + "/reference/" + key + "#topic-2")
+    page.goto(server + reference_url(key) + "#topic-2")
     expect(page.locator("#topic-2")).to_be_in_viewport()
-    section = LESSONS[key][1][-1][0]
+    section = sections(key)[-1][0]
     page.get_by_text("More in this lesson", exact=True).click()
     page.get_by_role("link", name=section, exact=True).click()
     expect(page.get_by_role("heading", name=section, exact=True)).to_be_in_viewport()
@@ -42,7 +45,7 @@ def test_read_sections_from_lesson_and_prompt(key, mode, server, local_page):
     expect(page.get_by_text(section, exact=True)).to_have_count(0)
     page.get_by_role("button", name="Learn", exact=True).click()
     panel = page.locator(".learn-panel")
-    for title, _ in LESSONS[key][1]:
+    for title, _ in sections(key):
         expect(panel.get_by_text(title, exact=True)).to_have_count(1)
     panel.get_by_text(section, exact=True).click()
     expect(panel.locator("details[open]").filter(has_text=section)).to_be_visible()

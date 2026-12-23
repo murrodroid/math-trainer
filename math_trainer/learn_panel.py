@@ -81,8 +81,8 @@ def render(key, chapters, on_open, *, notice="", family=None, in_lesson=False):
                     _section("The rule", rule, expanded=True)
                     _section("Why it works", derivation)
                     _section("Worked example", example)
-                    for heading, paragraph in learn_coverage.sections(key):
-                        _section(heading, paragraph)
+                for heading, paragraph in learn_coverage.sections(key):
+                    _section(heading, paragraph)
                 _section("Watch for", error)
         trigger.props("aria-expanded=true")
         _focus(panel)

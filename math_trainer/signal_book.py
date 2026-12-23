@@ -3,7 +3,7 @@
 import re
 import unicodedata
 
-from . import signal_adaptive, signal_basics, signal_inference, signal_sparse
+from . import signal_adaptive, signal_basics, signal_coverage, signal_inference, signal_sparse
 from .maths import render_math
 
 
@@ -57,6 +57,8 @@ def search(query):
     hits = []
     for key, chapter in BOOK.items():
         labels = [key, chapter.title, GROUP[key], TERMS.get(key, ""), *(h for h, _ in chapter.sections)]
+        gap, sections = signal_coverage.LESSONS[key]
+        labels.extend([gap, *(heading for heading, _ in sections)])
         if GROUP[key] == "Adaptive filters":
             labels.append("adaptive filtering")
         words = _words(" ".join(["digital signal processing DSP", *labels]))

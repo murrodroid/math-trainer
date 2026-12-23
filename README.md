@@ -28,7 +28,7 @@ The theme follows your system setting until you choose one. Click or slide the s
 | [Intuition](http://127.0.0.1:8080/intuition) | Predict, explain or challenge a claim in words. Compare your reason with the explanation. |
 | [Calculations](http://127.0.0.1:8080/calculations) | Solve a mathematical problem directly. Check a number or compare on paper, then assess setup and calculation separately. |
 
-Open **More in this lesson** to jump to the techniques behind a skill’s practice questions. The same sections are available inside a question through **Learn**. The [coverage audit](docs/learn-audit.md) lists the gaps addressed for each of the original 144 skills.
+Open **More in this lesson** to jump to the techniques behind a skill’s practice questions. The same sections are available inside a question through **Learn**. The [coverage audit](docs/learn-audit.md) lists the gaps addressed for each of the original 144 skills. The [signal processing audit](docs/signal-learn-audit.md) covers the other 32 chapters.
 
 In [Signal processing](http://127.0.0.1:8080/learn?field=signals), start with [digital sampling](http://127.0.0.1:8080/learn/signals/sampling), explore a [spectrogram](http://127.0.0.1:8080/learn/signals/stft) or look up a method such as [Kalman filtering](http://127.0.0.1:8080/learn/signals/kalman). The guide remembers the last chapter and your self-checks.
 

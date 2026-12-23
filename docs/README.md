@@ -27,7 +27,7 @@ Use `uv run python -m math_trainer.validate content --release` to check all 53 e
 6. [Four study tabs](superpowers/plans/2026-12-23-study-tabs.md) covers the [section map](section-map.md), named checkpoints and modelling decisions. The [roadmap](roadmap.md) lists ideas to test later.
 7. [Intuition coverage](superpowers/plans/2026-12-23-intuition-coverage.md) covers the [audit of generated questions](intuition-audit.md) and how to keep repeated reasoning out of the rotation.
 8. [Signal processing in Learn](superpowers/plans/2026-12-24-signal-reference.md) covers the guide, interactive experiments and ungraded checks. The [practice expansion](superpowers/plans/2026-12-24-signal-practice.md) adds reasoning questions and calculations to every chapter.
-9. [Learn coverage](superpowers/plans/2026-12-24-learn-coverage.md) explains the [review of the original 144 skills](learn-audit.md) against both practice tabs.
+9. [Learn coverage](superpowers/plans/2026-12-24-learn-coverage.md) explains the [review of the original 144 skills](learn-audit.md) against both practice tabs. The [signal guide review](superpowers/plans/2026-12-24-signal-coverage.md) links to the [chapter findings](signal-learn-audit.md).
 
 ## Adding synthetic practice
 
