@@ -12,6 +12,8 @@ The [signal processing guide](superpowers/plans/2026-12-24-signal-reference.md) 
 
 The [calculation expansion](superpowers/plans/2026-12-24-calculation-variety.md) applies the eight-type rotation to the remaining 144 skills. During the pilot, check whether solving a changed problem improves later method selection.
 
+The [Learn coverage review](superpowers/plans/2026-12-24-learn-coverage.md) connects practice requirements to explanations in the original 144 chapters. During the pilot, check whether a student can use a section to set up a different example and explain the assumptions afterwards.
+
 ## First decision after the pilot
 
 For two weeks, use the app alongside ordinary problem solving. Keep a few genuinely new, unlabelled problems outside regular practice. For each, record whether the learner could state the goal, select a method with a reason, write a first step and interpret the result before consulting a reference.

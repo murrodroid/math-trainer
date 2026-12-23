@@ -5,7 +5,7 @@ from urllib.parse import urlencode
 
 from nicegui import ui
 
-from . import algebra_labs, hub, signal_ui
+from . import algebra_labs, hub, learn_coverage, signal_ui
 from .catalogue import reference_url, SIGNALS, SIGNAL_SUBJECTS, APPLICATIONS, FIELDS, INDEX, MEMBERS, PREPARE
 from .diagrams import diagram
 from .maths import render_math
@@ -63,6 +63,8 @@ def matches(q, chapters, units):
         title, subjects = FIELDS[area]
         unit = units.get(key)
         words = [title, subjects[branch][0], chapters[key][0], key.replace("-", " ")]
+        gap, sections = learn_coverage.LESSONS[key]
+        words.extend([gap, *(heading for heading, _ in sections)])
         if unit:
             words.append(unit.title)
         words.extend((ALIASES.get(key, ""), "discrete maths" if area == "foundations" else ""))
@@ -243,6 +245,14 @@ def reference(key, chapters, units, log, start, guidance):
                     ui.link("Jump to the rule", "#rule")
                     ui.link("Derivation", "#why")
                     ui.link("Worked example", "#example")
+                    ui.link("Practice", "#practice")
+                with ui.element("details").classes("chapter-topics"):
+                    with ui.element("summary"):
+                        ui.label("More in this lesson")
+                        hub.icon("expand_more")
+                    with ui.element("nav").props('aria-label="Lesson sections"'):
+                        for i, (heading, _) in enumerate(learn_coverage.sections(key), 1):
+                            ui.link(heading, f"#topic-{i}")
             if fit:
                 ui.element("fit-illustration")
         before = PREPARE.get(key, ())
@@ -259,6 +269,9 @@ def reference(key, chapters, units, log, start, guidance):
                                     "$(1,1)$ when $(2-t)+(4-t)=0$. This gives $t=3$ and squared error $2$. "
                                     "Now try a model with a different direction.")).classes("fit-example")
             ui.html(render_math(text))
+        for i, (heading, paragraph) in enumerate(learn_coverage.sections(key), 1):
+            ui.html(heading, tag="h2").props(f"id=topic-{i} tabindex=-1")
+            ui.html(render_math(paragraph)).classes("topic-reading")
         if key in algebra_labs.LABS:
             algebra_labs.render(key, chapters, guidance)
         ui.html("Watch for", tag="h2")
@@ -267,7 +280,7 @@ def reference(key, chapters, units, log, start, guidance):
         if field == "signals":
             with ui.element("div").classes("links"):
                 ui.link("Signal processing guide", "/learn?field=signals")
-        ui.html("Test your understanding", tag="h2")
+        ui.html("Test your understanding", tag="h2").props("id=practice tabindex=-1")
         practice_actions(key, start, rows, quiz=key in units)
         for topic, skill in APPLICATIONS.items():
             if skill == key:

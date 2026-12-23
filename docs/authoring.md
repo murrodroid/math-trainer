@@ -88,3 +88,13 @@ Give a separate reviewer the questions and source locators. Have them recompute 
 3. Write the [five problem forms](exercise-format.md#reference-and-skill-problems). Change which quantity is unknown, which assumption holds or which approach is justified. Look for data that flip the answer. Reject invalid combinations by construction. Make the explanation specific to the sampled case. Never reuse a quiz or a public worked example as the delayed check.
 4. Check the entire finite parameter domain where practical. Recompute results with an independent identity or forward substitution, render the maths, try degenerate cases and compare prompts for accidental answer reuse. Ask an independent reviewer to check the teaching choices and calculations. Correct issues and retest.
 5. Run the release validator and full suite. Check the skill in the browser, including a paper comparison and a new problem after resuming. Keep the source archive and practice databases outside version control.
+
+## Maintaining Learn coverage
+
+When a practice question changes, compare its reasoning and prerequisites with the existing explanation. Check each Intuition argument and each distinct calculation procedure, including the constraints on the inputs. Teach a missing step with an original example or counterexample. Keep reserved applications out of the reference. Ask a separate reviewer to verify the explanation against the questions.
+
+For the original 144 skills, update the gap summary and ordered heading and paragraph pairs in the relevant [Learn bank](../math_trainer/learn_coverage.py). Keep section order stable for links. Regenerate the [audit](learn-audit.md) with the command below and check the [coverage tests](../tests/test_learn_coverage.py).
+
+```sh
+uv run python -c "from math_trainer.learn_coverage import audit; print(audit(), end='')" > docs/learn-audit.md
+```

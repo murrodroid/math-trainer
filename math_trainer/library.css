@@ -94,3 +94,13 @@
   .signal-plot { padding: 12px }
   .signal-plot svg { font-size: 21px }
 }
+
+.chapter-topics { margin-block: -10px 24px }
+.chapter-topics > summary { display: flex; align-items: center; gap: 6px; min-height: 44px; margin: 0; width: fit-content }
+.chapter-topics > summary::-webkit-details-marker { display: none }
+.chapter-topics[open] > summary .q-icon { transform: rotate(180deg) }
+.chapter-topics nav { display: grid; justify-items: start; font-size: 15px; padding-block: 2px 6px }
+.chapter-topics nav a { padding-block: 7px; line-height: 1.45 }
+.chapter .topic-reading, .learn-reading details { overflow-wrap: anywhere }
+.chapter .topic-reading math { max-width: 100%; overflow-x: auto }
+.chapter h2[id^="topic-"] { text-wrap: balance }
