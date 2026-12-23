@@ -1,0 +1,145 @@
+:root {
+  color-scheme: light;
+  --paper: #faf9f5;
+  --surface: #fff;
+  --ink: #1c302b;
+  --prose: #334e44;
+  --muted: #52665e;
+  --edge: #d7dfd8;
+  --rail: #7a8e84;
+  --pine: #136348;
+  --strong: #094930;
+  --on-pine: #fff;
+  --wash: #e4efe7;
+  --inset: #edf2eb;
+  --hover: #edf2eb;
+  --focus: #a85808;
+  --hint: #f7f3e7;
+  --hint-ink: #5e4d25;
+  --warning: #96480b;
+  --plot-gold: #b66520;
+  --grid: #cad7ce;
+  background: var(--paper);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #131b1a;
+  --surface: #1c2725;
+  --ink: #ecf1ea;
+  --prose: #d1e0d9;
+  --muted: #aabeb5;
+  --edge: #344742;
+  --rail: #81998e;
+  --pine: #87dbb2;
+  --strong: #a2edc8;
+  --on-pine: #0c3025;
+  --wash: #203b32;
+  --inset: #202f2b;
+  --hover: #2b3e38;
+  --focus: #ffbf78;
+  --hint: #392f1f;
+  --hint-ink: #f6dbac;
+  --warning: #ffb677;
+  --plot-gold: #f5ac60;
+  --grid: #3e554c;
+}
+body {
+  /* NiceGUI puts its default Quasar palette directly on the body. */
+  --q-primary: var(--pine) !important;
+  --q-dark: var(--surface) !important;
+  --q-dark-page: var(--paper) !important;
+}
+body.body--dark { background: var(--paper); color: var(--ink) }
+.body--dark :is(.q-menu, .q-card, .q-dialog__inner > .q-card) {
+  background: var(--surface);
+  color: var(--ink);
+}
+.body--dark .q-field__native, .body--dark .q-field__input { color: var(--ink) }
+.body--dark .q-field__marginal, .body--dark .q-field__label { color: var(--muted) }
+.body--dark .q-field--outlined .q-field__control::before { border-color: var(--rail) }
+.body--dark .q-slider__track { background: #647d72 }
+@layer theme {
+  .body--dark .q-btn.bg-primary { color: var(--on-pine) !important }
+  .body--dark .choice:disabled:not(.picked) { opacity: 1 !important; color: var(--muted) }
+}
+
+/* One control in the navigation and in the distraction-free exercise header. */
+theme-switch { flex: none; display: block }
+.masthead theme-switch { margin-left: auto }
+theme-switch button {
+  --travel: 26px;
+  --phase: 0;
+  --motion: 300ms cubic-bezier(.16, 1, .3, 1);
+  display: grid;
+  place-items: center;
+  background: none;
+  padding: 0;
+  border: none;
+  border-radius: 12px;
+  min-height: 44px;
+  cursor: pointer;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+theme-switch button[aria-checked="true"] { --phase: 1 }
+.theme-track {
+  box-sizing: border-box;
+  width: 56px;
+  height: 30px;
+  display: block;
+  padding: 2px;
+  pointer-events: none;
+  background: #e1e9e1;
+  border: 1px solid #879c90;
+  border-radius: 20px;
+  transition: background-color .18s ease-out, border-color .18s ease-out;
+}
+.theme-thumb {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  background: #fffdf6;
+  color: #b46112;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px #142c2033;
+  transform: translateX(calc(var(--travel) * var(--phase)));
+  transition: transform var(--motion), background-color .18s ease, color .18s ease;
+}
+.theme-thumb svg { width: 20px; height: 20px }
+.theme-thumb :is(.rays, .disc, .eclipse) {
+  transform-origin: 12px 12px;
+  transition: transform var(--motion), opacity .16s ease;
+}
+.theme-thumb .disc { transform: scale(calc(.61 + var(--phase) * .39)) }
+.theme-thumb .rays {
+  opacity: calc(1 - var(--phase));
+  transform: rotate(calc(var(--phase) * 55deg)) scale(calc(1 - var(--phase) * .45));
+}
+.theme-thumb .eclipse {
+  transform: translate(calc(12px - 12px * var(--phase)), calc(-12px + 12px * var(--phase)));
+}
+[data-theme="dark"] .theme-track { border-color: #6c9988; background: #31584a }
+[data-theme="dark"] .theme-thumb { color: #163d32; background: #d3efe0 }
+theme-switch button:hover .theme-track { border-color: var(--pine) }
+theme-switch button.sliding { cursor: grabbing }
+.sliding .theme-thumb, .sliding .theme-thumb * { transition: none }
+@media (max-width: 570px) {
+  .topbar-tools { gap: 10px }
+  .masthead .q-btn-toggle { order: 1; flex-basis: 100% }
+  .masthead .q-btn-toggle .q-btn { flex: 1 }
+}
+@media (max-width: 430px) {
+  .topbar .session-link .q-icon { display: none }
+  .topbar .session-link { padding-inline: 9px }
+  .topbar .brand { font-size: 18px }
+}
+@media (max-width: 374px) {
+  .topbar .brand i { display: none }
+  .topbar-tools { gap: 6px }
+  .topbar .session-link { font-size: 12px; padding-inline: 6px }
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-thumb, .theme-thumb *, .theme-track { transition: none !important }
+}

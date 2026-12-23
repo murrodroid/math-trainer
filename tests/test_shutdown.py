@@ -1,8 +1,41 @@
 """Stop the real local server the way an interactive terminal does."""
 
+import subprocess
+import sys
+
 from playwright.sync_api import expect
 
 from conftest import running_server
+
+
+def test_guest_progress_lasts_one_launch(tmp_path, local_page):
+    path = tmp_path / ".math-trainer" / "practice.sqlite3"
+    path.parent.mkdir()
+    path.write_bytes(b"untouched learner data")
+    page = local_page
+    for _ in range(2):
+        with running_server(guest_home=tmp_path) as server:
+            page.goto(server)
+            expect(page.get_by_text("Guest session", exact=False)).to_be_visible()
+            expect(page.get_by_role("heading", name="Choose a topic")).to_be_visible()
+            expect(page.get_by_role("link", name="Resume practice")).to_have_count(0)
+            page.get_by_role("button", name="Practise Vectors and length", exact=True).click()
+            expect(page.get_by_text("Guest session", exact=False)).to_be_visible()
+            page.get_by_role("button", name="Save and leave").click()
+            expect(page.get_by_role("link", name="Resume practice")).to_be_visible()
+            assert len(list(tmp_path.glob("math-trainer-guest-*/*.sqlite3"))) == 1
+            page.wait_for_load_state("networkidle")
+        assert not list(tmp_path.glob("math-trainer-guest-*"))
+        assert path.read_bytes() == b"untouched learner data"
+
+
+def test_guest_rejects_explicit_database(tmp_path):
+    path = tmp_path / "practice.sqlite3"
+    result = subprocess.run([sys.executable, "-m", "math_trainer.app", "--guest", "--db", str(path),
+                             "--no-browser"], capture_output=True, text=True, timeout=10)
+    assert result.returncode == 2
+    assert "not allowed with argument" in result.stderr
+    assert not path.exists()
 
 
 def test_close_with_ctrl_c(tmp_path, local_page):

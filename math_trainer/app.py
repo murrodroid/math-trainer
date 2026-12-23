@@ -2,6 +2,7 @@ import argparse
 from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from fastapi import Request
 from nicegui import ui
@@ -24,24 +25,40 @@ def now():
     return datetime.now(timezone.utc)
 
 
-def style():
-    ui.colors(primary="#136348")
-    ui.add_css(Path(__file__).with_name("practice.css"))
-    ui.add_css(Path(__file__).with_name("library.css"))
-
-
 def main() -> None:
     parser = argparse.ArgumentParser(description="Practise mathematical modelling locally.")
     parser.add_argument("--no-browser", action="store_true")
     parser.add_argument("--port", type=int, default=8080)
-    parser.add_argument("--db", type=Path, default=Path.home() / ".math-trainer" / "practice.sqlite3")
+    progress = parser.add_mutually_exclusive_group()
+    progress.add_argument("--db", type=Path, help="Use a specific progress database.")
+    progress.add_argument("--guest", action="store_true",
+                          help="Start fresh and discard guest progress when the server stops.")
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
     bank = load_bank(root / "content")
     groups = load_units(root / "study")
     if errors := validate_bank(bank):
         parser.error("\n".join(errors))
-    store = Store(args.db)
+    if args.guest:
+        with TemporaryDirectory(prefix="math-trainer-guest-") as directory:
+            serve(args, Store(Path(directory) / "practice.sqlite3"), bank, groups)
+        print("Math Trainer closed. Guest progress discarded.")
+    else:
+        path = args.db or Path.home() / ".math-trainer" / "practice.sqlite3"
+        serve(args, Store(path), bank, groups)
+        print("Math Trainer closed. Progress saved.")
+
+
+def serve(args, store, bank, groups):
+    assets = Path(__file__).parent
+    ui.add_head_html(f"<script>{(assets / 'theme.js').read_text()}</script>", shared=True)
+
+    def style():
+        for sheet in ("practice.css", "library.css", "theme.css"):
+            ui.add_css(assets / sheet)
+        if args.guest:
+            ui.label("Guest session · Progress clears on exit.").classes("note guest-notice")
+
     guided = quick_items(bank)
     quizzes_by_id = {unit.id: unit for group in groups.values() for unit in group}
     chapters = references(quizzes_by_id)
@@ -279,14 +296,14 @@ def main() -> None:
 
         display()
 
-    print("Progress saves automatically. Press Ctrl+C to stop Math Trainer.", flush=True)
+    message = "Guest session. Progress clears on exit." if args.guest else "Progress saves automatically."
+    print(f"{message} Press Ctrl+C to stop Math Trainer.", flush=True)
     try:
         ui.run(host="127.0.0.1", port=args.port, title="Math Trainer",
                show=not args.no_browser, reload=False, language="en-US", tailwind=False)
     except KeyboardInterrupt:
         # Uvicorn replays the interrupt after shutting down its server.
         pass
-    print("Math Trainer closed. Progress saved.")
 
 
 if __name__ == "__main__":

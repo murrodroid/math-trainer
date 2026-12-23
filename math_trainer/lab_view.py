@@ -17,7 +17,7 @@ def _plot(bounds, labels, curves, markers):
     svg = ['<svg viewBox="0 0 450 210" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">']
     for value in sorted({low, high, 0}):
         y = position(left, value)[1]
-        svg.append(_path([(42, y), (418, y)], "#80958b" if value == 0 else "#ccd7cf", 1))
+        svg.append(_path([(42, y), (418, y)], "#80958b" if value == 0 else "var(--grid)", 1))
         svg.append(f'<text x="30" y="{y+5}" text-anchor="end">{value}</text>')
     for x, label in labels:
         svg.append(f'<text x="{position(x, low)[0]}" y="193" text-anchor="middle">{label}</text>')

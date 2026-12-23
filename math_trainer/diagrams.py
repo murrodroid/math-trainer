@@ -2,8 +2,8 @@
 
 from math import cos, exp, sin, tau
 
-INK = "#116448"
-GOLD = "#b66520"
+INK = "var(--pine)"
+GOLD = "var(--plot-gold)"
 
 
 def _path(points, colour=INK, width=2):
@@ -24,7 +24,7 @@ def _network():
     for group in layers:
         for i, (x, y) in enumerate(group):
             active = (x, y) in ((110, 147), (300, 70), (490, 67))
-            paths.append(_dot(x, y, 13, "#fff5db" if active else "#fcfaf4", GOLD if active else INK))
+            paths.append(_dot(x, y, 13, "var(--hint)" if active else "var(--surface)", GOLD if active else INK))
             paths.append(_dot(x, y, 5, GOLD if active else INK))
     for x, y, angle in ((210, 106, -22), (408, 68, 0)):
         paths.append(f'<path d="M -8 0 L 6 -6 L 6 6 Z" fill="{GOLD}" transform="translate({x} {y}) rotate({angle})"/>')
@@ -51,7 +51,7 @@ def _geometry(key):
         route = [0, 0, 1, 1, 2] if key == "counting" else [0, 1, 2, 2, 3]
         parts.append(_path([level(k)[i] for k, i in enumerate(route)], GOLD, 4))
         for k in range(5):
-            parts.extend(_dot(*point, 7, "#faf9f5", INK) for point in level(k))
+            parts.extend(_dot(*point, 7, "var(--paper)", INK) for point in level(k))
     elif key == "conditioning":
         parts = [_dot(138+36*col, 41+36*row, 10, GOLD if col < 2 else INK)
                  for col in range(10) for row in range(4)]

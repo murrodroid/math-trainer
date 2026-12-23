@@ -22,7 +22,8 @@ Use `uv run python -m math_trainer.validate content --release` to check all 53 e
 1. [Learning design](learning-design.md) defines the session, what counts as an independent attempt and when to revisit a skill.
 2. The [skill index](skill-index.md) links to every mathematical reference. [Curriculum](curriculum.md) lists the additional guided applications, experiments and quiz paths. The [knowledge map](knowledge-map.md) includes teaching advice, source limitations and ideas for further practice.
 3. [Initial implementation plan](superpowers/plans/2026-12-18-initial-app.md) and [study hub](superpowers/plans/2026-12-22-study-hub.md) describe the implementation and testable milestones. The [learning flow plan](superpowers/plans/2026-12-22-learning-flow.md) records six independently reviewed changes. The [skill practice plan](superpowers/plans/2026-12-22-skill-practice.md) covers the hierarchy, reference and generated problems.
-4. [Roadmap](roadmap.md) separates the first release from ideas to test later.
+4. [Guest launch and dark mode](superpowers/plans/2026-12-23-launch-and-theme.md) describes temporary progress and browser theme checks.
+5. [Roadmap](roadmap.md) separates the first release from ideas to test later.
 
 ## Adding synthetic practice
 

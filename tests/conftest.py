@@ -13,13 +13,18 @@ from playwright.sync_api import sync_playwright
 
 
 @contextmanager
-def running_server(db):
+def running_server(db=None, *, guest_home=None):
+    assert (db is None) != (guest_home is None)
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
-    command = [sys.executable, "-m", "math_trainer.app", "--no-browser", "--port", str(port),
-               "--db", str(db)]
+    command = [sys.executable, "-m", "math_trainer.app", "--no-browser", "--port", str(port)]
     env = dict(os.environ, PYTHONUNBUFFERED="1")
+    if guest_home is not None:
+        command.append("--guest")
+        env.update(HOME=str(guest_home), TMPDIR=str(guest_home))
+    else:
+        command.extend(["--db", str(db)])
     env.pop("PYTEST_CURRENT_TEST", None)  # Exercise the normal terminal startup and shutdown.
     with TemporaryFile(mode="w+") as log, subprocess.Popen(
             command, env=env, stdout=log, stderr=subprocess.STDOUT) as process:
@@ -49,7 +54,11 @@ def running_server(db):
         output = log.read()
         assert process.returncode == 0, output
         assert "Traceback" not in output and "KeyboardInterrupt" not in output, output
-        assert "Ctrl+C" in output and "Progress saved" in output, output
+        assert "Ctrl+C" in output, output
+        if guest_home is not None:
+            assert "Guest progress discarded" in output and "Progress saved" not in output, output
+        else:
+            assert "Progress saved" in output, output
 
 
 @pytest.fixture

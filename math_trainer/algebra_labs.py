@@ -37,19 +37,19 @@ def _line(a, b, colour=INK, dashed=False):
 
 def _point(p, colour=INK):
     return (f'<circle cx="{p[0]}" cy="{p[1]}" r=".12" fill="{colour}" '
-            'stroke="white" stroke-width=".035"/>')
+            'stroke="var(--surface)" stroke-width=".035"/>')
 
 
 def _plane(*marks, vertical="y"):
     # Positive y points up. One grid spacing equals one unit on either axis.
     lines = []
     for n in range(-3, 4):
-        colour = "#80978c" if n == 0 else "#d7e3da"
+        colour = "#80978c" if n == 0 else "var(--grid)"
         lines.append(f'<path d="M -3.4 {n} H 3.4 M {n} -3.4 V 3.4" stroke="{colour}" stroke-width=".025"/>')
     return ('<svg viewBox="0 0 300 288" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
             '<g transform="translate(150 144) scale(37 -37)">'
             + "".join(lines) + "".join(marks) + '</g>'
-            '<g fill="#405a50" font-size="13" text-anchor="middle">'
+            '<g fill="var(--prose)" font-size="13" text-anchor="middle">'
             f'<text x="288" y="149">x</text><text x="150" y="13">{vertical}</text>'
             '<text x="39" y="284">−3</text><text x="150" y="284">0</text>'
             '<text x="261" y="284">3</text></g></svg>')
@@ -59,11 +59,11 @@ def _stretch(a, b, angle):
     u, v = _scale(a, _unit(angle)), _scale(b, _unit(angle + 90))
     if a and b:
         image = (f'<ellipse rx="{a}" ry="{b}" transform="rotate({angle})" '
-                 f'fill="#136348" fill-opacity=".09" stroke="{INK}" stroke-width=".075"/>')
+                 f'fill="var(--pine)" fill-opacity=".09" stroke="{INK}" stroke-width=".075"/>')
     else:
         end = u if a else v
         image = _line(_scale(-1, end), end)
-    svg = _plane(image, '<circle r="1" stroke="#52665e" stroke-width=".045" '
+    svg = _plane(image, '<circle r="1" stroke="var(--muted)" stroke-width=".045" '
                         'stroke-dasharray=".12 .1" fill="none"/>',
                  _line(ORIGIN, u), _line(ORIGIN, v, GOLD), _point(u), _point(v, GOLD))
     return svg, (f"Singular values {_number(max(a, b))}, {_number(min(a, b))} · rank {int(a > 0) + int(b > 0)}. "
@@ -96,7 +96,7 @@ def _eigen(angle, k):
 
 def _span(x, y):
     a, b = (1, 0), (x, y)
-    shape = (f'<polygon points="0,0 1,0 {1+x},{y} {x},{y}" fill="#136348" fill-opacity=".12" '
+    shape = (f'<polygon points="0,0 1,0 {1+x},{y} {x},{y}" fill="var(--pine)" fill-opacity=".12" '
              f'stroke="{INK}" stroke-width=".045" stroke-dasharray=".1 .1"/>')
     svg = _plane(shape, _line(ORIGIN, a), _line(ORIGIN, b, GOLD), _point(a), _point(b, GOLD))
     return svg, (f"Second column {_pair(b)} · determinant {_number(y)} · area {_number(abs(y))} "
@@ -111,7 +111,7 @@ def _quadratic(k, x):
     slope = 2 * (x + 1)
     points = " ".join(f"{i/100},{q(i/100)}" for i in range(-225, 26, 5))
     svg = _plane(f'<polyline points="{points}" stroke="{INK}" stroke-width=".08" fill="none"/>',
-                 _line((x, 0), (x, q(x)), "#52665e", True),
+                 _line((x, 0), (x, q(x)), "var(--muted)", True),
                  _line((x-.3, q(x)-.3*slope), (x+.3, q(x)+.3*slope), GOLD),
                  _point((x, q(x)), GOLD), vertical="q(x, 1)")
     kind = "positive definite" if k > 1 else "indefinite" if k < 1 else "positive semidefinite and singular"

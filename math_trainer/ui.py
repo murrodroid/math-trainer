@@ -22,6 +22,7 @@ def render_attempt(view: dict, dispatch: Callable[[Event], None]) -> None:
             with ui.row().classes("brand"):
                 ui.icon("functions").props("aria-hidden=true")
                 ui.label("Math Trainer")
+            ui.element("theme-switch")
             if screen != "finished":
                 mode = ui.toggle(["On paper", "Type here"], value=memory.get("mode", "On paper"),
                                  on_change=lambda e: memory.update(mode=e.value))

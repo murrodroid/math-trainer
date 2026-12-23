@@ -40,9 +40,11 @@ def header(path, topic=None):
                 link = ui.link(label, home if url == "/" else url)
                 if path == url:
                     link.props('aria-current="page"')
-        with ui.link(target="/session").classes("session-link"):
-            icon("shuffle")
-            ui.label("Mixed session")
+        with ui.element("div").classes("topbar-tools"):
+            ui.element("theme-switch")
+            with ui.link(target="/session").classes("session-link"):
+                icon("shuffle")
+                ui.label("Mixed session")
 
 
 def resume(session, end):

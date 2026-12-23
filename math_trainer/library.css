@@ -1,8 +1,8 @@
 .atlas { display: grid; grid-template-columns: minmax(265px,30%) minmax(0,1fr); gap: 48px; align-items: start; margin-top: 28px }
 .fields { position: sticky; top: 16px }
 .field-index { min-width: 0 }
-.field-intro { display: grid; grid-template-columns: 58% 42%; align-items: center; padding: 26px 28px; background: #e4efe7; border-radius: 14px; margin-bottom: 24px }
-.field-intro .description { font-size: 15px; color: #355247; margin: 10px 0 16px }
+.field-intro { display: grid; grid-template-columns: 58% 42%; align-items: center; padding: 26px 28px; background: var(--wash); border-radius: 14px; margin-bottom: 24px }
+.field-intro .description { font-size: 15px; color: var(--prose); margin: 10px 0 16px }
 .field-name { font: 400 34px/1.14 var(--display); letter-spacing: -.025em; text-wrap: balance }
 .field-name:focus { outline: none }
 .field-art svg { width: 100%; display: block; transform: scale(1.09) }
@@ -31,7 +31,7 @@
 .focused .detail { position: static; margin-top: 18px }
 .crumbs, .links { display: flex; font-size: 15px; flex-wrap: wrap; align-items: center; gap: 8px 14px }
 .crumbs .q-icon { color: var(--muted) }
-.chapter .lead { font-size: 19px; line-height: 1.55; color: #334e44 }
+.chapter .lead { font-size: 19px; line-height: 1.55; color: var(--prose) }
 .chapter .links { margin: 24px 0; padding: 14px 0; border-top: 1px solid var(--edge); border-bottom: 1px solid var(--edge) }
 .chapter .source { margin-top: 20px }
 .chapter, .task-text, .exercise .success { overflow-wrap: anywhere }
@@ -42,7 +42,7 @@
 .exercise .choice { margin: 10px 0 }
 .exercise .choice:hover { border-color: var(--pine) }
 .exercise .draft-copy { white-space: pre-wrap; overflow-wrap: anywhere }
-.exercise [role=status]:not(:empty) { margin: 12px 0; color: #96480b }
+.exercise [role=status]:not(:empty) { margin: 12px 0; color: var(--warning) }
 .exercise .note { margin: 12px 0 }
 @media (max-width: 970px) {
   .atlas { gap: 24px }

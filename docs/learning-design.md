@@ -91,4 +91,6 @@ Report **independent method choices** on those checks, and separately how many h
 
 ## Closing and returning
 
+For a disposable test, launch with `uv run app --guest`. Guest work is available until the server closes. Ctrl+C removes that session's temporary files. Browser theme preferences are independent of progress. The following restart rules apply to saved profiles.
+
 Press Ctrl+C once in the launching terminal. The local server shuts down normally. An interrupt leaves the active exercise resumable. End session asks for confirmation before abandoning an unfinished scheduled exercise. Cancel to leave its evidence intact. Abandoning a first transfer or viewing mapped guidance while it is open permanently excludes that check. Saving and resuming alone preserves eligibility. The [launch and backup instructions](../README.md#progress-and-privacy) explain the database location and how to keep learners separate.
