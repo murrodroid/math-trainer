@@ -124,7 +124,7 @@ def test_repeated_cycles_change_order_and_leave_space_between_repeats(tmp_path, 
 
 def test_release_catches_missing_duplicate_and_reserved_prompts(monkeypatch):
     units = {u.id: u for group in load_units(Path("study")).values() for u in group}
-    assert validate_intuition(units) == 2880
+    assert validate_intuition(units) == 3520
     slot = ("vectors", 1)
     tasks = DECKS[slot]
     monkeypatch.setitem(DECKS, slot, tasks[:-1])

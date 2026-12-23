@@ -9,6 +9,7 @@ from . import (
     intuition_models, intuition_networks, intuition_probability, intuition_signals,
     intuition_statistics, intuition_systems,
 )
+from .catalogue import SIGNALS
 from .rotation import Task, issue
 
 
@@ -878,6 +879,8 @@ def _extensions():
 
 
 DECKS = _decks()
+DECKS.update({(key, form): tuple(issue(key, form, i) for i in range(10))
+              for key in SIGNALS for form in (1, 3)})
 EXTENSIONS = _extensions()
 NEW_QUESTIONS = {task.ask for cards in EXTENSIONS.values() for task in cards}
 for slot, cards in EXTENSIONS.items():

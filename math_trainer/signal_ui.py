@@ -13,7 +13,7 @@ def url(key):
     return "/learn/signals/" + key
 
 
-def search_results(q):
+def search_results(q, *, home=False):
     hits = search(q)
     if hits:
         ui.link("Signal processing guide", "/learn?field=signals").classes("next-link")
@@ -21,15 +21,17 @@ def search_results(q):
             return True
         for key in hits:
             with ui.element("div").classes("skill-line"):
-                ui.link(BOOK[key].title, url(key)).classes("skill-name")
+                ui.link(BOOK[key].title, "/?skill=signal-" + key if home else url(key)).classes("skill-name")
                 hub.icon("chevron_right")
     return bool(hits)
 
 
-def directory(store, subject):
+def directory(store, subject, start):
+    from .library_ui import button
+
     progress = store.signal_progress()
     latest = next((k for k in progress if k in BOOK), None)
-    selected = GROUP.get(subject, GROUP.get(latest, GROUP["sampling"]))
+    selected = GROUP.get(subject.removeprefix("sp-"), GROUP.get(latest, GROUP["sampling"]))
     with ui.element("div").classes("signal-index"):
         ui.html("Reading guide", tag="h3")
         with ui.row().classes("read-intro signal-start"):
@@ -50,7 +52,10 @@ def directory(store, subject):
                         if key in progress:
                             ui.label({None: "Opened", False: "Review again", True: "Explained"}[progress[key]]).classes("note")
                         hub.icon("chevron_right")
-    ui.html("Practice by skill", tag="h3")
+                with ui.element("div").classes("subject-start"):
+                    button("Mixed practice for this subject", partial(start, "sp-" + keys[0]), "flat").props(
+                        f'aria-label="Mixed practice for {name}"')
+    ui.html("Related skills", tag="h3")
 
 
 def check(key, chapter, store, viewed):
@@ -82,15 +87,19 @@ def check(key, chapter, store, viewed):
     feedback()
 
 
-def read(key, chapters, store, guidance):
+def read(key, chapters, log, guidance, start):
+    from .library_ui import practice_actions
+
+    store = log.store
+
+    skill_key = "signal-" + key
     c = BOOK[key]
     keys = list(BOOK)
     i = keys.index(key)
     store.signal_read(key)
 
     def viewed():
-        for skill in c.related:
-            guidance(skill)
+        guidance(skill_key, chapter=True)
 
     viewed()
     with ui.element("article").classes("sheet lesson chapter signal-reading"):
@@ -105,6 +114,7 @@ def read(key, chapters, store, guidance):
             if key in signal_labs.LABS:
                 ui.link("Experiment", "#experiment")
             ui.link("Self-check", "#check")
+            ui.link("Practice", "#practice")
         for title, paragraph in c.sections:
             ui.html(title, tag="h2")
             ui.html(render_math(paragraph))
@@ -119,6 +129,8 @@ def read(key, chapters, store, guidance):
             signal_labs.render(key, viewed)
         with ui.element("section").classes("signal-check"):
             check(key, c, store, viewed)
+        ui.html("Practise this topic", tag="h2").props("id=practice tabindex=-1")
+        practice_actions(skill_key, start, log.history().get(skill_key, []))
         ui.html("Practise the underlying maths", tag="h2")
         for skill in c.related:
             with ui.element("div").classes("signal-practice"):

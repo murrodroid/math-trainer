@@ -18,7 +18,7 @@ def _results(q, chapters, units, clear):
         with ui.row().classes("search-tools"):
             library_ui.button("Clear search", clear, "flat")
             library_ui.quiz_search(q, units)
-        if not signal_ui.search_results(q) and not hits and not topics:
+        if not signal_ui.search_results(q, home=True) and not hits and not topics:
             ui.label("No matching topics").classes("rating").props("role=status")
         for topic in topics:
             label = TOPICS[topic].title

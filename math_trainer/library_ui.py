@@ -6,7 +6,7 @@ from urllib.parse import urlencode
 from nicegui import ui
 
 from . import algebra_labs, hub, signal_ui
-from .catalogue import APPLICATIONS, FIELDS, INDEX, MEMBERS, PREPARE
+from .catalogue import reference_url, SIGNALS, SIGNAL_SUBJECTS, APPLICATIONS, FIELDS, INDEX, MEMBERS, PREPARE
 from .diagrams import diagram
 from .maths import render_math
 from .rotation import evidence
@@ -58,6 +58,8 @@ def button(label, fn, style="unelevated"):
 def matches(q, chapters, units):
     hits = {}
     for key, (area, branch) in INDEX.items():
+        if key in SIGNALS:  # The guide handles titles, abbreviations and section keywords.
+            continue
         title, subjects = FIELDS[area]
         unit = units.get(key)
         words = [title, subjects[branch][0], chapters[key][0], key.replace("-", " ")]
@@ -104,7 +106,7 @@ def directory(field, subject, query, chapters, units, log, start):
         title = chapters[key][0]
         record = evidence(rows.get(key, []))
         with ui.element("div").classes("skill-line"):
-            ui.link(title, "/reference/" + key).classes("skill-name")
+            ui.link(title, reference_url(key)).classes("skill-name")
             if record.attempts or key in rows:
                 ui.label(record.status).classes("note")
             hub.icon("chevron_right")
@@ -155,8 +157,10 @@ def directory(field, subject, query, chapters, units, log, start):
                         ui.label(description).classes("description")
                     ui.html(diagram(illustration)).classes("field-art").props("aria-hidden=true")
                 if field == "signals":
-                    signal_ui.directory(log.store, subject)
+                    signal_ui.directory(log.store, subject, start)
                 for i, (branch, (name, keys)) in enumerate(subjects.items()):
+                    if branch in SIGNAL_SUBJECTS:
+                        continue
                     with ui.element("details").classes("subject") as section:
                         if branch == subject or (not i and subject not in subjects):
                             section.props("open")
@@ -178,9 +182,38 @@ def directory(field, subject, query, chapters, units, log, start):
 def practice_links(key, *, home=False):
     with ui.row().classes("study-actions"):
         if home:
-            ui.link("Open lesson", "/reference/" + key).classes("primary-link")
+            ui.link("Open lesson", reference_url(key)).classes("primary-link")
         ui.link("Try intuition", "/intuition?skill=" + key).classes("secondary-link" if home else "primary-link")
         ui.link("Solve a calculation", "/calculations?skill=" + key).classes("secondary-link")
+
+
+def practice_actions(key, start, rows, *, quiz=False):
+    practice_links(key)
+    with ui.row().classes("actions extra-practice"):
+        button("Mix question types", partial(start, key), "flat")
+        button("Challenge me", partial(start, key, "challenge"), "flat")
+        if quiz:
+            ui.link("Guided quiz", "/quizzes/" + key)
+    if rows:
+        status = evidence(rows)
+        with ui.element("details").classes("evidence"):
+            ui.html(f"Practice record · {status.status}", tag="summary")
+            if key in SIGNALS:
+                ui.label(signal_record(status))
+                ui.label("The delayed check tests method selection after three independent forms and a wait. "
+                         "New numbers for the same calculation add no extra credit.").classes("note")
+            else:
+                ui.label(f"{status.independent} different problem types solved independently. "
+                         f"Method {status.method}/{status.method_attempts} · Work {status.work}/{status.attempts}.")
+                ui.label("Method and reasoning are self-assessed. A wrong number caps Work. "
+                         "Exact repeats and redos are excluded. Strong requires three types and a delayed check.").classes("note")
+
+
+def signal_record(status):
+    selection = f" · Method {status.method}/{status.method_attempts}" if status.method_attempts else ""
+    return (f"{status.independent} of 4 practice forms solved independently"
+            f" · Work {status.work}/{status.attempts}{selection}")
+
 
 
 def reference(key, chapters, units, log, start, guidance):
@@ -234,24 +267,8 @@ def reference(key, chapters, units, log, start, guidance):
         if field == "signals":
             with ui.element("div").classes("links"):
                 ui.link("Signal processing guide", "/learn?field=signals")
-                for slug, chapter in signal_ui.BOOK.items():
-                    if key in chapter.related:
-                        ui.link(chapter.title, signal_ui.url(slug))
         ui.html("Test your understanding", tag="h2")
-        practice_links(key)
-        with ui.row().classes("actions extra-practice"):
-            button("Mix question types", partial(start, key), "flat")
-            button("Challenge me", partial(start, key, "challenge"), "flat")
-            if key in units:
-                ui.link("Guided quiz", "/quizzes/" + key)
-        if rows:
-            status = evidence(rows)
-            with ui.element("details").classes("evidence"):
-                ui.html(f"Practice record · {status.status}", tag="summary")
-                ui.label(f"{status.independent} different problem types solved independently. "
-                         f"Method {status.method}/{status.method_attempts} · Work {status.work}/{status.attempts}.")
-                ui.label("Method and reasoning are self-assessed. A wrong number caps Work. "
-                         "Exact repeats and redos are excluded. Strong requires three types and a delayed check.").classes("note")
+        practice_actions(key, start, rows, quiz=key in units)
         for topic, skill in APPLICATIONS.items():
             if skill == key:
                 ui.link("Apply it · " + TOPICS[topic].title, f"/?topic={topic}").classes("next-link")
@@ -260,10 +277,10 @@ def reference(key, chapters, units, log, start, guidance):
             with ui.element("div").classes("links"):
                 ui.label("Used in").classes("note")
                 for other in connections:
-                    ui.link(chapters[other][0], "/reference/" + other)
+                    ui.link(chapters[other][0], reference_url(other))
         if keys.index(key) + 1 < len(keys):
             later = keys[keys.index(key) + 1]
-            ui.link("Read next · " + chapters[later][0], "/reference/" + later).classes("next-link")
+            ui.link("Read next · " + chapters[later][0], reference_url(later)).classes("next-link")
         ui.link("Back to " + subject, f"/learn?field={field}&subject={branch}").classes("next-link")
 
 
@@ -280,5 +297,7 @@ def skill_summary(log, chapters):
             ui.html("My skill history", tag="summary")
             for key, series in sorted(rows.items(), key=lambda pair: -pair[1][-1].id):
                 stats = evidence(series)
-                ui.link(chapters[key][0], "/reference/" + key)
-                ui.label(f"{stats.status} · Method {stats.method}/{stats.method_attempts} · Work {stats.work}/{stats.attempts}").classes("note")
+                ui.link(chapters[key][0], reference_url(key))
+                details = (signal_record(stats) if key in SIGNALS else
+                           f"Method {stats.method}/{stats.method_attempts} · Work {stats.work}/{stats.attempts}")
+                ui.label(f"{stats.status} · {details}").classes("note")

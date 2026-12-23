@@ -8,7 +8,7 @@ from fastapi import Request
 from nicegui import ui
 
 from . import focused_ui, home_ui, hub, learn_panel, library_ui, modelling, quiz_ui, signal_ui, work_ui
-from .catalogue import APPLICATIONS, INDEX, lesson_reference, references
+from .catalogue import reference_url, SIGNALS, APPLICATIONS, INDEX, lesson_reference, references
 from .items import load_bank
 from .paths import PATHS, destination
 from .practice import Event, advance, learner_view
@@ -64,9 +64,12 @@ def serve(args, store, bank, groups):
     chapters = references(quizzes_by_id)
     rotation = Rotation(store)
 
-    def guidance(key, *, external=True):
+    def guidance(key, *, external=True, chapter=False):
         if external:
             rotation.read(key, now())
+            if chapter and key in SIGNALS:
+                for related in signal_ui.BOOK[SIGNALS[key]].related:
+                    guidance(related)
         for family in AREAS:
             if key in (APPLICATIONS[family], RELATED[family], *EXTRA_GUIDANCE.get(family, ())):
                 store.viewed(family, now())
@@ -94,10 +97,12 @@ def serve(args, store, bank, groups):
             return
         with ui.element("div").classes("hub"):
             hub.header("/")
-            work_ui.exercise(a, rotation, now, start, chapters, lambda: guidance(a.key))
+            work_ui.exercise(a, rotation, now, start, chapters, lambda: guidance(a.key, chapter=True))
 
     @ui.page("/reference/{key}")
     def reference(key: str):
+        if key in SIGNALS:
+            return ui.navigate.to(reference_url(key))
         style()
         if key == "orthogonal-fit":
             ui.add_head_html(f"<script>{(assets / 'least_squares.js').read_text()}</script>")
@@ -203,12 +208,12 @@ def serve(args, store, bank, groups):
     def signal_chapter(key: str):
         style()
         with ui.element("div").classes("hub"):
-            hub.header("/learn")
+            hub.header("/learn", skill="signal-" + key if key in signal_ui.BOOK else None)
             if key not in signal_ui.BOOK:
                 ui.link("Browse signal processing", "/learn?field=signals")
                 return
             resume()
-            signal_ui.read(key, chapters, store, guidance)
+            signal_ui.read(key, chapters, rotation, guidance, start)
 
     @ui.page("/intuition")
     @ui.page("/calculations")

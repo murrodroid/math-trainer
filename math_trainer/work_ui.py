@@ -4,9 +4,10 @@ from functools import partial
 
 from nicegui import ui
 
+from .catalogue import reference_url, SIGNALS
 from . import learn_panel
 from .checks import check_number
-from .library_ui import button
+from .library_ui import button, signal_record
 from .maths import render_math
 from .rotation import evidence
 from .store import Stale
@@ -59,14 +60,15 @@ def exercise(a, log, clock, start, chapters, viewed):
                 learn_panel.render(a.key, chapters, viewed, notice=notice)
             if a.screen in ("goal", "work"):
                 if a.screen == "goal":
-                    ui.label("What is the goal? Choose a method and justify your first mathematical step.").classes("rating")
+                    ui.label("Identify the goal and justify your first step." if a.named and a.key in SIGNALS else
+                             "What is the goal? Choose a method and justify your first mathematical step.").classes("rating")
                 with ui.element("details"):
                     ui.html("Optional scratchpad", tag="summary")
                     ui.textarea("Scratchpad", value=draft, on_change=remember).props("outlined rows=3 autocomplete=off")
                     ui.label("Clears when you leave or reload.").classes("note")
                 if a.screen == "goal":
                     with ui.row().classes("actions"):
-                        button("I have a method", partial(send, "commit"))
+                        button("I have a first step" if a.named and a.key in SIGNALS else "I have a method", partial(send, "commit"))
                         button("I’m stuck", partial(send, "pass"), "outline")
                 else:
                     if a.hint:
@@ -130,13 +132,18 @@ def exercise(a, log, clock, start, chapters, viewed):
             ui.label(f"{step} · {'Independent' if result else 'Assisted'}"
                      f"     Work · {'Independent' if a.work else 'Needs review'}")
             if a.repeat:
-                ui.label("This problem was seen before and adds no new evidence.").classes("note")
+                ui.label("This calculation type has already been rated. This review adds no new evidence."
+                         if a.key in SIGNALS and a.task.target is not None
+                         else "This problem was seen before and adds no new evidence.").classes("note")
             state = evidence(log.history()[a.key])
-            ui.label(f"{state.status} · {state.independent} different problem types solved independently").classes("note")
+            progress = (signal_record(state) if a.key in SIGNALS else
+                        f"{state.independent} different problem types solved independently")
+            ui.label(f"{state.status} · {progress}").classes("note")
             if not result:
                 ui.label("Revisit why the method works, then try another problem.")
             elif not a.work:
-                ui.label("Keep your method. Try the calculation again on paper.")
+                ui.label("Try the reasoning again." if task.target is None else
+                         "Keep your method. Try the calculation again on paper.")
             with ui.row().classes("actions"):
                 mode = a.mode if a.mode in ("paper", "concept") else "practice"
                 scope = a.key if a.form == 4 else a.scope
@@ -146,6 +153,6 @@ def exercise(a, log, clock, start, chapters, viewed):
                 if a.form != 4:
                     button("Redo this problem", partial(start, a.key, redo=a.id), "outline")
                 button("Challenge me", partial(start, a.key, "challenge"), "flat")
-            ui.link("Review the reference", "/reference/" + a.key).classes("next-link")
+            ui.link("Review the reference", reference_url(a.key)).classes("next-link")
             ui.link("Choose a topic", "/").classes("next-link")
     show()

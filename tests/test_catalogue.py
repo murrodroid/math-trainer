@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from math_trainer.catalogue import FIELDS, MEMBERS, INDEX, PREPARE, APPLICATIONS, ALGEBRA
+from math_trainer.catalogue import FIELDS, MEMBERS, INDEX, PREPARE, APPLICATIONS, ALGEBRA, SIGNALS
 from math_trainer.study import SUBJECT
 from math_trainer.topics import TOPICS
 
@@ -53,4 +53,4 @@ def test_reference_index_matches_reading_order():
     chapters = references({u.id: u for group in load_units(Path("study")).values() for u in group})
     links = re.findall(r"\[([^\]]+)\]\(http://127\.0\.0\.1:8080/reference/([\w-]+)\)",
                        Path("docs/skill-index.md").read_text())
-    assert links == [(chapters[key][0], key) for key in INDEX]
+    assert links == [(chapters[key][0], key) for key in INDEX if key not in SIGNALS]

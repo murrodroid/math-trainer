@@ -80,6 +80,10 @@ CREATE TABLE IF NOT EXISTS intuition_views (
     id INTEGER PRIMARY KEY, skill TEXT NOT NULL, prompt TEXT NOT NULL,
     skips INTEGER NOT NULL, UNIQUE(skill, prompt)
 );
+CREATE TABLE IF NOT EXISTS signal_calculation_views (
+    id INTEGER PRIMARY KEY, skill TEXT NOT NULL, form INTEGER NOT NULL,
+    seed INTEGER NOT NULL, visits INTEGER NOT NULL, UNIQUE(skill, form, seed)
+);
 CREATE TABLE IF NOT EXISTS skill_reading (
     skill TEXT PRIMARY KEY, opened TEXT NOT NULL
 );

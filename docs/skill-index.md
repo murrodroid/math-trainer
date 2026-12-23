@@ -234,7 +234,7 @@ Each skill has four rotating problem forms and a separate application reserved f
 
 ## Signal processing
 
-The [reading guide](http://127.0.0.1:8080/learn?field=signals) opens the last group you visited. Follow the order below or search for a method. A † marks an interactive experiment. Each chapter ends with a self-check and links to the practice skills it uses.
+The [reading guide](http://127.0.0.1:8080/learn?field=signals) opens the last group you visited. Follow the order below or search for a method. A † marks an interactive experiment. Each chapter ends with a self-check, its own Intuition and Calculations links and a way to practise the underlying maths.
 
 ### Signals and systems
 

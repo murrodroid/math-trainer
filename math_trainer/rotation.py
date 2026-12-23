@@ -7,7 +7,7 @@ from random import Random
 from secrets import randbits
 
 from . import algebra_problems, core_skills
-from .catalogue import ALGEBRA, INDEX, MEMBERS
+from .catalogue import ALGEBRA, INDEX, MEMBERS, SIGNALS
 from .store import Stale
 
 
@@ -28,6 +28,9 @@ class Task:
 
 
 def issue(key, form, seed):
+    if key in SIGNALS:
+        from .signal_practice import build
+        return Task(*build(key, form, seed))
     rng = Random(seed)
     if key in ALGEBRA:
         return Task(*algebra_problems.build(key, form, rng))
@@ -73,7 +76,8 @@ class Round:
     work_helped: bool = False
     setup: bool | None = None
     named: bool = False
-    reasoning: str = ""  # Stable identity for a group of generated Intuition examples.
+    reasoning: str = ""  # Stable identity across changes of givens.
+    shared_at: str = ""  # Own feedback shown to a parallel checkpoint.
 
     @property
     def label(self):
@@ -192,7 +196,22 @@ def generate(scope, key, mode, rows, now, *, views=()):
     # Rotate mathematical demands first. Within each, prefer an unrecognised prompt.
     recent = {a.form: i for i, a in enumerate(rows, 1)}
     forms = sorted(FORMS[mode], key=lambda f: recent.get(f, 0))
+    if key in SIGNALS and forms[0] in (0, 2):
+        from .signal_practice import draw_calculation, method
+        requested = None if mode == "calculations" else forms[0]
+        form, seed = draw_calculation(rows, views, Random(randbits(48)), form=requested)
+        group = method(form, seed)
+        repeat = any(a.result in ("independent", "assisted") and a.reasoning == group for a in rows)
+        return Round(key, scope, form, seed, issue(key, form, seed), mode, now.isoformat(),
+                     repeat=repeat, reasoning=group)
     seen = {a.task.ask: i for i, a in enumerate(rows, 1)}
+    if key in SIGNALS and forms[0] in (1, 3):
+        # Exhaust the requested verbal form before reusing its oldest question.
+        form = forms[0]
+        rng = Random(randbits(48))
+        seed = min(range(10), key=lambda s: (seen.get(issue(key, form, s).ask, 0), rng.random()))
+        task = issue(key, form, seed)
+        return Round(key, scope, form, seed, task, mode, now.isoformat(), repeat=task.ask in seen)
     fallback = None
     for form in forms:
         for _ in range(32):
@@ -260,6 +279,13 @@ class Rotation:
             """, (previous.id, key, name, int(skipped)))
             views = db.execute("SELECT prompt,skips FROM intuition_views WHERE skill=? ORDER BY id",
                                (key,)).fetchall()
+        elif previous and key in SIGNALS and mode == "calculations":
+            db.execute("""
+                INSERT INTO signal_calculation_views(id,skill,form,seed,visits) VALUES(?,?,?,?,1)
+                ON CONFLICT(skill,form,seed) DO UPDATE SET id=excluded.id, visits=visits+1
+            """, (previous.id, key, previous.form, previous.seed))
+            views = db.execute("SELECT form,seed,visits FROM signal_calculation_views WHERE skill=? ORDER BY id",
+                               (key,)).fetchall()
         elif previous and not previous.result:
             rows.append(previous)
         a = replace(generate(key, key, mode, rows, now, views=views), screen="work")
@@ -287,6 +313,14 @@ class Rotation:
             db.execute("DELETE FROM study_prompts WHERE id=?", (a.id,))
             return self._new_prompt(db, a.key, a.mode, now, a)
 
+    def _check_repeat(self, db, changed):
+        # A saved checkpoint can predate grouping or a rating in another tab.
+        if changed.result in ("independent", "assisted") and (changed.mode == "intuition" or changed.key in SIGNALS):
+            from .intuition import identity, rated_groups
+            rows = self._history(db).get(changed.key, [])
+            return replace(changed, repeat=identity(changed) in rated_groups(rows))
+        return changed
+
     def act(self, a, event, now):
         """Keep guided work separate from the single unlabelled session checkpoint."""
         with self.store._connect(write=True) as db:
@@ -295,11 +329,7 @@ class Rotation:
             if a.screen == "work" and read and read[0] >= a.started:
                 a = replace(a, work_helped=True, last_read=read[0])
             changed = replace(transition(a, event, now), version=a.version + 1)
-            if changed.result and changed.mode == "intuition":
-                # A saved checkpoint can predate grouping or a rating in another tab.
-                from .intuition import identity, rated_groups
-                rows = self._history(db).get(a.key, [])
-                changed = replace(changed, repeat=identity(changed) in rated_groups(rows))
+            changed = self._check_repeat(db, changed)
             if event in ("read", "hint", "compare", "correct"):
                 # This display can reveal the method in a parallel, unlabelled attempt.
                 db.execute("INSERT OR REPLACE INTO skill_reading VALUES (?,?)", (a.key, now.isoformat()))
@@ -354,7 +384,8 @@ class Rotation:
                 old = _unpack(row)
                 if old.form == 4 or old.result == "abandoned":
                     raise Stale
-                a = Round(old.key, old.scope, old.form, old.seed, old.task, "redo", now.isoformat(), repeat=True)
+                a = Round(old.key, old.scope, old.form, old.seed, old.task, "redo", now.isoformat(),
+                          repeat=True, named=old.named)
             else:
                 if mode == "delayed":
                     due = [k for date, k in self._schedule(db, rows) if date <= now]
@@ -364,7 +395,8 @@ class Rotation:
                 else:
                     key = select(MEMBERS[scope], rows, now, Random(randbits(48)))
                 a = generate(scope, key, mode, rows.get(key, []), now)
-                a = replace(a, named=named)
+                # Ordinary signal drills can specify an algorithm even in a mixed session.
+                a = replace(a, named=named or (a.key in SIGNALS and a.form != 4))
             cursor = db.execute("INSERT INTO skill_rounds(payload, active) VALUES (?,1)",
                                 (json.dumps(asdict(a)),))
             return replace(a, id=cursor.lastrowid)
@@ -376,13 +408,19 @@ class Rotation:
                 raise Stale
             # A reference in another tab counts once, against the open stage.
             read = db.execute("SELECT opened FROM skill_reading WHERE skill=?", (a.key,)).fetchone()
-            if read and read[0] >= a.started and read[0] > a.last_read:
+            if read and read[0] >= a.started and read[0] > max(a.last_read, a.shared_at):
                 a = replace(a, last_read=read[0])
                 if a.screen == "goal":
                     a = replace(a, helped=True)
                 elif a.screen == "work" or a.form == 4:
                     a = replace(a, work_helped=True)
             changed = replace(transition(a, event, now), version=a.version+1)
+            changed = self._check_repeat(db, changed)
+            if event in ("hint", "compare", "correct") and db.execute(
+                    "SELECT 1 FROM study_prompts WHERE skill=?", (a.key,)).fetchone():
+                # Inform an open named prompt without treating this solution as its own hint.
+                changed = replace(changed, shared_at=now.isoformat())
+                db.execute("INSERT OR REPLACE INTO skill_reading VALUES (?,?)", (a.key, changed.shared_at))
             db.execute("UPDATE skill_rounds SET payload=?,active=? WHERE id=?",
                        (json.dumps(asdict(changed)), not changed.result, a.id))
             return changed

@@ -5,7 +5,7 @@ from functools import partial
 from nicegui import ui
 
 from . import learn_panel
-from .catalogue import APPLICATIONS, INDEX, lesson_reference
+from .catalogue import reference_url, APPLICATIONS, INDEX, lesson_reference
 from .diagrams import diagram
 from .lab_view import LESSON_LABS, render_lab
 from .lessons import LESSONS
@@ -38,7 +38,7 @@ def header(path, topic=None, *, skill=None, learn_index=False):
     if skill:
         targets.update({route: f"{route}?skill={skill}" for route in ("/intuition", "/calculations")})
         if path != "/learn" and not learn_index:
-            targets["/learn"] = "/learn/" + topic if topic in TOPICS else "/reference/" + skill
+            targets["/learn"] = "/learn/" + topic if topic in TOPICS else reference_url(skill)
     with ui.element("header").classes("topbar"):
         with ui.link(target="/").classes("brand"):
             icon("functions")
@@ -133,7 +133,7 @@ def topic_detail(key, launch, units, progress, checks, start):
         _detail(key, launch, units, progress, checks)
         with ui.row().classes("actions"):
             ui.button("Practise another", on_click=partial(start, skill)).props("outline no-caps")
-            ui.link("Read the reference", "/reference/" + skill)
+            ui.link("Read the reference", reference_url(skill))
 
 
 def _next_review(bank, history, area, now):
@@ -213,7 +213,7 @@ def lesson(key, launch, store, units, target, viewed, rotation, chapters, read_r
     with ui.element("article").classes("sheet lesson"):
         with ui.row().classes("crumbs"):
             ui.link("All lessons", "/learn")
-            ui.link("Read the reference", "/reference/" + reference)
+            ui.link("Read the reference", reference_url(reference))
         ui.label(TOPICS[key].title).classes("display").props("role=heading aria-level=1")
         previous = store.lesson_checks().get(key)
         saved = ui.label("Check passed" if previous else "Review this check").classes("note")

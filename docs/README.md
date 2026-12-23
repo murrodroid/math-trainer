@@ -15,7 +15,7 @@ uv run python -m math_trainer.validate content
 uv run pytest -q
 ```
 
-Use `uv run python -m math_trainer.validate content --release` to check all 53 exercise slots, the sibling quiz bank, reference coverage, one generated sample of every problem form, the 2,880 Intuition slots and 32 signal processing chapters. The [single-checkout workflow](parallel-work.md) explains how to assign files, review decisions independently and run these checks before integrating on main.
+Use `uv run python -m math_trainer.validate content --release` to check all 53 exercise slots, the sibling quiz bank, reference coverage, one generated sample of every problem form, the 3,520 Intuition slots, 32 signal processing chapters and all 2,048 signal calculation variants. The [single-checkout workflow](parallel-work.md) explains how to assign files, review decisions independently and run these checks before integrating on main.
 
 ## Building the trainer
 
@@ -26,7 +26,7 @@ Use `uv run python -m math_trainer.validate content --release` to check all 53 e
 5. [Learn while solving](superpowers/plans/2026-12-23-learn-panel.md) covers in-question reading, disclosure and assistance.
 6. [Four study tabs](superpowers/plans/2026-12-23-study-tabs.md) covers the [section map](section-map.md), named checkpoints and modelling decisions. The [roadmap](roadmap.md) lists ideas to test later.
 7. [Intuition coverage](superpowers/plans/2026-12-23-intuition-coverage.md) covers the [audit of generated questions](intuition-audit.md) and how to keep repeated reasoning out of the rotation.
-8. [Signal processing in Learn](superpowers/plans/2026-12-24-signal-reference.md) covers the guide, interactive experiments and ungraded checks.
+8. [Signal processing in Learn](superpowers/plans/2026-12-24-signal-reference.md) covers the guide, interactive experiments and ungraded checks. The [practice expansion](superpowers/plans/2026-12-24-signal-practice.md) adds reasoning questions and calculations to every chapter.
 
 ## Adding synthetic practice
 

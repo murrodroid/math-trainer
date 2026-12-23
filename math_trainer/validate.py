@@ -129,8 +129,9 @@ def main() -> int:
             units = [u for group in groups.values() for u in group]
             by_key = {u.id: u for u in units}
             count = validate_skills(by_key)
-            from . import signal_book
+            from . import signal_book, signal_practice
             readings = signal_book.validate()
+            verbal, numeric, reserved = signal_practice.validate()
             questions = validate_intuition(by_key)
     except ValueError as exc:
         print(exc, file=sys.stderr)
@@ -144,6 +145,7 @@ def main() -> int:
         print(f"Validated {len(units)} quizzes with {sum(len(u.questions) for u in units)} questions.")
         print(f"Validated {count} references and sampled {count * 5} problem forms.")
         print(f"Validated {readings} signal processing chapters.")
+        print(f"Checked {verbal} signal reasoning tasks, {numeric} calculations and {reserved} delayed checks.")
         print(f"Validated {questions} Intuition slots including one example per generated group.")
     return 0
 

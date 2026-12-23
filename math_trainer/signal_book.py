@@ -4,7 +4,6 @@ import re
 import unicodedata
 
 from . import signal_adaptive, signal_basics, signal_inference, signal_sparse
-from .catalogue import INDEX
 from .maths import render_math
 
 
@@ -67,6 +66,7 @@ def search(query):
 
 
 def validate():
+    from .catalogue import INDEX
     if list(BOOK) != [k for keys in GROUPS.values() for k in keys]:
         raise ValueError("Check signal chapter order and coverage")
     for key, c in BOOK.items():

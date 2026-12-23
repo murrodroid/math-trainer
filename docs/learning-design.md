@@ -16,6 +16,10 @@ Home offers a [modelling decision](../math_trainer/modelling_cases.py), also ava
 
 The [guide](skill-index.md#signal-processing) remembers the last chapter opened. Read in order or jump to a topic. For an experiment, make a prediction, vary a parameter and explain the change. For a self-check, explain the answer before comparing. Mark **I explained it** or **Review again** to keep a reminder. These are personal reading notes and never count as independent practice. Opening the chapter, revealing the answer or opening its experiment records guidance for the linked skills. Returning to the chapter hides the answer and resets the experiment.
 
+Each chapter has a separate practice record. Opening its Learn panel while solving marks the current attempt as helped. The panel and the full chapter both record guidance on linked prerequisites. Ordinary signal questions can name a method, so even in a mixed set they assess setup and work. The separate delayed application tests method selection. You can resume either practice tab independently.
+
+In Calculations for a signal topic, alternate forward problems with changes of setting or unknown. Within each half, choose the least visited calculation type, avoiding recent types when tied. Then choose a least visited set of givens. This gives eight types before a type repeats and 64 numerical examples before an exact repeat. Skips advance the tab without a rating. Mixed practice has access to the same tasks. The first completed rating for a given calculation type counts across both routes. A change of numbers alone adds no further evidence.
+
 ## Skill practice
 
 Practise a skill to switch between calculating, explaining, solving a changed problem and testing an argument. Prioritise the least recently seen problem type in the selected mode. Try fresh data before showing an exact repeat. **Practise another** stays in the same scope. **Same skill** narrows a mix. **Challenge me** selects an argument or contrast. **Redo this problem** reuses the saved data. Redos and recognisable exact repeats are identified and excluded from evidence.

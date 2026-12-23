@@ -5,12 +5,24 @@ from functools import partial
 from nicegui import ui
 
 from . import learn_panel
-from .catalogue import FIELDS, INDEX
+from .catalogue import reference_url, SIGNALS, FIELDS, INDEX
 from .checks import check_number
 from .library_ui import button
 from .maths import render_math
 from .store import Stale
 from .ui import FEEDBACK
+
+
+ABBREVIATIONS = {
+    "lti": "LTI", "stft": "STFT", "fourier-transform": "CTFT, DTFT", "random-signals": "PSD",
+    "lms": "LMS", "nlms": "NLMS", "rls": "RLS", "pursuit": "OMP", "nmf": "NMF", "ica": "ICA",
+    "em": "EM", "hmm": "HMM", "kernel-ridge": "KRR", "svr": "SVR",
+}
+
+
+def _topic(key, title):
+    slug = SIGNALS.get(key)
+    return f"{title} ({ABBREVIATIONS[slug]})" if slug in ABBREVIATIONS else title
 
 
 def render(a, log, clock, chapters, guidance):
@@ -66,13 +78,13 @@ def render(a, log, clock, chapters, guidance):
                     return False
                 version = a.version
                 note.set_text("Help used on this question.")
-            guidance(a.key)
+            guidance(a.key, chapter=True)
             return True
 
         with ui.element("article").classes("sheet lesson exercise focused-task"):
             with ui.element("div").classes("task-bar"):
                 ui.label(title).classes("display").props("role=heading aria-level=1")
-                options = {k: chapters[k][0] for k in sorted(INDEX, key=lambda k: chapters[k][0])}
+                options = {k: _topic(k, chapters[k][0]) for k in sorted(INDEX, key=lambda k: chapters[k][0])}
                 ui.select(options, label="Topic", value=a.key, with_input=True,
                           on_change=change_topic).props("outlined dense options-dense").classes("topic-picker")
             ui.label(FIELDS[field][1][branch][0] + (" · Explain in words" if thinking else
@@ -150,7 +162,7 @@ def render(a, log, clock, chapters, guidance):
                         score("Calculation", a.work)
                     if a.repeat:
                         ui.label("You’ve practised this reasoning before. This review adds no new evidence."
-                                 if thinking else "An exact repeat adds no new evidence.").classes("note")
+                                 if thinking or a.key in SIGNALS else "An exact repeat adds no new evidence.").classes("note")
             with ui.row().classes("task-footer"):
                 if a.screen in ("work", "done"):
                     button(another, partial(send, "fresh"), "flat" if not a.result else "unelevated")
@@ -160,7 +172,7 @@ def render(a, log, clock, chapters, guidance):
                 else:
                     ui.link("Switch to intuition", "/intuition?skill=" + a.key)
                 if a.result:
-                    ui.link("Read the lesson", "/reference/" + a.key)
+                    ui.link("Read the lesson", reference_url(a.key))
                 else:
                     ui.link("Save and leave", "/?skill=" + a.key)
 

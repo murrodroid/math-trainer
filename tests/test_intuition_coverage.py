@@ -10,7 +10,7 @@ from random import Random
 import pytest
 from playwright.sync_api import expect
 
-from math_trainer.catalogue import INDEX
+from math_trainer.catalogue import INDEX, SIGNALS
 from math_trainer.intuition import (
     CONTRASTS, DECKS, EXTENSIONS, baseline, identity, question,
 )
@@ -26,7 +26,7 @@ def test_audit_covers_every_previously_generated_skill():
     rows = re.findall(r"intuition\?skill=([a-z0-9-]+)\) \| (\d+) \| (\d+) \| (.*?) \| (.*?) \| (\d+) \| 20 \|", audit)
     original = {key for key in INDEX if all((key, form) in CONTRASTS for form in (1, 3))}
     assert len(rows) == 117
-    assert {row[0] for row in rows} == INDEX.keys() - original == {k for k, _ in EXTENSIONS}
+    assert {row[0] for row in rows} == INDEX.keys() - original - SIGNALS.keys() == {k for k, _ in EXTENSIONS}
     for key, texts, before, first, second, added in rows:
         sample = {baseline(key, form, n).ask for form in (1, 3) for n in range(256)}
         assert len(sample) == int(texts), key

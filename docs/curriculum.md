@@ -1,6 +1,6 @@
 # Playable curriculum
 
-[Learn](http://127.0.0.1:8080/learn) groups 144 skills into 34 subjects in nine fields. The [reference index](skill-index.md) lists every skill, including discrete maths prerequisites. Each has four rotating forms of practice and one reserved application. Five interactive experiments cover span, projection, stretching, eigenvectors and quadratic forms across 20 linear algebra skills. The least-squares lesson also lets you move a fitted point and track squared error.
+[Learn](http://127.0.0.1:8080/learn) groups 176 skills into 41 subjects in nine fields. The [reference index](skill-index.md) lists every skill, including discrete maths prerequisites. Each has four rotating forms of practice and one reserved application. Five interactive experiments cover span, projection, stretching, eigenvectors and quadratic forms across 20 linear algebra skills. The least-squares lesson also lets you move a fitted point and track squared error.
 
 [Intuition](http://127.0.0.1:8080/intuition) and [Calculations](http://127.0.0.1:8080/calculations) each have two forms per skill. Intuition rotates 20 questions per skill, alternating explanations and challenges. Review questions add no new evidence.
 
@@ -14,7 +14,7 @@ An **area** is where the problem arises. A **skill** is the maths used. A **fami
 
 ## Signal processing guide
 
-The [32-chapter reading order](skill-index.md#signal-processing) connects seven groups of ideas, from digitising a signal to nonlinear regression. Each chapter includes a worked example and a separate self-check. Nine include an interactive prediction. The underlying [practice skills](learning-design.md#skill-practice) keep their usual Intuition and Calculations tasks.
+The [32-chapter reading order](skill-index.md#signal-processing) connects seven groups of ideas, from digitising a signal to nonlinear regression. Each chapter includes a worked example and a separate self-check. Nine include an interactive prediction. The 32 topics add 640 Intuition questions and 256 calculation types. Each calculation has eight sets of givens. The 32 delayed applications stay out of both tabs. Links to the [underlying maths](learning-design.md#skill-practice) remain available for prerequisite review.
 
 ## Expanded Intuition practice
 

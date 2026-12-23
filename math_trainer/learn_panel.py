@@ -2,6 +2,7 @@
 
 from nicegui import ui
 
+from .catalogue import reference_url, SIGNALS, SIGNAL_BOOK
 from .lessons import LESSONS
 from .maths import render_math
 from .topics import TOPICS
@@ -68,11 +69,17 @@ def render(key, chapters, on_open, *, notice="", family=None, in_lesson=False):
                     ui.html(render_math(note.principle))
                     _section("Application example", *note.example)
                     ui.label(title).classes("learn-related").props("role=heading aria-level=3")
-                _link("Open full lesson", "/reference/" + key)
+                _link("Open full lesson", reference_url(key))
                 ui.html(render_math(intro))
-                _section("The rule", rule, expanded=True)
-                _section("Why it works", derivation)
-                _section("Worked example", example)
+                if key in SIGNALS:
+                    chapter = SIGNAL_BOOK[SIGNALS[key]]
+                    for i, (heading, paragraph) in enumerate(chapter.sections):
+                        _section(heading, paragraph, expanded=i == 0)
+                    _section("Worked example", *chapter.example)
+                else:
+                    _section("The rule", rule, expanded=True)
+                    _section("Why it works", derivation)
+                    _section("Worked example", example)
                 _section("Watch for", error)
         trigger.props("aria-expanded=true")
         _focus(panel)

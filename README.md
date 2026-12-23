@@ -1,6 +1,6 @@
 # Math Trainer
 
-Explore [nine fields, 34 subjects and 144 mathematical skills](docs/skill-index.md). Start with **Linear algebra → Matrix decompositions → [Singular value decomposition](http://127.0.0.1:8080/reference/svd)**. Predict how a transformation stretches a circle, check the derivation and try it on paper. Or practise a whole subject without knowing which method comes next.
+Explore [nine fields, 41 subjects and 176 mathematical skills](docs/skill-index.md). Start with **Linear algebra → Matrix decompositions → [Singular value decomposition](http://127.0.0.1:8080/reference/svd)**. Predict how a transformation stretches a circle, check the derivation and try it on paper. Or practise a whole subject without knowing which method comes next.
 
 ## Run locally
 
@@ -30,9 +30,11 @@ The theme follows your system setting until you choose one. Click or slide the s
 
 In [Signal processing](http://127.0.0.1:8080/learn?field=signals), start with [digital sampling](http://127.0.0.1:8080/learn/signals/sampling), explore a [spectrogram](http://127.0.0.1:8080/learn/signals/stft) or look up a method such as [Kalman filtering](http://127.0.0.1:8080/learn/signals/kalman). The guide remembers the last chapter and your self-checks.
 
+Every signal processing chapter has its own practice. Try [Kalman Intuition](http://127.0.0.1:8080/intuition?skill=signal-kalman) to reason about how much to trust a measurement, or [Kalman Calculations](http://127.0.0.1:8080/calculations?skill=signal-kalman) to work through the numbers. Each chapter rotates through eight calculation types, with eight sets of givens for each type. New numbers alone add no extra credit.
+
 Try [least squares](http://127.0.0.1:8080/reference/orthogonal-fit). Move the prediction until the error is smallest, follow the derivation, then try the two practice tabs. Each tab keeps a separate question per topic. Switch topics with the searchable picker. Earlier bookmarks for Concepts and Paper trainer open the corresponding new tab.
 
-Try [least-squares regression in Intuition](http://127.0.0.1:8080/intuition?skill=line-fit). Choose **Another intuition question** to alternate between predictions and challenges. Each of the 144 skills has 20 positions in the rotation. The [117-skill audit](docs/intuition-audit.md) shows which generated examples share a reasoning task. Skips advance the rotation and leave your score alone.
+Try [least-squares regression in Intuition](http://127.0.0.1:8080/intuition?skill=line-fit). Choose **Another intuition question** to alternate between predictions and challenges. Each of the 176 skills has 20 positions in the rotation. The [117-skill audit](docs/intuition-audit.md) shows which generated examples share a reasoning task. Skips advance the rotation and leave your score alone.
 
 Start a [modelling decision](http://127.0.0.1:8080/modelling) from Home or Intuition. Pick a method and stop after feedback, or solve the full case with the same givens. [Guided quizzes](http://127.0.0.1:8080/quizzes) combine choices and a calculation. [Mixed sessions](http://127.0.0.1:8080/session) offer unlabelled challenges, skill history and 5, 10 or 20 minutes of staged practice.
 

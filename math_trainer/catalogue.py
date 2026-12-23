@@ -1,5 +1,7 @@
 """One location per skill. Lessons and quiz routes are alternate entry points."""
 
+from .signal_book import BOOK as SIGNAL_BOOK, GROUPS as SIGNAL_GROUPS
+
 FIELDS = {
     "algebra": ("Linear algebra", {
         "spaces": ("Vectors and spaces", ("vectors", "span", "basis-change", "polynomial-bases")),
@@ -55,6 +57,12 @@ FIELDS = {
     }),
 }
 
+SIGNALS = {"signal-" + slug: slug for slug in SIGNAL_BOOK}
+SIGNAL_SUBJECTS = {
+    "sp-" + slugs[0]: (title, tuple("signal-" + slug for slug in slugs))
+    for title, slugs in SIGNAL_GROUPS.items()
+}
+FIELDS["signals"][1].update(SIGNAL_SUBJECTS)
 INDEX = {key: (field, subject) for field, (_, rows) in FIELDS.items()
          for subject, (_, keys) in rows.items() for key in keys}
 MEMBERS = {key: (key,) for key in INDEX}
@@ -169,6 +177,13 @@ PREPARE = {
 }
 
 
+PREPARE.update({key: SIGNAL_BOOK[slug].related for key, slug in SIGNALS.items()})
+
+
+def reference_url(key):
+    return "/learn/signals/" + SIGNALS[key] if key in SIGNALS else "/reference/" + key
+
+
 def references(units):
     from .algebra_book import BOOK
     from .core_skills import CORE
@@ -180,4 +195,8 @@ def references(units):
     for key, (title, purpose, derivation, pitfall, *_) in (foundations | statistics | applications).items():
         unit = units[key]
         chapters[key] = title, purpose, unit.idea, derivation, unit.example, pitfall, unit.source
+    for key, slug in SIGNALS.items():
+        c = SIGNAL_BOOK[slug]
+        chapters[key] = (c.title, c.intro, c.sections[0][1], " ".join(t for _, t in c.sections[1:]),
+                         " ".join(c.example), c.pitfall, "Signal processing")
     return chapters
