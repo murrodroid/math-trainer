@@ -6,7 +6,7 @@ from random import Random
 
 from nicegui import ui
 
-from . import hub
+from . import hub, learn_panel
 from .maths import render_math
 from .paths import PATHS, step_url
 from .review import choose
@@ -76,7 +76,7 @@ def _review_answers(unit, results, viewed):
             ui.html(render_math(q.why))
 
 
-def quiz(unit: Unit, following: Unit | None, store, topic, units, launch, bank, clock, viewed, start, rotation):
+def quiz(unit: Unit, following: Unit | None, store, topic, units, launch, bank, clock, viewed, start, rotation, chapters):
     state = store.quizzes({unit.id: unit}).get(unit.id, QuizProgress())
 
     def save(**fields):
@@ -210,17 +210,23 @@ def quiz(unit: Unit, following: Unit | None, store, topic, units, launch, bank, 
                 used = ui.label("Help used this run").classes("note")
                 used.set_visibility(state.used_help)
 
-                def show_help(text):
+                def record_help():
                     if state.used_help:
                         viewed()
                     elif not save(used_help=True):
-                        return
+                        return False
                     used.set_visibility(True)
+                    return True
+
+                def show_help(text):
+                    if not record_help():
+                        return
                     support.clear()
                     with support:
                         ui.html(render_math(text))
                         ui.button("Close help", on_click=support.clear).props("flat no-caps")
 
+                learn_panel.render(unit.id, chapters, record_help)
                 with ui.row().classes("help-actions"):
                     ui.button("Show principle", on_click=partial(show_help, unit.idea)).props("flat no-caps")
                     ui.button("Worked example", on_click=partial(show_help, unit.example)).props("flat no-caps")

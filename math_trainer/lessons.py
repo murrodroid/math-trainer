@@ -208,7 +208,10 @@ LESSONS: dict[str, Lesson] = {
         principle=(
             r"For a planar linear flow, split velocity into motion towards or away from the origin "
             r"and motion around it. Differentiating $r^2=x^2+y^2$ removes any component perpendicular "
-            r"to the position and isolates changes in distance."
+            r"to the position and isolates changes in distance. "
+            r"Along a real eigenvector $Av=\lambda v$, the flow $x'=Ax$ starting at $v$ gives "
+            r"$x(t)=e^{\lambda t}v$. A negative eigenvalue gives decay. In discrete steps "
+            r"$A^k v=\lambda^k v$, the same negative eigenvalue reverses direction at every step."
         ),
         example=(
             r"A point spirals under $\dot{x}=-x-2y$ and $\dot{y}=2x-y$. "

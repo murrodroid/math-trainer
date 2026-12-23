@@ -173,7 +173,7 @@ def directory(path, field, subject, query, chapters, units, log, start, launch):
     body()
 
 
-def reference(key, chapters, units, log, start, viewed):
+def reference(key, chapters, units, log, start, guidance):
     field, branch = INDEX[key]
     title, subjects = FIELDS[field]
     subject, keys = subjects[branch]
@@ -210,7 +210,7 @@ def reference(key, chapters, units, log, start, viewed):
             ui.html(label, tag="h2")
             ui.html(render_math(text))
         if key in algebra_labs.LABS:
-            algebra_labs.render(key, viewed)
+            algebra_labs.render(key, chapters, guidance)
         ui.html("Watch for", tag="h2")
         ui.html(render_math(error))
         ui.label(source).classes("source note")

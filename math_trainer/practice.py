@@ -11,7 +11,7 @@ Result = Literal["independent", "assisted", "missed"]
 
 @dataclass(frozen=True)
 class Event:
-    action: Literal["hint", "commit", "pass", "submit", "compare", "rate"]
+    action: Literal["hint", "read", "commit", "pass", "submit", "compare", "rate"]
     value: str = ""
 
 
@@ -23,6 +23,7 @@ class Stage:
     last_check: Check | None = None
     retries: int = 0
     result: Result | None = None
+    read: bool = False
 
     @property
     def evidence(self) -> str:
@@ -53,7 +54,7 @@ def _current_step(item: Item, attempt: Attempt) -> Step:
 def _result(stage: Stage, rating: str) -> Result:
     if stage.commitment == "pass" or stage.last_check == "wrong" or rating == "missed":
         return "missed"
-    if stage.hints or stage.first_check == "wrong" or rating == "guess":
+    if stage.hints or stage.read or stage.first_check == "wrong" or rating == "guess":
         return "assisted"
     return "independent"
 
@@ -66,6 +67,13 @@ def advance(item: Item, attempt: Attempt, event: Event) -> Attempt:
     action, value = event.action, event.value
     if not isinstance(value, str) or (value and action not in ("submit", "rate")):
         raise ValueError("Unexpected event value")
+
+    if screen == "prompt" and action == "read":
+        stages = {**attempt.stages, phase: replace(stage, read=True)}
+        if phase == "goal":
+            # The related chapter also identifies a method before it has been chosen.
+            stages["method"] = replace(stages["method"], read=True)
+        return replace(attempt, stages=stages)
 
     feedback = None
     next_phase = phase

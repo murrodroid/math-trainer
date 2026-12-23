@@ -4,7 +4,8 @@ from functools import partial
 
 from nicegui import ui
 
-from .catalogue import APPLICATIONS, INDEX
+from . import learn_panel
+from .catalogue import APPLICATIONS, INDEX, lesson_reference
 from .diagrams import diagram
 from .lab_view import LESSON_LABS, render_lab
 from .lessons import LESSONS
@@ -225,12 +226,13 @@ def follow_up(session, bank, history, now, another, launch, start):
             ui.label("Session complete. No more questions fit this session.")
 
 
-def lesson(key, launch, store, units, target, viewed, rotation):
+def lesson(key, launch, store, units, target, viewed, rotation, chapters, read_reference):
     note = LESSONS[key]
+    reference = lesson_reference(key)
     with ui.element("article").classes("sheet lesson"):
         with ui.row().classes("crumbs"):
             ui.link("All lessons", "/learn")
-            ui.link("Read the reference", "/reference/" + APPLICATIONS[key])
+            ui.link("Read the reference", "/reference/" + reference)
         ui.label(TOPICS[key].title).classes("display").props("role=heading aria-level=1")
         previous = store.lesson_checks().get(key)
         saved = ui.label("Check passed" if previous else "Review this check").classes("note")
@@ -243,6 +245,7 @@ def lesson(key, launch, store, units, target, viewed, rotation):
         with ui.element("section").classes("check"):
             ui.html("Check your understanding", tag="h2")
             ui.html(render_math(note.question))
+            learn_panel.render(reference, chapters, read_reference, family=key, in_lesson=True)
 
             @ui.refreshable
             def quiz(selected=None):

@@ -51,6 +51,14 @@ Before either comparison, write the first mathematical step and explain why it a
 
 No model grades free text in the first release. Only the current prompt and permitted feedback reach the browser. Hide future steps and method-bearing metadata from titles, URLs, navigation, accessible labels, source links and charts. A learner can always inspect this open project. The purpose is to avoid accidental hints during practice.
 
+## Reading while solving
+
+Offer a **Learn** button with the question. On an unlabelled task, keep the chapter name, URL and lesson content on the server until the learner opens it. Show the related idea and a separate worked example. Keep the current problem's own solution, feedback and experiment behind their usual controls. A full lesson opens in a new tab so the original inputs and scratchpad stay in place.
+
+- In skill practice, opening Learn during a decision counts as reading the reference for that step. A delayed skill check requires an unaided attempt.
+- In a staged application, reading at Goal also gives a cue to Method, so both count as assisted at best. At Method, Work or Meaning only the open prompt is affected. Committed decisions stand. Reading leaves both hint slots available and a missed step stays missed.
+- In a quiz, voluntary help applies to the whole run, including help opened between questions. Preserve the submitted answers and their first-try results. Lesson checks and geometric predictions remain guided.
+
 ## Guided learning
 
 Reveal a lesson’s feedback after a choice and let the learner try again. A demonstration appears after the learner has made a prediction. In a quiz, try the question before requesting the principle or worked example. Opening either records help for this run, even after restarting the app. A new run resets that flag and rotates the positions of choices. The original hint stays with each option. Write a reason before revealing the choices. Each wrong option has its own hint. Each calculation uses an exact decimal check or the displayed rounding instruction. Explain the solution after success or an explicit comparison. The learner can retry a quiz or follow a related skill.

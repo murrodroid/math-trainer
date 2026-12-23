@@ -87,6 +87,7 @@ CREATE TABLE IF NOT EXISTS attempts (
 CREATE TABLE IF NOT EXISTS stages (
     attempt_id INTEGER, phase TEXT, hints INTEGER, commitment TEXT,
     first_check TEXT, last_check TEXT, retries INTEGER, result TEXT,
+    read_help INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (attempt_id, phase)
 );
 CREATE TABLE IF NOT EXISTS guidance (
@@ -106,13 +107,16 @@ CREATE TABLE IF NOT EXISTS quizzes (
 def _attempt(db, row):
     stages = db.execute("SELECT * FROM stages WHERE attempt_id=? ORDER BY rowid", (row["id"],))
     return Attempt(row["item_id"], row["revision"], row["phase"],
-                   {s["phase"]: Stage(*tuple(s)[2:]) for s in stages},
+                   {s["phase"]: Stage(s["hints"], s["commitment"], s["first_check"], s["last_check"],
+                                      s["retries"], s["result"], bool(s["read_help"])) for s in stages},
                    row["screen"], row["feedback"])
 
 
 def _write_stages(db, attempt_id, attempt):
-    db.executemany("INSERT OR REPLACE INTO stages VALUES(?,?,?,?,?,?,?,?)", [
-        (attempt_id, phase, s.hints, s.commitment, s.first_check, s.last_check, s.retries, s.result)
+    db.executemany("""INSERT OR REPLACE INTO stages
+                      (attempt_id, phase, hints, commitment, first_check, last_check, retries, result, read_help)
+                      VALUES(?,?,?,?,?,?,?,?,?)""", [
+        (attempt_id, phase, s.hints, s.commitment, s.first_check, s.last_check, s.retries, s.result, s.read)
         for phase, s in attempt.stages.items()
     ])
 
@@ -144,6 +148,8 @@ class Store:
         path.parent.mkdir(parents=True, exist_ok=True)
         with self._connect() as db:
             db.executescript(SCHEMA)
+            if "read_help" not in {r["name"] for r in db.execute("PRAGMA table_info(stages)")}:
+                db.execute("ALTER TABLE stages ADD COLUMN read_help INTEGER NOT NULL DEFAULT 0")
             columns = {r["name"] for r in db.execute("PRAGMA table_info(quizzes)")}
             if "used_help" not in columns:
                 db.execute("ALTER TABLE quizzes ADD COLUMN used_help INTEGER NOT NULL DEFAULT 0")

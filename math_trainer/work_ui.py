@@ -4,6 +4,7 @@ from functools import partial
 
 from nicegui import ui
 
+from . import learn_panel
 from .checks import check_number
 from .library_ui import button
 from .maths import render_math
@@ -12,7 +13,7 @@ from .store import Stale
 from .ui import FEEDBACK
 
 
-def exercise(a, log, clock, start, chapters):
+def exercise(a, log, clock, start, chapters, viewed):
     draft = ""
 
     def change(event, version):
@@ -50,9 +51,12 @@ def exercise(a, log, clock, start, chapters):
             ui.label(a.label).classes("display").props("role=heading aria-level=1")
             if a.form == 4:
                 ui.label("One unseen application. Opening related help or abandoning the task rules out independent credit.").classes("note")
-            elif a.screen in ("goal", "work"):
-                ui.label("Opening the related reference or quiz counts as help on this step.").classes("note")
             ui.html(render_math(task.ask)).classes("task-text")
+            if not a.result:
+                notice = ""
+                if a.screen in ("goal", "work") and a.form != 4:
+                    notice = "Opening Learn or the related quiz counts as help on this step."
+                learn_panel.render(a.key, chapters, viewed, notice=notice)
             if a.screen in ("goal", "work"):
                 if a.screen == "goal":
                     ui.label("What is the goal? Choose a method and justify your first mathematical step.").classes("rating")

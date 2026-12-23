@@ -76,6 +76,24 @@ APPLICATIONS = {
     "bellman": "bellman-step",
 }
 
+def lesson_reference(family, role=None):
+    """A particular question can use a narrower technique than its catalogue entry."""
+    if family == "conditioning" and role == "drill":
+        return "conditional-means"
+    if family == "counting" and role == "bridge":
+        return "state-and-horizon"
+    if family == "linear-flow":
+        if role is None:
+            return "chain-rule"
+        return "eigenvectors" if role == "drill" else "ode-modes"
+    return {
+        "linear-maps": "matrix-calculus",
+        "sampling": "filter-before-decimating",
+        "online-update": "shared-features",
+        "invariance": "chain-rule",
+    }.get(family, APPLICATIONS[family])
+
+
 # Prerequisites are optional, not locks. A previous sibling is a reading suggestion only.
 PREPARE = {
     "span": ("vectors",), "basis-change": ("span",), "polynomial-bases": ("basis-change",),

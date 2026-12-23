@@ -7,8 +7,8 @@ from tempfile import TemporaryDirectory
 from fastapi import Request
 from nicegui import ui
 
-from . import hub, library_ui, quiz_ui, work_ui
-from .catalogue import APPLICATIONS, INDEX, references
+from . import hub, learn_panel, library_ui, quiz_ui, work_ui
+from .catalogue import APPLICATIONS, INDEX, lesson_reference, references
 from .items import load_bank
 from .paths import PATHS, destination
 from .practice import Event, advance, learner_view
@@ -54,7 +54,7 @@ def serve(args, store, bank, groups):
     ui.add_head_html(f"<script>{(assets / 'theme.js').read_text()}</script>", shared=True)
 
     def style():
-        for sheet in ("practice.css", "library.css", "theme.css"):
+        for sheet in ("practice.css", "library.css", "theme.css", "learn_panel.css"):
             ui.add_css(assets / sheet)
         if args.guest:
             ui.label("Guest session · Progress clears on exit.").classes("note guest-notice")
@@ -94,7 +94,7 @@ def serve(args, store, bank, groups):
             return
         with ui.element("div").classes("hub"):
             hub.header("/work")
-            work_ui.exercise(a, rotation, now, start, chapters)
+            work_ui.exercise(a, rotation, now, start, chapters, lambda: guidance(a.key))
 
     @ui.page("/reference/{key}")
     def reference(key: str):
@@ -109,7 +109,7 @@ def serve(args, store, bank, groups):
                 ui.link("Resume practice", "/work")
             else:
                 hub.resume(store.resume(), end)
-            library_ui.reference(key, chapters, quizzes_by_id, rotation, start, lambda: guidance(key))
+            library_ui.reference(key, chapters, quizzes_by_id, rotation, start, guidance)
 
     def finish(session):
         try:
@@ -214,7 +214,8 @@ def serve(args, store, bank, groups):
                 guidance(APPLICATIONS[key])
 
             viewed()
-            hub.lesson(key, launch, store, quizzes_by_id, target, viewed, rotation)
+            hub.lesson(key, launch, store, quizzes_by_id, target, viewed, rotation, chapters,
+                       lambda: guidance(lesson_reference(key)))
 
     @ui.page("/quizzes")
     @ui.page("/quizzes/{key}")
@@ -237,7 +238,7 @@ def serve(args, store, bank, groups):
                     route = PATHS[target]
                     following = route[route.index(key) + 1]
                 quiz_ui.quiz(unit, quizzes_by_id.get(following), store, target, quizzes_by_id,
-                             launch, bank, now, viewed, start, rotation)
+                             launch, bank, now, viewed, start, rotation, chapters)
             else:
                 quiz_ui.library(groups, store.quizzes(quizzes_by_id), q)
 
@@ -254,22 +255,52 @@ def serve(args, store, bank, groups):
                 ui.button("Return home", on_click=lambda: end(session)).props("no-caps")
             return
         item = bank[session.attempt.item_id]
+        reference_key = lesson_reference(item.family, item.role)
 
         @ui.refreshable
         def display():
             current = session
 
-            def dispatch(event: Event):
+            def save_event(event: Event):
                 nonlocal session
                 if current is not session:
-                    return
+                    return False
                 updated = advance(item, current.attempt, event)
                 try:
                     session = store.save(replace(current, attempt=updated), current.version, now())
                 except Stale:
                     ui.navigate.reload()
-                    return
-                display.refresh()
+                    return False
+                return True
+
+            def dispatch(event: Event):
+                if save_event(event):
+                    display.refresh()
+
+            def open_learn():
+                nonlocal current
+                if current is not session:
+                    return False
+                if current.attempt.screen == "prompt":
+                    if not save_event(Event("read")):
+                        return False
+                    # Keep this set of controls and the learner's inputs intact.
+                    current = session
+                guidance(APPLICATIONS[item.family])
+                if reference_key != APPLICATIONS[item.family]:
+                    guidance(reference_key)
+                return True
+
+            def mini_tab():
+                notice = ""
+                if current.attempt.screen == "prompt":
+                    if current.attempt.stages[current.attempt.phase].read:
+                        notice = "Help used on this step."
+                    elif current.attempt.phase == "goal":
+                        notice = "Opening Learn counts as help on Goal and Method."
+                    else:
+                        notice = "Opening Learn counts as help on this step."
+                learn_panel.render(reference_key, chapters, open_learn, notice=notice, family=item.family)
 
             def another():
                 stamp = now()
@@ -283,7 +314,7 @@ def serve(args, store, bank, groups):
 
             if current.attempt.screen in ("review", "finished"):
                 rotation.read(APPLICATIONS[item.family], now())
-            render_attempt(learner_view(item, current.attempt), dispatch)
+            render_attempt(learner_view(item, current.attempt), dispatch, mini_tab)
             if current.attempt.screen == "finished":
                 with ui.element("section").classes("sheet follow-up"):
                     hub.follow_up(current, bank, store.history(), now(), another, launch, start)

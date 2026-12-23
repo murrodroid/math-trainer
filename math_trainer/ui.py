@@ -14,7 +14,7 @@ FEEDBACK = {
 }
 
 
-def render_attempt(view: dict, dispatch: Callable[[Event], None]) -> None:
+def render_attempt(view: dict, dispatch: Callable[[Event], None], mini_tab: Callable[[], None]) -> None:
     screen = view["screen"]
     memory = app.storage.client
     with ui.element("div").classes("sheet"):
@@ -51,6 +51,7 @@ def render_attempt(view: dict, dispatch: Callable[[Event], None]) -> None:
             ui.html(render_math(view["ask"]), tag="h1").props("aria-live=polite")
             if "first_step" in view:
                 ui.label(view["first_step"]).classes("method-note")
+            mini_tab()
             with ui.column().classes("draft").bind_visibility_from(mode, "value", lambda v: v == "Type here"):
                 draft = ui.textarea("Scratchpad", value=memory.get(phase, ""),
                                     on_change=lambda e: memory.update({phase: e.value}))

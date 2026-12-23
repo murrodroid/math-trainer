@@ -7,6 +7,7 @@ from pathlib import Path
 
 from nicegui import ui
 
+from . import learn_panel
 from .diagrams import GOLD, INK
 
 Point = tuple[float, float]
@@ -121,6 +122,7 @@ def _quadratic(k, x):
 
 @dataclass(frozen=True)
 class Experiment:
+    reference: str
     title: str
     predict: str
     draw: Callable[..., tuple[str, str]]
@@ -130,6 +132,7 @@ class Experiment:
 
 
 STRETCH = Experiment(
+    "svd",
     "Transform the unit circle",
     "Stretch the horizontal axis by 2 and the vertical axis by 1. Rotate the result by 30°. "
     "Sketch the image of the circle. What shape survives if the vertical factor falls to zero?",
@@ -140,6 +143,7 @@ STRETCH = Experiment(
     "is a line segment, and with two it is a point. Rotation preserves lengths and rank. "
     "For this map the singular values are the two stretch factors in descending order.")
 PROJECT = Experiment(
+    "orthogonal-fit",
     "Find the closest point",
     "A line through the origin starts horizontal. At what angle will the point (1, 1) lie on the line? "
     "At what angle will its closest point be the origin?",
@@ -149,6 +153,7 @@ PROJECT = Experiment(
     "For any point, the residual at the foot is perpendicular to the line. Moving a distance d along it "
     "adds d² to the squared distance by Pythagoras.")
 EIGEN = Experiment(
+    "eigenvectors",
     "Track a direction",
     "A map sends (x, y) to (2x, ky). For k = −1, which lines through the origin stay on themselves? "
     "Predict what changes at k = 2.",
@@ -158,6 +163,7 @@ EIGEN = Experiment(
     "sends v to the origin. With distinct diagonal entries only the two coordinate axes are invariant lines. "
     "At k = 2 every line through the origin is invariant.")
 SPAN = Experiment(
+    "span",
     "Move a column",
     "Start with columns (1, 0) and (1, 1). Move the second tip horizontally, then vertically. "
     "Which motion can make the columns lose a dimension?",
@@ -166,6 +172,7 @@ SPAN = Experiment(
     "Subtracting x times the first column from (x, y) gives (0, y). The signed height y is the determinant "
     "and its magnitude is the area for this unit base. Only at y = 0 does the span shrink to a line.")
 QUADRATIC = Experiment(
+    "positive-definite",
     "Inspect a quadratic form",
     "Consider q(x, y) = x² + 2xy + ky². Hold y = 1. Where is the minimum along this slice? "
     "Predict when it first touches zero as k drops from 2.",
@@ -188,7 +195,7 @@ LABS = {
 }
 
 
-def render(key, viewed=None):
+def render(key, chapters, guidance):
     """Offer an ungraded paper prediction before constructing any controls or results."""
     lab = LABS[key]
     ui.add_css(Path(__file__).with_name("algebra_labs.css"))
@@ -198,8 +205,7 @@ def render(key, viewed=None):
         if not opened:
             with ui.row().classes("actions"):
                 def reveal():
-                    if viewed:
-                        viewed()
+                    guidance(key)
                     activity.refresh(True)
 
                 ui.button("I have a prediction", on_click=reveal).props("unelevated no-caps")
@@ -227,8 +233,7 @@ def render(key, viewed=None):
         ui.label(lab.interpret)
 
         def explain():
-            if viewed:
-                viewed()
+            guidance(key)
             explanation.set_text(lab.reason)
             show.delete()
 
@@ -240,4 +245,5 @@ def render(key, viewed=None):
     with ui.element("section").classes("lab geometry"):
         ui.label(lab.title).classes("rating").props("role=heading aria-level=3")
         ui.label(lab.predict)
+        learn_panel.render(lab.reference, chapters, lambda: guidance(lab.reference))
         activity()

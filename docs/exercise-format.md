@@ -44,6 +44,8 @@ Before comparison, send only the scenario, current phase, current question, expl
 
 Do not serialize the whole item and hide it with CSS. Only return the reference, criteria and pitfall of phases ready for comparison. The method comparison can name the method. Keep the work solution, numeric target and lab hidden until their own comparisons. Once finished, offer the source locators and skill tags.
 
+The optional Learn panel draws on the [application lesson](../math_trainer/lessons.py) and [skill reference](../math_trainer/catalogue.py) after a deliberate request. Keep its chapter metadata out of the initial challenge payload. A staged prompt stores `read_help` separately from the hint count. Apply the [reading rules](learning-design.md#reading-while-solving) before returning the teaching material.
+
 ## Checking answers
 
 - Compare a finite decimal value using $|a-b|\leq\mathrm{atol}$. Accept a single decimal comma or decimal point and surrounding whitespace. Treat a blank as no submission. Reject invalid syntax, infinities, NaN and mixed separators with a retry message. Never evaluate expressions.

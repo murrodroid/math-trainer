@@ -1,0 +1,72 @@
+.learn-dock { margin-block: 16px; max-width: 100% }
+.learn-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px }
+.learn-notice { flex: 1 1 200px; color: var(--muted); font-size: 14px; line-height: 1.5 }
+.learn-trigger, .learn-close {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; gap: 8px; padding: 0 14px;
+  color: var(--pine); background: transparent;
+  font: 600 15px system-ui, sans-serif;
+  border: 1px solid var(--rail); border-radius: 9px;
+  cursor: pointer;
+}
+.learn-trigger .q-icon, .learn-close .q-icon { font-size: 20px }
+.learn-close { padding: 0; min-width: 44px; border: 0 }
+.learn-trigger:hover, .learn-close:hover, .learn-trigger[aria-expanded=true] {
+  background: var(--wash); border-color: var(--pine);
+}
+.learn-panel {
+  margin-top: 12px;
+  max-height: 62dvh;
+  overflow: auto;
+  scroll-padding-top: 6rem;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  font: 16px/1.6 system-ui, sans-serif;
+}
+.learn-heading {
+  position: sticky; top: 0; z-index: 1;
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  padding: 12px 8px 12px 18px;
+  background: var(--surface); border-bottom: 1px solid var(--edge);
+  font: 24px/1.2 var(--display); letter-spacing: -.02em; text-wrap: balance;
+}
+.learn-reading { padding: 2px 18px 12px }
+.learn-related { margin-top: 24px; font: 21px/1.25 var(--display); text-wrap: balance }
+.learn-reading > :first-child:not(a) { margin-top: 14px }
+.learn-reading details > div + div { margin-top: 10px }
+.learn-reading math { display: inline-block; vertical-align: middle; overflow-y: hidden; padding-block: .16em }
+.learn-reading details { border-bottom: 1px solid var(--edge) }
+.learn-reading details:first-of-type { margin-top: 16px; border-top: 1px solid var(--edge) }
+.learn-reading details[open] { padding-bottom: 14px }
+.learn-reading summary { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; margin: 0 }
+.learn-reading summary::-webkit-details-marker { display: none }
+.learn-reading summary .q-icon { font-size: 19px }
+.learn-reading details[open] .q-icon { transform: rotate(180deg) }
+.learn-reading summary:hover { text-decoration: underline; text-underline-offset: .2em }
+.learn-reading a { display: inline-flex; gap: 6px; align-items: center; min-height: 44px; margin-bottom: 4px; font-size: 15px }
+@media (max-width: 540px), (max-height: 599px) {
+  .learn-heading { padding: 8px 4px 8px 14px; font-size: 20px }
+  .learn-reading { padding-inline: 14px }
+}
+@media (max-height: 480px) {
+  .learn-heading { position: static }
+}
+
+/* Reserve space alongside every question and its actions, including staged sessions. */
+@media (min-width: 1000px) and (min-height: 600px) {
+  .nicegui-content:has(.learn-panel) {
+    --learn-span: min(1090px, 100%);
+    --learn-width: clamp(350px, 32vw, 394px);
+  }
+  .nicegui-content:has(.learn-panel) :is(.sheet, .resume) {
+    width: calc(var(--learn-span) - var(--learn-width) - 30px);
+    margin-inline: calc((100% - var(--learn-span)) / 2) auto;
+  }
+  .learn-panel {
+    position: fixed; top: 140px; right: max(22px, (100% - 1090px) / 2);
+    width: var(--learn-width); max-height: calc(100dvh - 164px); margin: 0;
+  }
+}

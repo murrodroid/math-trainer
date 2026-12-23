@@ -29,6 +29,8 @@ The theme follows your system setting until you choose one. Click or slide the s
 | [Quizzes](http://127.0.0.1:8080/quizzes) | Try a question from memory. Reveal the principle, example or choices when you want them. Retry or follow a related skill. |
 | [Mixed session](http://127.0.0.1:8080/session) | Mix skills across fields, return for a delayed check or spend 5, 10 or 20 minutes on staged applications. |
 
+Use **Learn** inside a question to read the relevant explanation while you work. It opens beside the problem on wide screens and below the prompt on smaller screens. Open the full lesson in a new tab or close the panel with **Esc**. Your working stays in place. Opening Learn during a scored question [records help](docs/learning-design.md#reading-while-solving).
+
 **Practise another** rotates through four problem types per skill with changing data. **Redo this problem** repeats the exact task without adding evidence. **Challenge me** asks for a harder argument or comparison. Every skill has a fifth problem reserved for a delayed check. The [practice plan](docs/superpowers/plans/2026-12-22-skill-practice.md) lists acceptance checks.
 
 The [guided curriculum](docs/curriculum.md) also offers 16 lessons, 53 staged exercises, eight activities and 126 three-question quizzes. Retrying a quiz changes the position of the choices and keeps the questions for revision. Choose **Practise another** for fresh problems. Five additional interactive experiments appear across 20 linear algebra skills. Try [backpropagation](http://127.0.0.1:8080/?topic=backpropagation) to see how linear maps and the chain rule work together.
