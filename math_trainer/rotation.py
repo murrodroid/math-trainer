@@ -182,10 +182,14 @@ FORMS = {"practice": (0, 1, 2, 3), "concept": (1, 3), "paper": (0, 2),
          "intuition": (1, 3), "calculations": (0, 2), "challenge": (3, 1), "delayed": (4,)}
 
 
-def generate(scope, key, mode, rows, now):
+def generate(scope, key, mode, rows, now, *, views=()):
     build = issue
     if mode == "intuition":
-        from .intuition import question as build
+        from .intuition import DECKS, draw, question as build
+        if (key, 1) in DECKS:
+            form, seed, task = draw(key, rows, views, Random(randbits(48)))
+            repeat = any(a.task.ask == task.ask for a in rows)
+            return Round(key, scope, form, seed, task, mode, now.isoformat(), repeat=repeat)
     # Rotate mathematical demands first. Within each, prefer an unrecognised prompt.
     recent = {a.form: i for i, a in enumerate(rows, 1)}
     forms = sorted(FORMS[mode], key=lambda f: recent.get(f, 0))
@@ -242,9 +246,21 @@ class Rotation:
     @staticmethod
     def _new_prompt(db, key, mode, now, previous=None):
         rows = Rotation._history(db).get(key, [])
-        if previous and not previous.result:
+        views = []
+        if mode == "intuition":
+            from .intuition import DECKS
+            if previous and (key, previous.form) in DECKS:
+                # The checkpoint id orders views even when the clock hasn't advanced.
+                # One row per fixed prompt, including skips. Never grade a view.
+                db.execute("""
+                    INSERT INTO intuition_views(id,skill,prompt,skips) VALUES(?,?,?,?)
+                    ON CONFLICT(skill,prompt) DO UPDATE SET id=excluded.id, skips=skips+excluded.skips
+                """, (previous.id, key, previous.task.ask, int(not previous.result)))
+                views = db.execute("SELECT prompt,skips FROM intuition_views WHERE skill=? ORDER BY id",
+                                   (key,)).fetchall()
+        if previous and not previous.result and not views:
             rows.append(previous)
-        a = replace(generate(key, key, mode, rows, now), screen="work")
+        a = replace(generate(key, key, mode, rows, now, views=views), screen="work")
         cursor = db.execute("INSERT INTO study_prompts(skill,mode,payload,updated) VALUES(?,?,?,?)",
                             (key, mode, json.dumps(asdict(a)), now.isoformat()))
         return replace(a, id=cursor.lastrowid)

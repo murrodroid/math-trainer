@@ -30,6 +30,8 @@ The theme follows your system setting until you choose one. Click or slide the s
 
 Try [least squares](http://127.0.0.1:8080/reference/orthogonal-fit). Move the prediction until the error is smallest, follow the derivation, then try the two practice tabs. Each tab keeps a separate question per topic. Switch topics with the searchable picker. Earlier bookmarks for Concepts and Paper trainer open the corresponding new tab.
 
+Try [vectors in Intuition](http://127.0.0.1:8080/intuition?skill=vectors). Choose **Another intuition question** to alternate between predictions and challenges. Each of the [27 expanded skills](docs/curriculum.md#expanded-intuition-practice) offers 20 different questions before repeating. Skips count for rotation and leave your score alone.
+
 Start a [modelling decision](http://127.0.0.1:8080/modelling) from Home or Intuition. Pick a method and stop after feedback, or solve the full case with the same givens. [Guided quizzes](http://127.0.0.1:8080/quizzes) combine choices and a calculation. [Mixed sessions](http://127.0.0.1:8080/session) offer unlabelled challenges, skill history and 5, 10 or 20 minutes of staged practice.
 
 Use **Learn** inside a question to read the relevant explanation while you work. It opens beside the problem on wide screens and below the prompt on smaller screens. Open the full lesson in a new tab or close the panel with **Esc**. Your working stays in place. Opening Learn during a scored question [records help](docs/learning-design.md#reading-while-solving).

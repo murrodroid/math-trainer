@@ -76,6 +76,10 @@ CREATE TABLE IF NOT EXISTS study_prompts (
     id INTEGER PRIMARY KEY AUTOINCREMENT, skill TEXT NOT NULL, mode TEXT NOT NULL,
     payload TEXT NOT NULL, updated TEXT NOT NULL, UNIQUE(skill, mode)
 );
+CREATE TABLE IF NOT EXISTS intuition_views (
+    id INTEGER PRIMARY KEY, skill TEXT NOT NULL, prompt TEXT NOT NULL,
+    skips INTEGER NOT NULL, UNIQUE(skill, prompt)
+);
 CREATE TABLE IF NOT EXISTS skill_reading (
     skill TEXT PRIMARY KEY, opened TEXT NOT NULL
 );

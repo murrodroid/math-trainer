@@ -90,6 +90,34 @@ def validate_skills(units):
     return len(chapters)
 
 
+def validate_intuition(units):
+    """Check every fixed prompt in skills previously limited to two contrast pairs."""
+    from .catalogue import INDEX
+    from .intuition import CONTRASTS, DECKS
+    from .maths import render_math
+    from .rotation import issue
+
+    skills = {key for key in INDEX if (key, 1) in CONTRASTS and (key, 3) in CONTRASTS}
+    expected = {(key, form) for key in skills for form in (1, 3)}
+    if expected != DECKS.keys():
+        raise ValueError(f"Check Intuition coverage for {sorted(expected ^ DECKS.keys())}")
+    seen = {q.ask for unit in units.values() for q in unit.questions}
+    seen.update(issue(key, 4, seed=27).ask for key in INDEX)
+    count = 0
+    for (key, form), deck in DECKS.items():
+        if len(deck) < 10:
+            raise ValueError(f"{key}: Intuition form {form} needs at least ten questions")
+        for i, task in enumerate(deck):
+            slot = f"{key}: Intuition form {form}, question {i + 1}"
+            if task.ask in seen:
+                raise ValueError(f"{slot} duplicates another question")
+            seen.add(task.ask)
+            if task.target is not None or not all(render_math(t.strip()) for t in (task.ask, task.hint, task.why)):
+                raise ValueError(f"{slot} needs a verbal prompt, hint and explanation")
+            count += 1
+    return count
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
@@ -100,7 +128,9 @@ def main() -> int:
         if args.release:
             groups = load_units(args.root.parent / "study")
             units = [u for group in groups.values() for u in group]
-            count = validate_skills({u.id: u for u in units})
+            by_key = {u.id: u for u in units}
+            count = validate_skills(by_key)
+            questions = validate_intuition(by_key)
     except ValueError as exc:
         print(exc, file=sys.stderr)
         return 1
@@ -112,6 +142,7 @@ def main() -> int:
     if args.release:
         print(f"Validated {len(units)} quizzes with {sum(len(u.questions) for u in units)} questions.")
         print(f"Validated {count} references and sampled {count * 5} problem forms.")
+        print(f"Validated {questions} questions in the expanded Intuition sets.")
     return 0
 
 

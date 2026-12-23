@@ -1,14 +1,18 @@
 """Short verbal practice. Keep the longer proofs and computations in the main bank."""
 
+from collections import Counter
 from random import Random
 
+from . import intuition_geometry, intuition_statistics, intuition_systems
 from .rotation import Task, issue
 
 
 def question(key: str, form: int, seed: int) -> Task:
-    """Reuse a verbal task or change one assumption in a pair of short scenarios."""
+    """Reproduce a direct Intuition question from its skill, form and seed."""
     if form not in (1, 3):
         raise ValueError("Intuition requires form 1 or 3")
+    if deck := DECKS.get((key, form)):
+        return deck[seed % len(deck)]
     pair = CONTRASTS.get((key, form))
     if pair is None:
         return issue(key, form, seed)
@@ -810,3 +814,39 @@ CONTRASTS: dict[tuple[str, int], tuple[str, Scenario, Scenario]] = {
         ("A frozen target and a target depending on the trained weight have the same current value. If both are differentiated as constants, do their squared-error gradients agree for the same prediction?",
          "Yes. Once both targets are treated as constants, only the prediction derivative enters, with the same current error.")),
 }
+
+
+def _decks():
+    """Keep the original scenarios alongside the new standalone questions."""
+    decks = {}
+    for bank in (intuition_geometry, intuition_statistics, intuition_systems):
+        for slot, cards in bank.CARDS.items():
+            if slot in decks:
+                raise ValueError(f"Duplicate Intuition set {slot}")
+            hint, first, second = CONTRASTS[slot]
+            pair = tuple(Task(ask, None, hint, why) for ask, why in (first, second))
+            decks[slot] = pair + tuple(Task(ask, None, clue, why) for ask, clue, why in cards)
+    return decks
+
+
+DECKS = _decks()
+
+
+def draw(key, rows, views, rng):
+    """Balance exposures, alternate forms and reshuffle without immediate repeats."""
+    cards = {task.ask: (form, seed, task) for form in (1, 3)
+             for seed, task in enumerate(DECKS[key, form])}
+    # Ratings already include completed turns, even from before we tracked skips.
+    history = [a.task.ask for a in rows if a.task.ask in cards]
+    counts = Counter(history)
+    for ask, skips in views:
+        if ask in cards:
+            counts[ask] += skips
+            history.append(ask)
+    last_form = cards[history[-1]][0] if history else 3
+    recent = set(history[-8:])
+
+    def priority(ask):
+        return counts[ask], cards[ask][0] == last_form, ask in recent, rng.random()
+
+    return cards[min(cards, key=priority)]

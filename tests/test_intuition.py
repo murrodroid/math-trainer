@@ -5,7 +5,7 @@ import re
 import pytest
 
 from math_trainer.catalogue import INDEX
-from math_trainer.intuition import CONTRASTS, question
+from math_trainer.intuition import CONTRASTS, DECKS, question
 from math_trainer.maths import render_math
 from math_trainer.rotation import Task, issue
 
@@ -16,7 +16,7 @@ def test_all_skills_have_two_verbal_forms_and_replayable_variation():
         prompts = set()
         for form in (1, 3):
             variants = set()
-            for seed in range(8):
+            for seed in range(max(8, len(DECKS.get((key, form), ())))):
                 task = question(key, form, seed)
                 assert isinstance(task, Task)
                 assert task == question(key, form, seed)
@@ -33,9 +33,12 @@ def test_every_contrast_has_distinct_matched_feedback_and_renders():
     for (key, form), (hint, first, second) in CONTRASTS.items():
         assert key in INDEX and form in (1, 3)
         assert first[0] != second[0] and first[1] != second[1]
-        assert {question(key, form, seed) for seed in range(8)} == {
-            Task(ask, None, hint, why) for ask, why in (first, second)
-        }
+        pair = {Task(ask, None, hint, why) for ask, why in (first, second)}
+        deck = DECKS.get((key, form))
+        if deck:
+            assert pair <= set(deck)
+        else:
+            assert {question(key, form, seed) for seed in range(8)} == pair
         for text in (hint, *first, *second):
             assert text.strip() and render_math(text)
 
