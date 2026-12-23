@@ -72,6 +72,10 @@ CREATE TABLE IF NOT EXISTS skill_rounds (
     id INTEGER PRIMARY KEY, payload TEXT NOT NULL, active INTEGER NOT NULL
 );
 CREATE UNIQUE INDEX IF NOT EXISTS one_skill ON skill_rounds(active) WHERE active=1;
+CREATE TABLE IF NOT EXISTS study_prompts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, skill TEXT NOT NULL, mode TEXT NOT NULL,
+    payload TEXT NOT NULL, updated TEXT NOT NULL, UNIQUE(skill, mode)
+);
 CREATE TABLE IF NOT EXISTS skill_reading (
     skill TEXT PRIMARY KEY, opened TEXT NOT NULL
 );

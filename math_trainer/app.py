@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 from fastapi import Request
 from nicegui import ui
 
-from . import hub, learn_panel, library_ui, quiz_ui, work_ui
+from . import focused_ui, home_ui, hub, learn_panel, library_ui, modelling, quiz_ui, work_ui
 from .catalogue import APPLICATIONS, INDEX, lesson_reference, references
 from .items import load_bank
 from .paths import PATHS, destination
@@ -54,7 +54,7 @@ def serve(args, store, bank, groups):
     ui.add_head_html(f"<script>{(assets / 'theme.js').read_text()}</script>", shared=True)
 
     def style():
-        for sheet in ("practice.css", "library.css", "theme.css", "learn_panel.css"):
+        for sheet in ("practice.css", "library.css", "theme.css", "learn_panel.css", "study_tabs.css", "modelling.css"):
             ui.add_css(assets / sheet)
         if args.guest:
             ui.label("Guest session · Progress clears on exit.").classes("note guest-notice")
@@ -71,9 +71,9 @@ def serve(args, store, bank, groups):
             if key in (APPLICATIONS[family], RELATED[family], *EXTRA_GUIDANCE.get(family, ())):
                 store.viewed(family, now())
 
-    def start(scope, mode="practice", redo=None):
+    def start(scope, mode="practice", redo=None, *, review=False):
         try:
-            a = rotation.begin(scope, now(), mode, redo)
+            a = rotation.begin(scope, now(), mode, redo, named=scope in INDEX and not review)
         except Stale:
             if rotation.current():
                 ui.navigate.to("/work")
@@ -93,14 +93,16 @@ def serve(args, store, bank, groups):
             ui.navigate.to("/")
             return
         with ui.element("div").classes("hub"):
-            hub.header("/work")
+            hub.header("/")
             work_ui.exercise(a, rotation, now, start, chapters, lambda: guidance(a.key))
 
     @ui.page("/reference/{key}")
     def reference(key: str):
         style()
+        if key == "orthogonal-fit":
+            ui.add_head_html(f"<script>{(assets / 'least_squares.js').read_text()}</script>")
         with ui.element("div").classes("hub"):
-            hub.header("/learn")
+            hub.header("/learn", skill=key)
             if key not in INDEX:
                 ui.link("Browse all skills", "/learn")
                 return
@@ -153,55 +155,113 @@ def serve(args, store, bank, groups):
             return
         ui.navigate.to("/practice")
 
+    def resume():
+        if rotation.current():
+            with ui.row().classes("resume"):
+                ui.label("Your problem is saved.")
+                ui.link("Resume practice", "/work")
+            return True
+        session = store.resume()
+        if (session and not session.quick and session.attempt.screen == "finished"
+                and session.available(bank) and choose(bank, store.history(), session, now())):
+            with ui.row().classes("resume"):
+                ui.label(f"Mixed session · {session.remaining} minutes left")
+                ui.link("Continue session", "/practice")
+            return False
+        return hub.resume(session, end)
+
+    def preferred(skill, mode=None):
+        if skill in INDEX:
+            return skill
+        prompts = rotation.prompts()
+        return next((a.key for a in prompts if not a.result and a.mode == mode),
+                    prompts[0].key if prompts else "orthogonal-fit")
+
     @ui.page("/")
-    @ui.page("/concepts")
-    @ui.page("/trainer")
-    @ui.page("/learn")
-    @ui.page("/session")
-    def home(request: Request, topic: str = "", field: str = "", subject: str = "", q: str = ""):
-        path = request.url.path
+    def home(topic: str = "", skill: str = "", field: str = "", subject: str = "", q: str = ""):
         style()
         with ui.element("div").classes("hub"):
-            hub.header(path)
-            session = store.resume()
-            progress = store.quizzes(quizzes_by_id)
+            if topic in hub.TOPICS:
+                hub.header("/", topic)
+                resume()
+                hub.topic_detail(topic, launch, quizzes_by_id, store.quizzes(quizzes_by_id),
+                                 store.lesson_checks(), start)
+                return
+            key = preferred(skill)
+            home_ui.render(key, q, chapters, quizzes_by_id, store.quizzes(quizzes_by_id),
+                           store, rotation, bank, now(), start, resume, skill in INDEX)
+
+    @ui.page("/learn")
+    def library(field: str = "", subject: str = "", q: str = ""):
+        style()
+        with ui.element("div").classes("hub"):
+            hub.header("/learn")
+            resume()
+            library_ui.directory(field, subject, q, chapters, quizzes_by_id, rotation, start)
+
+    @ui.page("/intuition")
+    @ui.page("/calculations")
+    @ui.page("/concepts")
+    @ui.page("/trainer")
+    def study(request: Request, skill: str = ""):
+        path = request.url.path
+        mode = "intuition" if path in ("/intuition", "/concepts") else "calculations"
+        key = preferred(skill, mode)
+        if path != "/" + mode:
+            ui.navigate.to(f"/{mode}?skill={key}")
+            return
+        style()
+        with ui.element("div").classes("hub"):
+            hub.header(path, skill=key)
+            # A named question is a cue for an open unlabelled check of the same skill.
             active = rotation.current()
-            pending = bool(active or (session and session.attempt.screen != "finished"))
-            if active:
-                with ui.row().classes("resume"):
-                    ui.label("Your problem is saved.")
-                    ui.link("Resume practice", "/work")
-            elif path == "/":
-                hub.home_notice(bank, store.history(), session, progress, quizzes_by_id, now(), end)
-            else:
-                hub.resume(session, end)
-            if path in ("/", "/session") and not pending:
+            guidance(key, external=bool(active and active.key == key))
+            a = rotation.focus(key, mode, now())
+            if a.result:
+                try:
+                    a = rotation.fresh(a, now())
+                except Stale:
+                    ui.navigate.reload()
+                    return
+            if a.screen != "work" or a.hint:
+                guidance(key)
+            focused_ui.render(a, rotation, now, chapters, guidance)
+
+    @ui.page("/modelling")
+    def modelling_case():
+        style()
+        with ui.element("div").classes("hub"):
+            hub.header("/intuition")
+            modelling.render(store, chapters, guidance)
+
+    @ui.page("/session")
+    def mixed():
+        style()
+        with ui.element("div").classes("hub"):
+            hub.header("/")
+            pending = resume()
+            if not pending:
                 schedule = rotation.schedule()
                 if schedule and schedule[0][0] <= now():
                     with ui.row().classes("home-line"):
                         ui.label("An unseen application is ready.")
                         library_ui.button("Start delayed check", lambda: start("all", "delayed"), "outline")
-                elif path == "/session" and schedule:
+                elif schedule:
                     ui.label(f"Next skill check · {schedule[0][0].astimezone():%a %d %b, %H:%M %Z}").classes("note")
-            if path == "/session":
-                with ui.element("section").classes("sheet schedule"):
-                    hub.scheduled(bank, store.history(), now, begin, pending)
-                    library_ui.skill_summary(rotation, chapters)
-                    ui.label("Mix skills from all fields. After three different problem types solved independently, "
-                             "an unseen application becomes available after three days. Related reading delays it by at least 24 hours.").classes("note")
-                    if not pending:
-                        library_ui.button("Practise across fields", lambda: start("all"))
-            elif path == "/" and topic in hub.TOPICS:
-                hub.topic_detail(topic, launch, quizzes_by_id, progress, store.lesson_checks(), start)
-            else:
-                library_ui.directory(path, field, subject, q, chapters, quizzes_by_id, rotation, start, launch)
+            with ui.element("section").classes("sheet schedule"):
+                hub.scheduled(bank, store.history(), now, begin, pending)
+                library_ui.skill_summary(rotation, chapters)
+                ui.label("Mix skills from all fields. After three different problem types solved independently, "
+                         "an unseen application becomes available after three days. Related reading delays it by at least 24 hours.").classes("note")
+                if not pending:
+                    library_ui.button("Practise across fields", lambda: start("all"))
 
     @ui.page("/learn/{key}")
     def learn(key: str, topic: str = ""):
         style()
         with ui.element("div").classes("hub"):
             target = destination(topic, key)
-            hub.header("/learn", target or key)
+            hub.header("/learn", target or key, skill=lesson_reference(key) if key in APPLICATIONS else None)
             if rotation.current():
                 ui.link("Resume practice", "/work")
             else:
@@ -223,7 +283,7 @@ def serve(args, store, bank, groups):
         style()
         with ui.element("div").classes("hub"):
             target = destination(topic, key)
-            hub.header("/quizzes", target)
+            hub.header("/learn", target, skill=key)
             if rotation.current():
                 ui.link("Resume practice", "/work")
             else:
@@ -254,6 +314,8 @@ def serve(args, store, bank, groups):
                 ui.label("The exercise changed. Your unfinished work won’t be graded.")
                 ui.button("Return home", on_click=lambda: end(session)).props("no-caps")
             return
+        with ui.element("div").classes("hub"):
+            hub.header("/")
         item = bank[session.attempt.item_id]
         reference_key = lesson_reference(item.family, item.role)
 

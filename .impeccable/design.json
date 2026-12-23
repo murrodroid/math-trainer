@@ -1,0 +1,273 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-23T16:20:15Z",
+  "title": "Design System: Math Trainer",
+  "extensions": {
+    "colorMeta": {
+      "pine": {
+        "role": "primary",
+        "displayName": "Pine",
+        "tonalRamp": [ "oklch(15% 0.0199 165)", "oklch(26% 0.0407 165)", "oklch(38% 0.0623 165)", "oklch(49% 0.0805 165)", "oklch(61% 0.0866 165)", "oklch(72% 0.0788 165)", "oklch(84% 0.0502 165)", "oklch(95% 0.0173 165)" ]
+      },
+      "strong": {
+        "role": "primary",
+        "displayName": "Strong",
+        "tonalRamp": [ "oklch(15% 0.0173 161)", "oklch(26% 0.0353 161)", "oklch(38% 0.0541 161)", "oklch(49% 0.0699 161)", "oklch(61% 0.0752 161)", "oklch(72% 0.0684 161)", "oklch(84% 0.0436 161)", "oklch(95% 0.015 161)" ]
+      },
+      "on-pine": {
+        "role": "primary",
+        "displayName": "On pine",
+        "tonalRamp": [ "oklch(15% 0 0)", "oklch(26% 0 0)", "oklch(38% 0 0)", "oklch(49% 0 0)", "oklch(61% 0 0)", "oklch(72% 0 0)", "oklch(84% 0 0)", "oklch(95% 0 0)" ]
+      },
+      "wash": {
+        "role": "primary",
+        "displayName": "Wash",
+        "tonalRamp": [ "oklch(15% 0.0036 154)", "oklch(26% 0.0074 154)", "oklch(38% 0.0114 154)", "oklch(49% 0.0147 154)", "oklch(61% 0.0158 154)", "oklch(72% 0.0144 154)", "oklch(84% 0.0092 154)", "oklch(95% 0.0032 154)" ]
+      },
+      "hover": {
+        "role": "primary",
+        "displayName": "Hover",
+        "tonalRamp": [ "oklch(15% 0.0025 137)", "oklch(26% 0.005 137)", "oklch(38% 0.0077 137)", "oklch(49% 0.0099 137)", "oklch(61% 0.0107 137)", "oklch(72% 0.0097 137)", "oklch(84% 0.0062 137)", "oklch(95% 0.0021 137)" ]
+      },
+      "focus": {
+        "role": "accent",
+        "displayName": "Focus",
+        "tonalRamp": [ "oklch(15% 0.0301 56)", "oklch(26% 0.0615 56)", "oklch(38% 0.0942 56)", "oklch(49% 0.1216 56)", "oklch(61% 0.1308 56)", "oklch(72% 0.119 56)", "oklch(84% 0.0759 56)", "oklch(95% 0.0262 56)" ]
+      },
+      "warning": {
+        "role": "accent",
+        "displayName": "Warning",
+        "tonalRamp": [ "oklch(15% 0.0284 51)", "oklch(26% 0.0579 51)", "oklch(38% 0.0888 51)", "oklch(49% 0.1147 51)", "oklch(61% 0.1233 51)", "oklch(72% 0.1122 51)", "oklch(84% 0.0715 51)", "oklch(95% 0.0247 51)" ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "tonalRamp": [ "oklch(15% 0.0012 95)", "oklch(26% 0.0025 95)", "oklch(38% 0.0039 95)", "oklch(49% 0.005 95)", "oklch(61% 0.0054 95)", "oklch(72% 0.0049 95)", "oklch(84% 0.0031 95)", "oklch(95% 0.0011 95)" ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Surface",
+        "tonalRamp": [ "oklch(15% 0 0)", "oklch(26% 0 0)", "oklch(38% 0 0)", "oklch(49% 0 0)", "oklch(61% 0 0)", "oklch(72% 0 0)", "oklch(84% 0 0)", "oklch(95% 0 0)" ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "tonalRamp": [ "oklch(15% 0.0063 177)", "oklch(26% 0.013 177)", "oklch(38% 0.0199 177)", "oklch(49% 0.0256 177)", "oklch(61% 0.0276 177)", "oklch(72% 0.0251 177)", "oklch(84% 0.016 177)", "oklch(95% 0.0055 177)" ]
+      },
+      "prose": {
+        "role": "neutral",
+        "displayName": "Prose",
+        "tonalRamp": [ "oklch(15% 0.0085 169)", "oklch(26% 0.0174 169)", "oklch(38% 0.0266 169)", "oklch(49% 0.0344 169)", "oklch(61% 0.037 169)", "oklch(72% 0.0336 169)", "oklch(84% 0.0214 169)", "oklch(95% 0.0074 169)" ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted",
+        "tonalRamp": [ "oklch(15% 0.0063 169)", "oklch(26% 0.0128 169)", "oklch(38% 0.0196 169)", "oklch(49% 0.0254 169)", "oklch(61% 0.0273 169)", "oklch(72% 0.0248 169)", "oklch(84% 0.0158 169)", "oklch(95% 0.0055 169)" ]
+      },
+      "edge": {
+        "role": "neutral",
+        "displayName": "Edge",
+        "tonalRamp": [ "oklch(15% 0.0029 149)", "oklch(26% 0.006 149)", "oklch(38% 0.0092 149)", "oklch(49% 0.0119 149)", "oklch(61% 0.0128 149)", "oklch(72% 0.0116 149)", "oklch(84% 0.0074 149)", "oklch(95% 0.0026 149)" ]
+      },
+      "dark-pine": {
+        "role": "primary",
+        "displayName": "Dark Pine",
+        "tonalRamp": [ "oklch(15% 0.0233 162)", "oklch(26% 0.0476 162)", "oklch(38% 0.0728 162)", "oklch(49% 0.0941 162)", "oklch(61% 0.1012 162)", "oklch(72% 0.0921 162)", "oklch(84% 0.0587 162)", "oklch(95% 0.0202 162)" ]
+      },
+      "dark-strong": {
+        "role": "primary",
+        "displayName": "Dark Strong",
+        "tonalRamp": [ "oklch(15% 0.0208 162)", "oklch(26% 0.0426 162)", "oklch(38% 0.0652 162)", "oklch(49% 0.0842 162)", "oklch(61% 0.0906 162)", "oklch(72% 0.0824 162)", "oklch(84% 0.0525 162)", "oklch(95% 0.0181 162)" ]
+      },
+      "dark-on-pine": {
+        "role": "primary",
+        "displayName": "Dark On pine",
+        "tonalRamp": [ "oklch(15% 0.0106 169)", "oklch(26% 0.0216 169)", "oklch(38% 0.0331 169)", "oklch(49% 0.0427 169)", "oklch(61% 0.0459 169)", "oklch(72% 0.0418 169)", "oklch(84% 0.0266 169)", "oklch(95% 0.0092 169)" ]
+      },
+      "dark-wash": {
+        "role": "primary",
+        "displayName": "Dark Wash",
+        "tonalRamp": [ "oklch(15% 0.0085 171)", "oklch(26% 0.0174 171)", "oklch(38% 0.0267 171)", "oklch(49% 0.0345 171)", "oklch(61% 0.0371 171)", "oklch(72% 0.0337 171)", "oklch(84% 0.0215 171)", "oklch(95% 0.0074 171)" ]
+      },
+      "dark-hover": {
+        "role": "primary",
+        "displayName": "Dark Hover",
+        "tonalRamp": [ "oklch(15% 0.0061 173)", "oklch(26% 0.0125 173)", "oklch(38% 0.0191 173)", "oklch(49% 0.0247 173)", "oklch(61% 0.0265 173)", "oklch(72% 0.0241 173)", "oklch(84% 0.0154 173)", "oklch(95% 0.0053 173)" ]
+      },
+      "dark-focus": {
+        "role": "accent",
+        "displayName": "Dark Focus",
+        "tonalRamp": [ "oklch(15% 0.0264 68)", "oklch(26% 0.054 68)", "oklch(38% 0.0827 68)", "oklch(49% 0.1068 68)", "oklch(61% 0.1149 68)", "oklch(72% 0.1045 68)", "oklch(84% 0.0666 68)", "oklch(95% 0.023 68)" ]
+      },
+      "dark-warning": {
+        "role": "accent",
+        "displayName": "Dark Warning",
+        "tonalRamp": [ "oklch(15% 0.0268 61)", "oklch(26% 0.0547 61)", "oklch(38% 0.0838 61)", "oklch(49% 0.1082 61)", "oklch(61% 0.1163 61)", "oklch(72% 0.1059 61)", "oklch(84% 0.0675 61)", "oklch(95% 0.0233 61)" ]
+      },
+      "dark-paper": {
+        "role": "neutral",
+        "displayName": "Dark Paper",
+        "tonalRamp": [ "oklch(15% 0.0027 187)", "oklch(26% 0.0056 187)", "oklch(38% 0.0086 187)", "oklch(49% 0.0111 187)", "oklch(61% 0.0119 187)", "oklch(72% 0.0109 187)", "oklch(84% 0.0069 187)", "oklch(95% 0.0024 187)" ]
+      },
+      "dark-surface": {
+        "role": "neutral",
+        "displayName": "Dark Surface",
+        "tonalRamp": [ "oklch(15% 0.0036 183)", "oklch(26% 0.0074 183)", "oklch(38% 0.0114 183)", "oklch(49% 0.0147 183)", "oklch(61% 0.0158 183)", "oklch(72% 0.0144 183)", "oklch(84% 0.0092 183)", "oklch(95% 0.0032 183)" ]
+      },
+      "dark-ink": {
+        "role": "neutral",
+        "displayName": "Dark Ink",
+        "tonalRamp": [ "oklch(15% 0.0025 137)", "oklch(26% 0.005 137)", "oklch(38% 0.0077 137)", "oklch(49% 0.0099 137)", "oklch(61% 0.0107 137)", "oklch(72% 0.0097 137)", "oklch(84% 0.0062 137)", "oklch(95% 0.0021 137)" ]
+      },
+      "dark-prose": {
+        "role": "neutral",
+        "displayName": "Dark Prose",
+        "tonalRamp": [ "oklch(15% 0.0043 166)", "oklch(26% 0.0088 166)", "oklch(38% 0.0134 166)", "oklch(49% 0.0173 166)", "oklch(61% 0.0186 166)", "oklch(72% 0.017 166)", "oklch(84% 0.0108 166)", "oklch(95% 0.0037 166)" ]
+      },
+      "dark-muted": {
+        "role": "neutral",
+        "displayName": "Dark Muted",
+        "tonalRamp": [ "oklch(15% 0.0058 167)", "oklch(26% 0.0119 167)", "oklch(38% 0.0182 167)", "oklch(49% 0.0235 167)", "oklch(61% 0.0253 167)", "oklch(72% 0.023 167)", "oklch(84% 0.0147 167)", "oklch(95% 0.0051 167)" ]
+      },
+      "dark-edge": {
+        "role": "neutral",
+        "displayName": "Dark Edge",
+        "tonalRamp": [ "oklch(15% 0.0059 177)", "oklch(26% 0.012 177)", "oklch(38% 0.0183 177)", "oklch(49% 0.0237 177)", "oklch(61% 0.0255 177)", "oklch(72% 0.0232 177)", "oklch(84% 0.0148 177)", "oklch(95% 0.0051 177)" ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Page title",
+        "purpose": "Introduce the topic or study mode."
+      },
+      "prompt": {
+        "displayName": "Question",
+        "purpose": "Separate the task from instructions and controls."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Set lesson explanations and supporting prose."
+      },
+      "action": {
+        "displayName": "Study action",
+        "purpose": "Label the routes from a topic."
+      }
+    },
+    "shadows": [
+      {
+        "name": "theme-thumb",
+        "value": "0 1px 3px #142c2033",
+        "purpose": "Separate the movable thumb from the track."
+      }
+    ],
+    "motion": [
+      {
+        "name": "theme-switch",
+        "value": "300ms cubic-bezier(.16, 1, .3, 1)",
+        "purpose": "Move the thumb and transform the sun and moon when motion is enabled."
+      },
+      {
+        "name": "choice",
+        "value": "background .16s ease-out",
+        "purpose": "Show the hovered answer."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact-actions",
+        "value": "540px"
+      },
+      {
+        "name": "narrow-gutter",
+        "value": "690px"
+      },
+      {
+        "name": "field-selector",
+        "value": "740px"
+      },
+      {
+        "name": "stacked-home",
+        "value": "780px"
+      },
+      {
+        "name": "illustrated-opening",
+        "value": "880px"
+      },
+      {
+        "name": "wrapped-navigation",
+        "value": "950px"
+      },
+      {
+        "name": "side-reference",
+        "value": "1000px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Open lesson",
+      "kind": "button",
+      "refersTo": "link-primary",
+      "description": "Enter the selected lesson from Home.",
+      "html": "<a class=\"ds-action\" href=\"#lesson\">Open lesson</a>",
+      "css": ".ds-action { display:inline-flex; justify-content:center; align-items:center; font:600 15px/1.4 system-ui,sans-serif; text-decoration:none; padding:12px 18px; min-height:46px; border-radius:9px; border:1px solid var(--pine,#136348); background:var(--pine,#136348); color:var(--on-pine,#fff) } .ds-action:hover { background:var(--strong,#094930) } .ds-action:focus-visible { outline:3px solid var(--focus,#a85808); outline-offset:3px } @media(max-width:540px){.ds-action{padding:10px 12px}}"
+    },
+    {
+      "name": "Try intuition",
+      "kind": "button",
+      "refersTo": "link-secondary",
+      "description": "Start a short reasoning question on the selected topic.",
+      "html": "<a class=\"ds-action\" href=\"#intuition\">Try intuition</a>",
+      "css": ".ds-action { display:inline-flex; justify-content:center; align-items:center; font:600 15px/1.4 system-ui,sans-serif; text-decoration:none; padding:12px 18px; min-height:46px; border-radius:9px; border:1px solid var(--pine,#136348); color:var(--pine,#136348) } .ds-action:hover { background:var(--hover,#edf2eb); color:var(--strong,#094930); border-color:currentColor } .ds-action:focus-visible { outline:3px solid var(--focus,#a85808); outline-offset:3px } @media(max-width:540px){.ds-action{padding:10px 12px}}"
+    },
+    {
+      "name": "Topic search",
+      "kind": "input",
+      "description": "Find a skill or an application from Home.",
+      "html": "<label class=\"ds-search\"><svg aria-hidden=\"true\" width=\"21\" height=\"21\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><circle cx=\"10\" cy=\"10\" r=\"6.5\"/><path d=\"M15 15l6 6\"/></svg><input type=\"search\" aria-label=\"Search topics\" placeholder=\"Find a skill or application\"></label>",
+      "css": ".ds-search { display:flex; align-items:center; gap:12px; height:52px; padding:6px 16px; border:1px solid var(--rail,#7a8e84); border-radius:9px; color:var(--muted,#52665e); background:var(--surface,#fff) } .ds-search:hover { border-color:var(--ink,#1c302b) } .ds-search input { font:17px system-ui,sans-serif; min-width:0; flex:1; color:var(--ink,#1c302b); background:transparent; border:0 } .ds-search input::placeholder { opacity:1; color:var(--muted,#52665e) } .ds-search input:focus-visible { outline:3px solid var(--focus,#a85808); outline-offset:3px }"
+    },
+    {
+      "name": "Main navigation",
+      "kind": "nav",
+      "description": "Mark the open tab with an underline.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Main\"><a href=\"#home\" aria-current=\"page\">Home</a><a href=\"#learn\">Learn</a><a href=\"#intuition\">Intuition</a><a href=\"#calculations\">Calculations</a></nav>",
+      "css": ".ds-nav { display:flex; align-items:center; gap:clamp(20px,2.8vw,42px); font:550 15px/1.65 system-ui,sans-serif; color:var(--muted,#52665e); border-bottom:1px solid var(--edge,#d7dfd8); overflow:auto } .ds-nav a { color:inherit; text-decoration:none; min-height:44px; padding:27px 0 25px; border-bottom:3px solid transparent } .ds-nav a[aria-current],.ds-nav a:hover { color:var(--pine,#136348); border-color:currentColor } .ds-nav a:focus-visible { outline:3px solid var(--focus,#a85808); outline-offset:3px } @media(max-width:950px){.ds-nav{gap:6px; justify-content:space-evenly}.ds-nav a{padding:10px 0}} @media(max-width:540px){.ds-nav{font-size:clamp(13px,3.9vw,15px); justify-content:space-between}}"
+    },
+    {
+      "name": "Skill filter",
+      "kind": "chip",
+      "description": "Highlight the active filter in guided quizzes.",
+      "html": "<button class=\"ds-filter\" type=\"button\" aria-pressed=\"true\">All skills</button>",
+      "css": ".ds-filter { min-height:36px; border:1px solid var(--edge,#d7dfd8); color:var(--prose,#334e44); background:transparent; padding:5px 16px; border-radius:24px; font:550 14px system-ui; cursor:pointer } .ds-filter[aria-pressed=true],.ds-filter:hover { background:var(--wash,#e4efe7); border-color:var(--pine,#136348); color:var(--pine,#136348); font-weight:650 } .ds-filter:focus-visible { outline:3px solid var(--focus,#a85808); outline-offset:3px }"
+    },
+    {
+      "name": "Modelling decision",
+      "kind": "card",
+      "refersTo": "home-sidebar",
+      "description": "Offer a short decision or a full case in the Home sidebar.",
+      "html": "<aside class=\"ds-side\"><h2>Modelling decision</h2>Choose an approach from a situation. Stop after the decision or solve the full case.<div><a class=\"ds-action\" href=\"#modelling\">Try a modelling decision</a></div></aside>",
+      "css": ".ds-side { padding:clamp(22px,3vw,36px); border-radius:16px; background:var(--wash,#e4efe7); font:16px/1.55 system-ui,sans-serif; color:var(--prose,#334e44) } .ds-side h2 { color:var(--ink,#1c302b); margin:0 0 12px; font:28px/1.2 var(--display,Georgia,serif); letter-spacing:-.02em } .ds-side .ds-action { margin-top:18px } .ds-action { display:inline-flex; justify-content:center; align-items:center; font:600 15px/1.4 system-ui,sans-serif; text-decoration:none; padding:12px 18px; min-height:46px; border-radius:9px; border:1px solid var(--pine,#136348); color:var(--pine,#136348) } .ds-action:hover { background:var(--hover,#edf2eb); color:var(--strong,#094930); border-color:currentColor } .ds-action:focus-visible { outline:3px solid var(--focus,#a85808); outline-offset:3px } @media(max-width:540px){.ds-action{padding:10px 12px}}"
+    },
+    {
+      "name": "Theme switch",
+      "kind": "custom",
+      "description": "Preview the sun and moon transition. The app also supports dragging and remembers the selection.",
+      "html": "<label class=\"ds-switch\"><input type=\"checkbox\" role=\"switch\" aria-label=\"Dark mode\"><span class=\"ds-track\" aria-hidden=\"true\"><span class=\"ds-thumb\"><svg viewBox=\"0 0 24 24\" fill=\"currentColor\"> <mask id=\"ds-moon-cutout\"> <rect width=\"24\" height=\"24\" fill=\"white\"/> <circle class=\"ds-eclipse\" cx=\"16\" cy=\"8\" r=\"8\" fill=\"black\"/> </mask> <path class=\"ds-rays\" d=\"M12 1v2.5 M12 20.5V23 M1 12h2.5 M20.5 12H23 M4.2 4.2 6 6 M18 18l1.8 1.8 M4.2 19.8 6 18 M18 6l1.8-1.8\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\"/> <circle class=\"ds-disc\" cx=\"12\" cy=\"12\" r=\"9.5\" mask=\"url(#ds-moon-cutout)\"/> </svg></span></span></label>",
+      "css": ".ds-switch { display:inline-grid; place-items:center; min-height:44px; cursor:pointer; position:relative; --motion:300ms cubic-bezier(.16,1,.3,1) } .ds-switch input { position:absolute; inset:0; opacity:0; cursor:pointer } .ds-switch input:focus-visible + .ds-track { outline:3px solid var(--focus,#a85808); outline-offset:3px } .ds-track { display:block; width:56px; height:30px; box-sizing:border-box; padding:2px; background:#e1e9e1; border:1px solid #879c90; border-radius:20px; transition:background-color .18s ease-out,border-color .18s ease-out } .ds-thumb { display:grid; width:24px; height:24px; place-items:center; background:#fffdf6; color:#b46112; border-radius:50%; box-shadow:0 1px 3px #142c2033; transition:transform var(--motion),background-color .18s ease,color .18s ease } .ds-thumb svg { width:20px; height:20px } .ds-thumb :is(.ds-rays,.ds-disc,.ds-eclipse) { transform-origin:12px 12px; transition:transform var(--motion),opacity .16s ease } .ds-disc { transform:scale(.61) } .ds-eclipse { transform:translate(12px,-12px) } .ds-switch input:checked + .ds-track { border-color:#6c9988; background:#31584a } .ds-switch input:checked + .ds-track .ds-thumb { transform:translateX(26px); color:#163d32; background:#d3efe0 } .ds-switch input:checked + .ds-track .ds-rays { opacity:0; transform:rotate(55deg) scale(.55) } .ds-switch input:checked + .ds-track :is(.ds-disc,.ds-eclipse) { transform:none } .ds-switch:hover input + .ds-track { border-color:var(--pine,#136348) } @media(prefers-reduced-motion:reduce){.ds-thumb,.ds-thumb *,.ds-track{transition:none!important}}"
+    }
+  ],
+  "narrative": {
+    "northStar": "",
+    "overview": "Home starts with a topic. Learn opens a reference, Intuition asks for a judgment and Calculations asks for a result. The same masthead stays visible across these views. The space below it changes from browsing columns to a single reading or working column.",
+    "keyCharacteristics": [],
+    "rules": [],
+    "dos": [
+      "Do lead a lesson with intuition, link to the rule and worked reasoning, and offer practice at the end.",
+      "Do let learners work on paper and compare their reasoning or check a number without typing a draft."
+    ],
+    "donts": [
+      "Don't expose a method through a title, reference or control before the learner chooses it or requests help in a method-selection task."
+    ]
+  }
+}

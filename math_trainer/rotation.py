@@ -7,7 +7,7 @@ from random import Random
 from secrets import randbits
 
 from . import algebra_problems, core_skills
-from .catalogue import ALGEBRA, MEMBERS
+from .catalogue import ALGEBRA, INDEX, MEMBERS
 from .store import Stale
 
 
@@ -71,6 +71,8 @@ class Round:
     hint: bool = False
     last_read: str = ""
     work_helped: bool = False
+    setup: bool | None = None
+    named: bool = False
 
     @property
     def label(self):
@@ -87,21 +89,30 @@ def transition(a, event, now):
     """Only accepted work changes this state. A number never grades the method."""
     if a.result:
         raise Stale
+    focused = a.mode in ("intuition", "calculations")
     if event == "abandon":
         return replace(a, result="abandoned", screen="done", ended=now.isoformat())
     if a.screen == "goal" and event in ("commit", "pass"):
         return replace(a, screen="work", helped=a.helped or event == "pass")
     if a.screen == "work":
+        if focused and event == "read":
+            return replace(a, work_helped=True, last_read=now.isoformat())
         if event == "hint":
             return replace(a, hint=True)
         if event in ("correct", "wrong", "compare"):
-            return replace(a, screen="work" if event == "wrong" else "method", first=a.first or event)
+            compare = {"intuition": "rating", "calculations": "setup"}.get(a.mode, "method")
+            return replace(a, screen="work" if event == "wrong" else compare, first=a.first or event)
     if event in ("yes", "no"):
+        if a.screen == "setup":
+            return replace(a, screen="rating", setup=event == "yes" and not a.work_helped and not a.hint)
         if a.screen == "method":
+            if a.named:
+                return replace(a, screen="rating", setup=event == "yes" and not a.helped)
             return replace(a, screen="rating", method=event == "yes" and not a.helped)
         if a.screen == "rating":
             work = event == "yes" and a.first != "wrong" and not (a.hint or a.work_helped)
-            result = "independent" if work and a.method else "assisted"
+            valid = a.mode == "intuition" or (a.setup if focused or a.named else a.method)
+            result = "independent" if work and valid else "assisted"
             if a.mode == "redo":
                 result = "redo"
             return replace(a, work=work, screen="done", result=result, ended=now.isoformat())
@@ -116,6 +127,7 @@ class Evidence:
     attempts: int
     method: int
     work: int
+    method_attempts: int
 
 
 def evidence(rows):
@@ -133,7 +145,8 @@ def evidence(rows):
     else:
         status = "Unexplored"
     return Evidence(status, len(forms), transfer, len(completed),
-                    sum(bool(a.method) for a in completed), sum(bool(a.work) for a in completed))
+                    sum(bool(a.method) for a in completed), sum(bool(a.work) for a in completed),
+                    sum(a.method is not None for a in completed))
 
 
 DAY = timedelta(days=1)
@@ -166,24 +179,28 @@ def select(keys, history, now, rng):
 
 
 FORMS = {"practice": (0, 1, 2, 3), "concept": (1, 3), "paper": (0, 2),
-         "challenge": (3, 1), "delayed": (4,)}
+         "intuition": (1, 3), "calculations": (0, 2), "challenge": (3, 1), "delayed": (4,)}
 
 
 def generate(scope, key, mode, rows, now):
+    build = issue
+    if mode == "intuition":
+        from .intuition import question as build
     # Rotate mathematical demands first. Within each, prefer an unrecognised prompt.
-    recent = {a.form: a.id for a in rows}
+    recent = {a.form: i for i, a in enumerate(rows, 1)}
     forms = sorted(FORMS[mode], key=lambda f: recent.get(f, 0))
-    seen = {a.task.ask for a in rows}
+    seen = {a.task.ask: i for i, a in enumerate(rows, 1)}
     fallback = None
     for form in forms:
         for _ in range(32):
             seed = randbits(48)
-            task = issue(key, form, seed)
+            task = build(key, form, seed)
             fresh = task.ask not in seen
             case = Round(key, scope, form, seed, task, mode, now.isoformat(), repeat=not fresh)
             if fresh:
                 return case
-            fallback = fallback or case
+            if fallback is None or seen[case.task.ask] < seen[fallback.task.ask]:
+                fallback = case
     return fallback
 
 
@@ -205,6 +222,8 @@ class Rotation:
         for row in db.execute("SELECT id,payload FROM skill_rounds ORDER BY id"):
             a = _unpack(row)
             by_key.setdefault(a.key, []).append(a)
+        for rows in by_key.values():
+            rows.sort(key=lambda a: (a.ended or a.started, a.id))
         return by_key
 
     def history(self):
@@ -215,6 +234,57 @@ class Rotation:
         with self.store._connect() as db:
             row = db.execute("SELECT id,payload FROM skill_rounds WHERE active=1").fetchone()
             return _unpack(row) if row else None
+
+    def prompts(self):
+        with self.store._connect() as db:
+            return [_unpack(r) for r in db.execute("SELECT id,payload FROM study_prompts ORDER BY updated DESC,id DESC")]
+
+    @staticmethod
+    def _new_prompt(db, key, mode, now, previous=None):
+        rows = Rotation._history(db).get(key, [])
+        if previous and not previous.result:
+            rows.append(previous)
+        a = replace(generate(key, key, mode, rows, now), screen="work")
+        cursor = db.execute("INSERT INTO study_prompts(skill,mode,payload,updated) VALUES(?,?,?,?)",
+                            (key, mode, json.dumps(asdict(a)), now.isoformat()))
+        return replace(a, id=cursor.lastrowid)
+
+    def focus(self, key, mode, now):
+        """One resumable prompt per named skill and tab. Browsing adds no evidence."""
+        if key not in INDEX or mode not in ("intuition", "calculations"):
+            raise ValueError("Invalid study topic or tab")
+        with self.store._connect(write=True) as db:
+            row = db.execute("SELECT id,payload FROM study_prompts WHERE skill=? AND mode=?", (key, mode)).fetchone()
+            return _unpack(row) if row else self._new_prompt(db, key, mode, now)
+
+    @staticmethod
+    def _verify_prompt(db, a):
+        row = db.execute("SELECT id,payload FROM study_prompts WHERE id=?", (a.id,)).fetchone()
+        if not row or _unpack(row) != a:
+            raise Stale
+
+    def fresh(self, a, now):
+        with self.store._connect(write=True) as db:
+            self._verify_prompt(db, a)
+            db.execute("DELETE FROM study_prompts WHERE id=?", (a.id,))
+            return self._new_prompt(db, a.key, a.mode, now, a)
+
+    def act(self, a, event, now):
+        """Keep guided work separate from the single unlabelled session checkpoint."""
+        with self.store._connect(write=True) as db:
+            self._verify_prompt(db, a)
+            read = db.execute("SELECT opened FROM skill_reading WHERE skill=?", (a.key,)).fetchone()
+            if a.screen == "work" and read and read[0] >= a.started:
+                a = replace(a, work_helped=True, last_read=read[0])
+            changed = replace(transition(a, event, now), version=a.version + 1)
+            if event in ("read", "hint", "compare", "correct"):
+                # This display can reveal the method in a parallel, unlabelled attempt.
+                db.execute("INSERT OR REPLACE INTO skill_reading VALUES (?,?)", (a.key, now.isoformat()))
+            payload = json.dumps(asdict(changed))
+            db.execute("UPDATE study_prompts SET payload=?,updated=? WHERE id=?", (payload, now.isoformat(), a.id))
+            if changed.result:
+                db.execute("INSERT INTO skill_rounds(payload, active) VALUES(?,0)", (payload,))
+            return changed
 
     @staticmethod
     def _schedule(db, history):
@@ -230,11 +300,25 @@ class Rotation:
     def due(self, now):
         return [key for due, key in self.schedule() if due <= now]
 
+    def revisit(self, now):
+        """Return spaced practice separately from the one-shot delayed checks."""
+        scheduled = {key for _, key in self.schedule()}
+        review = []
+        for key, rows in self.history().items():
+            last = rows[-1]
+            if key in scheduled or not last.ended or not evidence(rows).attempts:
+                continue
+            interval = DAY if evidence(rows).status == "Needs review" else 7 * DAY
+            due = datetime.fromisoformat(last.ended) + interval
+            if due <= now:
+                review.append((due, key))
+        return [key for _, key in sorted(review)]
+
     def read(self, key, now):
         with self.store._connect() as db:
             db.execute("INSERT OR REPLACE INTO skill_reading VALUES (?,?)", (key, now.isoformat()))
 
-    def begin(self, scope, now, mode="practice", redo=None):
+    def begin(self, scope, now, mode="practice", redo=None, *, named=False):
         with self.store._connect(write=True) as db:
             if (db.execute("SELECT 1 FROM skill_rounds WHERE active=1").fetchone()
                     or db.execute("SELECT 1 FROM attempts WHERE status='active'").fetchone()):
@@ -257,6 +341,7 @@ class Rotation:
                 else:
                     key = select(MEMBERS[scope], rows, now, Random(randbits(48)))
                 a = generate(scope, key, mode, rows.get(key, []), now)
+                a = replace(a, named=named)
             cursor = db.execute("INSERT INTO skill_rounds(payload, active) VALUES (?,1)",
                                 (json.dumps(asdict(a)),))
             return replace(a, id=cursor.lastrowid)

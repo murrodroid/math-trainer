@@ -10,10 +10,11 @@ from playwright.sync_api import expect
 def test_prediction_before_exploration(server, local_page, topic, parameter, count):
     page = local_page
     page.set_viewport_size({"width": 375, "height": 812})
-    page.goto(server + "/concepts")
+    page.goto(server)
     page.get_by_role("searchbox").fill(topic)
     # Some applications already appear in the directory that search replaces.
     page.locator(".search-results").get_by_role("button", name=topic, exact=True).click()
+    page.get_by_role("button", name="Guided scenario").click()
     page.get_by_role("button", name="I’m stuck").click()
     page.get_by_role("button", name="Compare", exact=True).click()
     page.get_by_role("button", name="Continue", exact=True).click()
@@ -36,6 +37,7 @@ def test_prediction_before_exploration(server, local_page, topic, parameter, cou
 def test_gradient_interaction(server, local_page):
     page = local_page
     page.goto(server + "/learn/backpropagation")
+    page.get_by_text("Check your understanding", exact=True).click()
     expect(page.get_by_role("slider")).to_have_count(0)
     page.locator("button.choice").nth(1).click()
     expect(page.locator(".readout")).to_contain_text("gradient is −2")

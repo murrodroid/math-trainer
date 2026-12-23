@@ -27,7 +27,7 @@ def close_lesson(page):
 def test_reference_does_not_replace_the_problem(server, local_page):
     page = local_page
     page.goto(server + "/reference/vectors")
-    button(page, "Practise").click()
+    button(page, "Mix question types").click()
     button(page, "I have a method").click()
     expect(page.locator("main a[href^='/reference']")).to_have_count(0)
     page.get_by_text("Optional scratchpad").click()
@@ -48,7 +48,7 @@ def test_reference_does_not_replace_the_problem(server, local_page):
     button(page, "Compare on paper").click()
     for _ in range(2):
         button(page, "Yes").click()
-    expect(page.get_by_text("Method · Independent Work · Needs review")).to_be_visible()
+    expect(page.get_by_text("Setup · Independent Work · Needs review")).to_be_visible()
 
 
 def test_mobile_quiz_and_lesson(server, local_page):
@@ -69,6 +69,7 @@ def test_mobile_quiz_and_lesson(server, local_page):
     expect(page.get_by_label("Your answer")).to_have_value("0.4")
     page.wait_for_load_state("networkidle")
     page.goto(server + "/learn/backpropagation")
+    page.get_by_text("Check your understanding", exact=True).click()
     open_lesson(page, "shared-gradients")
     close_lesson(page)
     expect(page.get_by_text("Check your understanding")).to_be_visible()
@@ -109,7 +110,7 @@ def test_reading_during_a_lab_preserves_the_prediction_and_controls(server, loca
 def test_application_offers_the_matching_lesson_and_reference_on_request(server, local_page):
     page = local_page
     page.goto(server + "/?topic=linear-maps")
-    button(page, "Paper trainer").click()
+    button(page, "Guided drill").click()
     expect(button(page, "Learn")).to_have_attribute("aria-expanded", "false")
     assert "/reference/matrix-calculus" not in page.content()
     panel = open_lesson(page, "matrix-calculus")

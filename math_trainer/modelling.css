@@ -1,0 +1,18 @@
+.model-case { max-width: 720px; overflow-wrap: anywhere }
+.model-case .case-givens { color: var(--prose); font-size: 19px; line-height: 1.6 }
+.model-case .display, .model-case h2 { text-wrap: balance }
+.model-case h2 { margin: 30px 0 10px; scroll-margin-top: 20px }
+.model-case .case-comparison { padding: 16px 18px; border-radius: 12px; background: var(--wash) }
+.model-case .case-draft { white-space: pre-wrap }
+.model-case .case-help { margin-top: -8px }
+.model-case math { display: inline-block; vertical-align: middle; overflow-y: hidden; padding-block: .16em }
+.model-case .q-field { width: 100%; margin-top: 12px }
+.model-case .number { margin-bottom: 6px }
+.model-case .number .q-field { margin-top: 0 }
+.model-case li { margin-block: 14px }
+.model-case .actions .q-btn { max-width: 100% }
+@media (max-width: 540px) {
+  .model-case .case-givens { font-size: 17px }
+  .model-case .actions .q-btn { padding-inline: 12px }
+  .model-case .number .q-btn { width: 100% }
+}

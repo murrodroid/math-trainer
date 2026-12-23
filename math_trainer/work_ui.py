@@ -126,13 +126,14 @@ def exercise(a, log, clock, start, chapters, viewed):
 
             ui.html("Practice complete", tag="h2")
             ui.label(chapters[a.key][0]).classes("rating")
-            ui.label(f"Method · {'Independent' if a.method else 'Assisted'}"
+            step, result = ("Setup", a.setup) if a.named else ("Method", a.method)
+            ui.label(f"{step} · {'Independent' if result else 'Assisted'}"
                      f"     Work · {'Independent' if a.work else 'Needs review'}")
             if a.repeat:
                 ui.label("This problem was seen before and adds no new evidence.").classes("note")
             state = evidence(log.history()[a.key])
             ui.label(f"{state.status} · {state.independent} different problem types solved independently").classes("note")
-            if not a.method:
+            if not result:
                 ui.label("Revisit why the method works, then try another problem.")
             elif not a.work:
                 ui.label("Keep your method. Try the calculation again on paper.")

@@ -1,4 +1,4 @@
-"""One directory, shared by study and practice. All skill links are bookmarkable."""
+"""Learn owns the full directory. Each skill opens a bookmarkable explanation."""
 
 from functools import partial
 from urllib.parse import urlencode
@@ -29,9 +29,8 @@ FIELD_ART = {
 ALSO = {"algebra": ("projection", "linear-flow"), "ml": ("regression", "backpropagation", "gradient-descent"),
         "signals": ("filter-fit", "online-update"), "probability": ("regression", "risk-decision"),
         "dynamics": ("invariance", "bellman")}
-MODES = {"/concepts": "concept", "/trainer": "paper"}
-TITLES = {"/": "Choose a topic", "/learn": "Learn", "/concepts": "Concepts", "/trainer": "Paper trainer"}
 ALIASES = {
+    "orthogonal-fit": "least squares normal equations residual",
     "qr": "Gram-Schmidt Gram Schmidt orthonormalisation",
     "elimination": "row reduction row echelon Gauss Jordan",
     "rank-nullity": "null space kernel dimension theorem",
@@ -56,26 +55,48 @@ def button(label, fn, style="unelevated"):
     return ui.button(label, on_click=fn).props("no-caps " + style)
 
 
-def directory(path, field, subject, query, chapters, units, log, start, launch):
+def matches(q, chapters, units):
+    hits = {}
+    for key, (area, branch) in INDEX.items():
+        title, subjects = FIELDS[area]
+        unit = units.get(key)
+        words = [title, subjects[branch][0], chapters[key][0], key.replace("-", " ")]
+        if unit:
+            words.append(unit.title)
+        words.extend((ALIASES.get(key, ""), "discrete maths" if area == "foundations" else ""))
+        if normalise(q) in normalise(" ".join(words)):
+            hits.setdefault((area, branch), []).append(key)
+    topics = [k for k, t in TOPICS.items() if normalise(q) in normalise(f"{t.title} {t.description}")]
+    return hits, topics
+
+
+def quiz_search(q, units):
+    if any(q in (u.title + " " + u.idea + " " + u.id.replace("-", " ")).casefold() for u in units.values()):
+        ui.link("Search the quiz library", "/quizzes?" + urlencode({"q": q}))
+
+
+def search_box(query, refresh):
+    search = ui.input(placeholder="Find a skill or application", value=query, on_change=refresh)
+    search.props('type=search outlined dense aria-label="Search topics"').classes("search")
+    with search.add_slot("prepend"):
+        hub.icon("search")
+    return search
+
+
+def directory(field, subject, query, chapters, units, log, start):
     field = field if field in FIELDS else "algebra"
-    mode = MODES.get(path, "practice")
     rows = log.history()
     with ui.element("div").classes("page-title"):
-        ui.label(TITLES[path]).props("role=heading aria-level=1").classes("display")
-        search = ui.input(placeholder="Find a skill or application", value=query, on_change=lambda: body.refresh())
-        search.props('type=search outlined dense aria-label="Search topics"').classes("search")
-        with search.add_slot("prepend"):
-            hub.icon("search")
-    if path == "/learn":
-        ui.label("Open a skill for its derivation, worked example and practice.").classes("intro")
-    elif path in MODES:
-        ui.label("Choose a skill to explain a decision or test a claim." if mode == "concept" else
-                 "Choose a skill for a calculation. Use paper or check your answer here.").classes("intro")
+        ui.label("Learn").props("role=heading aria-level=1").classes("display")
+        search = search_box(query, lambda: body.refresh())
+    with ui.row().classes("read-intro"):
+        ui.label("Explore a field or look up a result. Each lesson starts with the idea behind it.").classes("intro")
+        ui.link("Guided quizzes", "/quizzes")
 
     def activate(key):
         nonlocal field, subject
         field, subject = key, ""
-        ui.navigate.history.replace(f"{path}?field={key}")
+        ui.navigate.history.replace(f"/learn?field={key}")
         body.refresh()
         ui.run_javascript("document.querySelector('.field-name')?.focus({preventScroll:true})")
 
@@ -83,14 +104,10 @@ def directory(path, field, subject, query, chapters, units, log, start, launch):
         title = chapters[key][0]
         record = evidence(rows.get(key, []))
         with ui.element("div").classes("skill-line"):
-            if path in MODES:
-                button(title, partial(start, key, mode), "flat").classes("skill-name")
-            else:
-                ui.link(title, "/reference/" + key).classes("skill-name")
+            ui.link(title, "/reference/" + key).classes("skill-name")
             if record.attempts or key in rows:
                 ui.label(record.status).classes("note")
-            if path not in MODES:
-                button("Practise", partial(start, key), "flat").props(f'aria-label="Practise {title}"')
+            hub.icon("chevron_right")
 
     def applications(topics):
         if not topics:
@@ -98,35 +115,18 @@ def directory(path, field, subject, query, chapters, units, log, start, launch):
         ui.html("Guided applications", tag="h3")
         with ui.element("div").classes("applications"):
             for key in topics:
-                if path in MODES:
-                    fn = partial(launch, key, "bridge" if mode == "concept" else "drill")
-                else:
-                    url = f"/learn/{key}" if path == "/learn" else f"/?topic={key}"
-                    fn = partial(ui.navigate.to, url)
-                button(TOPICS[key].title, fn, "outline")
+                button(TOPICS[key].title, partial(ui.navigate.to, f"/learn/{key}"), "outline")
 
     @ui.refreshable
     def body():
         q = (search.value or "").strip().casefold()
         if q:
-            hits = {}
-            for key, (area, branch) in INDEX.items():
-                title, subjects = FIELDS[area]
-                unit = units.get(key)
-                words = [title, subjects[branch][0], chapters[key][0], key.replace("-", " ")]
-                if unit:
-                    words.append(unit.title)
-                words.extend((ALIASES.get(key, ""), "discrete maths" if area == "foundations" else ""))
-                if normalise(q) in normalise(" ".join(words)):
-                    hits.setdefault((area, branch), []).append(key)
-            topics = [k for k, t in TOPICS.items() if q in f"{t.title} {t.description}".casefold()]
+            hits, topics = matches(q, chapters, units)
             with ui.element("section").classes("search-results"):
                 button("Clear search", lambda: search.set_value(""), "flat")
                 if not hits and not topics:
                     ui.label("No matching topics").classes("rating").props("role=status")
-                if any(q in (u.title + " " + u.idea + " " + u.id.replace("-", " ")).casefold()
-                       for u in units.values()):
-                    ui.link("Search the quiz library", "/quizzes?" + urlencode({"q": q}))
+                quiz_search(q, units)
                 applications(topics)
                 for (area, branch), keys in hits.items():
                     title, subjects = FIELDS[area]
@@ -153,7 +153,6 @@ def directory(path, field, subject, query, chapters, units, log, start, launch):
                     with ui.element("div"):
                         ui.label(title).props("role=heading aria-level=2 tabindex=-1").classes("field-name")
                         ui.label(description).classes("description")
-                        button("Practise this field", partial(start, field, mode))
                     ui.html(diagram(illustration)).classes("field-art").props("aria-hidden=true")
                 for i, (branch, (name, keys)) in enumerate(subjects.items()):
                     with ui.element("details").classes("subject") as section:
@@ -163,14 +162,23 @@ def directory(path, field, subject, query, chapters, units, log, start, launch):
                             ui.label(name)
                             ui.label(str(len(keys))).classes("note")
                             hub.icon("expand_more")
-                        with ui.element("div").classes("subject-start"):
-                            button("Practise this subject", partial(start, branch, mode), "outline").props(
-                                f'aria-label="Practise {name}"')
                         for key in keys:
                             link(key)
+                        with ui.element("div").classes("subject-start"):
+                            button("Mixed practice for this subject", partial(start, branch), "flat").props(
+                                f'aria-label="Mixed practice for {name}"')
+                button("Mixed practice across " + title, partial(start, field), "flat").classes("field-practice")
                 primary = [k for k, v in APPLICATIONS.items() if INDEX[v][0] == field]
                 applications(list(dict.fromkeys(primary + list(ALSO.get(field, ())))))
     body()
+
+
+def practice_links(key, *, home=False):
+    with ui.row().classes("study-actions"):
+        if home:
+            ui.link("Open lesson", "/reference/" + key).classes("primary-link")
+        ui.link("Try intuition", "/intuition?skill=" + key).classes("secondary-link" if home else "primary-link")
+        ui.link("Solve a calculation", "/calculations?skill=" + key).classes("secondary-link")
 
 
 def reference(key, chapters, units, log, start, guidance):
@@ -180,44 +188,62 @@ def reference(key, chapters, units, log, start, guidance):
     name, intro, principle, reasoning, example, error, source = chapters[key]
     rows = log.history().get(key, [])
     with ui.element("article").classes("sheet lesson chapter"):
-        with ui.element("nav").classes("crumbs").props('aria-label="Study path"'):
-            ui.link(title, f"/learn?field={field}")
-            hub.icon("chevron_right")
-            ui.link(subject, f"/learn?field={field}&subject={branch}")
-        ui.label(name).classes("display").props("role=heading aria-level=1")
-        ui.html(render_math(intro)).classes("lead")
-        with ui.row().classes("actions"):
-            button("Practise", partial(start, key))
-            button("Concepts", partial(start, key, "concept"), "outline")
-            button("Paper trainer", partial(start, key, "paper"), "outline")
-            if key in units:
-                ui.link("Quiz", "/quizzes/" + key)
-        if rows:
-            status = evidence(rows)
-            with ui.element("details").classes("evidence"):
-                ui.html(f"Practice record · {status.status}", tag="summary")
-                ui.label(f"{status.independent} different problem types solved independently. "
-                         f"Method {status.method}/{status.attempts} · Work {status.work}/{status.attempts}.")
-                ui.label("Method and reasoning are self-assessed. A wrong number caps Work. "
-                         "Exact repeats and redos are excluded. Strong requires three types and a delayed check.").classes("note")
+        fit = key == "orthogonal-fit"
+        with ui.element("div").classes("illustrated-opening" if fit else "chapter-opening"):
+            with ui.element("div"):
+                with ui.element("nav").classes("crumbs").props('aria-label="Study path"'):
+                    ui.link(title, f"/learn?field={field}")
+                    hub.icon("chevron_right")
+                    ui.link(subject, f"/learn?field={field}&subject={branch}")
+                ui.label(name).classes("display").props("role=heading aria-level=1")
+                if fit:
+                    ui.label("Two readings are 2 and 4. Your model must predict the same value for both. "
+                             "How close can it get?").classes("lead")
+                    ui.label("Imagine the readings as one point in a plane. Every prediction the model can make "
+                             "lies on the diagonal. The shortest route to that line meets it at a right angle.")
+                    ui.label("Move the prediction along the line. Watch the orange error segment.")
+                else:
+                    ui.html(render_math(intro)).classes("lead")
+                with ui.row().classes("chapter-jumps"):
+                    ui.link("Jump to the rule", "#rule")
+                    ui.link("Derivation", "#why")
+                    ui.link("Worked example", "#example")
+            if fit:
+                ui.element("fit-illustration")
         before = PREPARE.get(key, ())
         if before:
             with ui.element("div").classes("links"):
                 ui.label("Prerequisites").classes("note")
                 for prereq in before:
                     ui.link(chapters[prereq][0], f"/reference/{prereq}")
-        for label, text in (("The rule", principle), ("Why it works", reasoning), ("Worked example", example)):
-            ui.html(label, tag="h2")
+        for anchor, label, text in (("rule", "The rule", principle), ("why", "Why it works", reasoning),
+                                    ("example", "Worked example", example)):
+            ui.html(label, tag="h2").props(f"id={anchor} tabindex=-1")
+            if fit and anchor == "example":
+                ui.html(render_math("For the two readings, the residual $(2-t,4-t)$ is perpendicular to "
+                                    "$(1,1)$ when $(2-t)+(4-t)=0$. This gives $t=3$ and squared error $2$. "
+                                    "Now try a model with a different direction.")).classes("fit-example")
             ui.html(render_math(text))
         if key in algebra_labs.LABS:
             algebra_labs.render(key, chapters, guidance)
         ui.html("Watch for", tag="h2")
         ui.html(render_math(error))
         ui.label(source).classes("source note")
-        ui.html("Put it to work", tag="h2")
-        with ui.row().classes("actions"):
-            button("Practise this skill", partial(start, key))
-            button("Challenge me", partial(start, key, "challenge"), "outline")
+        ui.html("Test your understanding", tag="h2")
+        practice_links(key)
+        with ui.row().classes("actions extra-practice"):
+            button("Mix question types", partial(start, key), "flat")
+            button("Challenge me", partial(start, key, "challenge"), "flat")
+            if key in units:
+                ui.link("Guided quiz", "/quizzes/" + key)
+        if rows:
+            status = evidence(rows)
+            with ui.element("details").classes("evidence"):
+                ui.html(f"Practice record · {status.status}", tag="summary")
+                ui.label(f"{status.independent} different problem types solved independently. "
+                         f"Method {status.method}/{status.method_attempts} · Work {status.work}/{status.attempts}.")
+                ui.label("Method and reasoning are self-assessed. A wrong number caps Work. "
+                         "Exact repeats and redos are excluded. Strong requires three types and a delayed check.").classes("note")
         for topic, skill in APPLICATIONS.items():
             if skill == key:
                 ui.link("Apply it · " + TOPICS[topic].title, f"/?topic={topic}").classes("next-link")
@@ -247,4 +273,4 @@ def skill_summary(log, chapters):
             for key, series in sorted(rows.items(), key=lambda pair: -pair[1][-1].id):
                 stats = evidence(series)
                 ui.link(chapters[key][0], "/reference/" + key)
-                ui.label(f"{stats.status} · Method {stats.method}/{stats.attempts} · Work {stats.work}/{stats.attempts}").classes("note")
+                ui.label(f"{stats.status} · Method {stats.method}/{stats.method_attempts} · Work {stats.work}/{stats.attempts}").classes("note")

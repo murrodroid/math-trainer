@@ -23,7 +23,7 @@ def library(groups, progress, query=""):
         search.props('type=search outlined dense clearable aria-label="Find a skill"').classes("search")
         with search.add_slot("prepend"):
             ui.icon("search")
-    ui.label("Each quiz has three questions. Try them from memory or open the worked example first.").classes("intro")
+    ui.label("Each guided quiz mixes two choices with one calculation. You can compare on paper throughout.").classes("intro")
     if progress:
         ui.label(f"{sum(s.completed for s in progress.values())} of {len(index)} quizzes complete").classes("note")
     filters = ui.toggle({"all": "All skills", **GROUPS}, value="all", on_change=lambda: listing.refresh())
@@ -203,6 +203,7 @@ def quiz(unit: Unit, following: Unit | None, store, topic, units, launch, bank, 
 
             with ui.element("section").classes("check"):
                 ui.label(f"Question {index + 1} of {len(unit.questions)}").classes("note")
+                ui.label("Guided choice" if q.choices else "Calculation").classes("check-kind")
                 ui.html(render_math(q.ask)).classes("prompt").props("aria-live=polite")
                 if state.previous and not index:
                     ui.label(f"Previous run · {state.previous.count('first')} first-try successes · "

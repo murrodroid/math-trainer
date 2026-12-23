@@ -40,15 +40,16 @@ def test_phone_topic_navigation(server, local_page):
     page = local_page
     page.set_viewport_size({"width": 375, "height": 812})
     page.goto(server)
-    page.get_by_role("combobox").click()
+    page.get_by_text("Browse topics by field").click()
+    page.get_by_role("combobox").first.click()
     page.get_by_role("option", name="Probability and statistics", exact=True).click()
-    expect(page.get_by_role("heading", name="Probability and statistics")).to_be_focused()
-    page.get_by_role("button", name="Weighted regression", exact=True).click()
+    expect(page.get_by_text("Probability and statistics", exact=True)).to_be_visible()
+    page.get_by_role("link", name="Weighted regression", exact=True).click()
     expect(page.get_by_role("heading", name="Weighted regression")).to_be_visible()
     expect(page.get_by_role("button", name="Quiz", exact=True)).to_be_in_viewport()
     page.reload()
     expect(page.get_by_role("heading", name="Weighted regression")).to_be_visible()
-    page.get_by_role("button", name="Concepts", exact=True).click()
+    page.get_by_role("button", name="Guided scenario", exact=True).click()
     page.get_by_role("button", name="End session").click()
     expect(page.get_by_role("heading", name="Weighted regression")).to_be_visible()
 
@@ -76,6 +77,7 @@ def test_topic_progress_needs_a_selection(server, local_page):
     page = local_page
     title = TOPICS["backpropagation"].title
     page.goto(server + "/learn/backpropagation")
+    page.get_by_text("Check your understanding", exact=True).click()
     page.locator("button.choice").nth(1).click()
     expect(page.get_by_role("status")).to_contain_text("Correct.")
     page.get_by_role("link", name="Related quiz").click()
@@ -204,7 +206,7 @@ def test_new_cost_family_and_context(server, local_page):
 def test_clean_guided_followup_and_resume(server, local_page):
     page = local_page
     page.goto(server + "/?topic=counting")
-    page.get_by_role("button", name="Paper trainer", exact=True).click()
+    page.get_by_role("button", name="Guided drill", exact=True).click()
     for _ in range(2):
         page.get_by_role("button", name="I have an answer").click()
         page.get_by_role("button", name="Compare", exact=True).click()

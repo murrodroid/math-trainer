@@ -18,12 +18,9 @@ def render_attempt(view: dict, dispatch: Callable[[Event], None], mini_tab: Call
     screen = view["screen"]
     memory = app.storage.client
     with ui.element("div").classes("sheet"):
-        with ui.row().classes("masthead"):
-            with ui.row().classes("brand"):
-                ui.icon("functions").props("aria-hidden=true")
-                ui.label("Math Trainer")
-            ui.element("theme-switch")
-            if screen != "finished":
+        if screen != "finished":
+            with ui.row().classes("masthead"):
+                ui.label("Working mode").classes("note")
                 mode = ui.toggle(["On paper", "Type here"], value=memory.get("mode", "On paper"),
                                  on_change=lambda e: memory.update(mode=e.value))
                 mode.props("no-caps unelevated")

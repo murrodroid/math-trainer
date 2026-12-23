@@ -1,0 +1,116 @@
+/* One quiet masthead. The working area changes with the task. */
+.topbar { justify-content: space-between }
+.topbar-tools { margin-left: 0; min-width: 178px; justify-content: flex-end }
+.topbar nav { gap: clamp(20px, 2.8vw, 42px) }
+.topbar nav a { min-height: 44px }
+.home-layout { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(292px, 1fr);
+  gap: clamp(32px, 6vw, 88px); align-items: start; margin-top: clamp(28px, 5vw, 60px) }
+.home-layout .display { margin: 0 0 24px }
+.home-main, .home-side { min-width: 0; overflow-wrap: anywhere }
+.home-main .search { width: 100%; font-size: 17px }
+.home-main .search .q-field__control { height: 52px; padding: 6px 16px }
+.home-side { padding: clamp(22px, 3vw, 36px); border-radius: 16px; background: var(--wash);
+  font-size: 16px; line-height: 1.55; color: var(--prose) }
+.home-side h2 { color: var(--ink); margin: 0 0 12px; font: 28px/1.2 var(--display); letter-spacing: -.02em }
+.home-side .q-separator { background: var(--rail); margin: 26px 0; opacity: .48 }
+.home-side .q-btn { margin: 12px 0 8px; padding: 9px 16px; border-radius: 9px; font: 600 15px system-ui }
+.home-side .note { margin-block: 4px }
+.home-side a { font-weight: 580 }
+.home-side .home-more { display: block; margin-top: 16px }
+.home-side .secondary-link { margin-top: 18px }
+.resume-prompt { margin: 12px 0 }
+.spotlight { margin: 36px 0 28px }
+.spotlight .topic-title { font-size: clamp(30px, 3vw, 38px); margin: 12px 0; text-wrap: balance }
+.topic-intro { max-width: 62ch; font-size: 18px; color: var(--prose); line-height: 1.55 }
+.topic-intro math { display: inline-block; vertical-align: middle; overflow-y: hidden }
+.study-actions { align-items: center; gap: 10px; margin-top: 24px }
+a.primary-link, a.secondary-link {
+  display: inline-flex; justify-content: center; align-items: center;
+  font: 600 15px/1.4 system-ui, sans-serif; text-decoration: none; padding: 12px 18px;
+  min-height: 46px; border-radius: 9px; border: 1px solid var(--pine)
+}
+a.primary-link { background: var(--pine); color: var(--on-pine) }
+a.secondary-link { color: var(--pine) }
+a.primary-link:hover { background: var(--strong) }
+a.secondary-link:hover { background: var(--hover); border-color: var(--strong); color: var(--strong) }
+.browse-picker { border-block: 1px solid var(--edge) }
+.browse-picker > summary { margin: 0; padding: 17px 0; font-size: 16px }
+.scope-pickers { display: grid; gap: 14px; padding-top: 6px; max-width: 100% }
+.scope-pickers .q-field { width: 100% }
+.browse-list { display: grid; justify-items: start; padding: 12px 0 20px; font-size: 16px }
+.browse-list .note { margin-top: 16px }
+.browse-list a { padding-block: 7px }
+.home-options { margin: 20px 0; gap: 10px 24px; font-size: 15px }
+.home-main .search-tools { margin-bottom: 20px; align-items: center }
+.home-main .search-tools .q-btn { padding-left: 0 }
+.home-main .match { display: flex; padding-left: 0; font-size: 16px; text-align: left; min-height: 44px }
+.home-main .search-results > .rating { margin: 24px 0 4px }
+.read-intro { align-items: baseline; justify-content: space-between; gap: 8px 18px }
+.read-intro a { font-size: 15px }
+.skill-line .q-icon { color: var(--pine); font-size: 18px }
+.chapter-jumps { margin: 22px 0; align-items: baseline; gap: 10px 22px; font-size: 15px }
+.chapter h2 { scroll-margin-top: 24px }
+.chapter .extra-practice { margin: 12px 0 26px; gap: 8px }
+.chapter .extra-practice .q-btn { padding-inline: 8px }
+.optional-check { padding: 0 20px 18px; margin-top: 28px }
+.optional-check:not([open]) { padding-bottom: 0 }
+.optional-check > summary { margin: 0; padding-block: 18px; font-size: 17px }
+.check-kind { font-size: 15px; color: var(--pine); font-weight: 600; margin-bottom: 10px }
+.task-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 0 8px }
+.task-bar .topic-picker { flex: 0 1 340px; min-width: 0 }
+.focused-task .task-text { margin: 28px 0 18px; padding: 25px 0; line-height: 1.48;
+  font-size: clamp(23px, 2.25vw, 30px); border-block: 1px solid var(--edge); text-wrap: pretty }
+.focused-task .learn-dock { margin: 0 0 6px }
+.focused-task .support-note { color: var(--muted); font-size: 14px; margin-bottom: 22px }
+.focused-task summary { padding: 10px 0 }
+.focused-task .number { margin-top: 6px }
+.focused-task .number .q-field { margin: 0 }
+.reason-prompt { margin-top: 18px; font-size: 16px; color: var(--prose) }
+.task-footer { border-top: 1px solid var(--edge); align-items: baseline; gap: 10px 22px;
+  font-size: 15px; padding: 20px 0 8px; margin-top: 32px }
+.task-footer .q-btn--flat { padding-inline: 0 }
+.masthead { padding-block: 14px }
+@media (max-width: 950px) {
+  .topbar-tools { min-width: 0 }
+  .topbar nav { margin: auto; max-width: none; justify-content: space-evenly; gap: 6px }
+}
+@media (max-width: 780px) {
+  .home-layout { grid-template-columns: minmax(0, 1fr); gap: 14px }
+  .home-main .search { display: flex }
+  .task-bar { display: block; margin-bottom: 16px }
+  .task-bar .topic-picker { margin: 0 }
+  .spotlight { margin: 24px 0 }
+  .home-layout .display { margin-bottom: 16px }
+}
+@media (max-width: 540px) {
+  .topbar nav { justify-content: space-between; font-size: clamp(13px, 3.9vw, 15px) }
+  .study-actions { gap: 8px }
+  .study-actions a { flex: 1 1 auto; padding: 10px 12px }
+  .focused-task .task-text { margin-top: 18px; padding-block: 18px }
+  .task-footer { margin-top: 24px; padding-top: 12px; gap: 6px 16px }
+  .task-footer a { padding-block: 8px }
+  .task-footer .q-btn { width: 100% }
+  .crumbs { gap: 4px 8px }
+}
+.illustrated-opening { display: grid; align-items: center; grid-template-columns: minmax(0,1.05fr) minmax(0,1fr);
+  gap: clamp(24px, 5vw, 72px); margin-block: 48px; }
+.illustrated-opening > div > .lead ~ div { margin-top: 20px }
+.illustrated-opening .display { font-size: clamp(36px, 4.4vw, 52px) }
+.fit-figure { margin: 0; padding: 18px 26px 22px; border-radius: 16px; background: var(--wash); color: var(--prose) }
+.fit-figure svg { max-height: 270px; margin: auto; display: block; width: 100%; font-size: 15px }
+fit-illustration { display: block }
+.fit-figure input { display: block; width: 100%; margin: 3px 0 6px; min-height: 34px; accent-color: var(--pine); cursor: pointer }
+.fit-values { display: flex; flex-wrap: wrap; margin-top: 8px; align-items: baseline; justify-content: space-between; gap: 4px; font-size: 15px; font-variant-numeric: tabular-nums }
+.fit-values > :first-child { font-weight: 650 }
+.fit-figure .note { min-height: 3em; line-height: 1.5; color: var(--prose) }
+.fit-example { margin-bottom: 20px }
+@media (min-width: 880px) {
+  .chapter:has(.illustrated-opening):not(:has(.learn-panel)) { max-width: 1090px }
+  .chapter:has(.illustrated-opening):not(:has(.learn-panel)) > :not(.illustrated-opening) {
+    max-width: 720px; margin-inline: auto }
+}
+@media (max-width: 879px) {
+  .illustrated-opening { display: block; margin-block: 26px }
+  .fit-figure { padding: 14px 18px }
+}
+.chapter:has(.learn-panel) .illustrated-opening { display: block }

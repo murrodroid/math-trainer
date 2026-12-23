@@ -11,11 +11,11 @@ from .lab_view import LESSON_LABS, render_lab
 from .lessons import LESSONS
 from .maths import render_math
 from .paths import PATHS, step_url
-from .review import choose, home_action, next_due, scheduled_advice, summary
+from .review import choose, next_due, scheduled_advice, summary
 from .store import Session
 from .topics import RELATED, TOPICS
 
-NAV = {"/": "Home", "/concepts": "Concepts", "/trainer": "Paper trainer", "/learn": "Learn", "/quizzes": "Quizzes"}
+NAV = {"/": "Home", "/learn": "Learn", "/intuition": "Intuition", "/calculations": "Calculations"}
 AREAS = {"machine-learning": "Machine learning", "mlsp": "Signal processing",
          "dynamical-systems": "Dynamical systems"}
 WARNING = ("Saving and resuming keeps your attempt. Abandoning it or opening related help "
@@ -30,22 +30,26 @@ def return_url(session):
     return f"/?topic={session.attempt.item_id.split('.')[0]}" if session.quick else "/"
 
 
-def header(path, topic=None):
-    home = f"/?topic={topic}" if topic in TOPICS else "/"
+def header(path, topic=None, *, skill=None, learn_index=False):
+    if skill not in INDEX:
+        skill = lesson_reference(topic) if topic in TOPICS else None
+    home = f"/?topic={topic}" if topic in TOPICS else f"/?skill={skill}" if skill else "/"
+    targets = {"/": "/" if path == "/" else home}
+    if skill:
+        targets.update({route: f"{route}?skill={skill}" for route in ("/intuition", "/calculations")})
+        if path != "/learn" and not learn_index:
+            targets["/learn"] = "/learn/" + topic if topic in TOPICS else "/reference/" + skill
     with ui.element("header").classes("topbar"):
-        with ui.link(target=home).classes("brand"):
+        with ui.link(target="/").classes("brand"):
             icon("functions")
             ui.label("Math Trainer")
         with ui.element("nav").props('aria-label="Main"'):
             for url, label in NAV.items():
-                link = ui.link(label, home if url == "/" else url)
+                link = ui.link(label, targets.get(url, url))
                 if path == url:
                     link.props('aria-current="page"')
         with ui.element("div").classes("topbar-tools"):
             ui.element("theme-switch")
-            with ui.link(target="/session").classes("session-link"):
-                icon("shuffle")
-                ui.label("Mixed session")
 
 
 def resume(session, end):
@@ -60,33 +64,6 @@ def resume(session, end):
                 ui.label(WARNING).classes("note warning")
         return True
     return False
-
-
-def home_notice(bank, history, session, quizzes, units, now, end):
-    action, key = home_action(bank, history, session, quizzes, now)
-    if action == "resume":
-        resume(session, end)
-        return
-    with ui.row().classes("home-line"):
-        if action == "continue":
-            ui.label(f"Mixed session · {session.remaining} minutes left")
-            ui.link("Continue session", "/practice")
-        elif action == "quiz":
-            ui.label(units[key].title)
-            ui.link("Resume quiz", step_url(key, quizzes[key].topic))
-        elif action in ("repair", "due"):
-            ui.label("A short follow-up is ready." if action == "repair" else "A review is due.")
-            ui.link("Open mixed session", "/session")
-        else:
-            due = next_due(bank, history, None, now)
-            if due:
-                ui.label(f"Next review · {due.astimezone():%a %d %b, %H:%M %Z}")
-            elif action == "new":
-                ui.label("Choose the method in a mixed session.")
-            else:
-                ui.label("Nothing due. Choose a topic to practise at your own pace.")
-        if action != "continue" and session and not session.quick:
-            ui.link("Return to session summary", "/practice")
 
 
 def _action(title, description, glyph, time, callback):
@@ -112,13 +89,18 @@ def _detail(key, launch, units, progress, checks):
                 learning = "Check passed · Review the example" if checks[key] else "Try the check again"
             _action("Learn", learning, "auto_stories", "4 min",
                     lambda: ui.navigate.to(f"/learn/{key}"))
-            _action("Concepts", topic.concept, "lightbulb", "3 min", partial(launch, key, "bridge"))
-            _action("Paper trainer", topic.drill, "edit", "2 min", partial(launch, key, "drill"))
+            reference = lesson_reference(key)
+            _action("Intuition", "Explain the underlying idea in words", "lightbulb", "1 min",
+                    partial(ui.navigate.to, "/intuition?skill=" + reference))
+            _action("Calculations", "Solve a problem on paper", "edit", "3 min",
+                    partial(ui.navigate.to, "/calculations?skill=" + reference))
             unit = units[RELATED[key]]
             state = progress.get(unit.id)
             status = "Results · " if state and state.screen == "summary" else "Resume · " if state and state.in_progress else ""
             _action("Quiz", status + unit.title, "quiz", "3 min",
                     lambda: ui.navigate.to(step_url(unit.id, key)))
+            _action("Guided scenario", topic.concept, "explore", "3 min", partial(launch, key, "bridge"))
+            _action("Guided drill", topic.drill, "edit", "2 min", partial(launch, key, "drill"))
             with ui.element("details").classes("prepare"):
                 ui.html("Prerequisites", tag="summary")
                 path_links(key, units)
@@ -145,10 +127,9 @@ def application(topic, current, units, launch, pending=False):
 
 
 def topic_detail(key, launch, units, progress, checks, start):
-    skill = APPLICATIONS[key]
-    field, branch = INDEX[skill]
+    skill = lesson_reference(key)
     with ui.element("section").classes("sheet focused"):
-        ui.link("Choose a topic", f"/?field={field}&subject={branch}")
+        ui.link("Choose a topic", "/")
         _detail(key, launch, units, progress, checks)
         with ui.row().classes("actions"):
             ui.button("Practise another", on_click=partial(start, skill)).props("outline no-caps")
@@ -211,7 +192,7 @@ def follow_up(session, bank, history, now, another, launch, start):
                 target = "drill" if role == "bridge" else "bridge"
             ui.label("Work through the calculation on paper." if target == "drill" else
                      "Test what your answer means when the assumptions change.")
-            label = "Paper trainer" if target == "drill" else "Concepts"
+            label = "Guided drill" if target == "drill" else "Guided scenario"
             action = partial(launch, family, target)
         with ui.row().classes("actions"):
             ui.button(label, on_click=action).props("unelevated no-caps")
@@ -242,8 +223,8 @@ def lesson(key, launch, store, units, target, viewed, rotation, chapters, read_r
         with ui.element("ol"):
             for step in note.example:
                 ui.html(render_math(step), tag="li")
-        with ui.element("section").classes("check"):
-            ui.html("Check your understanding", tag="h2")
+        with ui.element("details").classes("check optional-check"):
+            ui.html("Check your understanding", tag="summary")
             ui.html(render_math(note.question))
             learn_panel.render(reference, chapters, read_reference, family=key, in_lesson=True)
 
@@ -278,14 +259,18 @@ def lesson(key, launch, store, units, target, viewed, rotation, chapters, read_r
         if target:
             application(target, key, units, launch, pending)
         ui.html("Practise this topic", tag="h2")
+        _action("Try intuition", "Explain the underlying idea in words", "lightbulb", "1 min",
+                partial(ui.navigate.to, "/intuition?skill=" + reference))
+        _action("Solve a calculation", "Work on paper or check your answer here", "edit", "3 min",
+                partial(ui.navigate.to, "/calculations?skill=" + reference))
         if active:
             ui.label("Finish your saved problem before starting another.").classes("note")
             return
         if pending:
             ui.link("Resume your exercise", "/practice")
             return
-        _action("Concepts", TOPICS[key].concept, "lightbulb", "3 min", partial(launch, key, "bridge"))
-        _action("Paper trainer", TOPICS[key].drill, "edit", "2 min", partial(launch, key, "drill"))
+        _action("Guided drill", TOPICS[key].drill, "edit", "2 min", partial(launch, key, "drill"))
+        _action("Guided scenario", TOPICS[key].concept, "explore", "3 min", partial(launch, key, "bridge"))
         with ui.row().classes("actions other-lessons"):
             ui.link("Related quiz", step_url(RELATED[key], key)).props("aria-describedby=related-title")
             ui.label(units[RELATED[key]].title).classes("note").props("id=related-title")

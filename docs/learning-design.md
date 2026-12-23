@@ -6,13 +6,17 @@ A good outcome is being able to explain, days later, why an unfamiliar problem c
 
 ## The first minute
 
-Choose a field on **Home**, open a subject and pick a skill. Start practice at any of the three levels. **Learn** starts with intuition, followed by a rule, an explanation of why it works, an example and a potential mistake. **Concepts** asks for reasoning, **Paper trainer** emphasises calculation and **Quizzes** offers shorter, guided checks. Paper and an optional scratchpad both work.
+Search or choose a topic on **Home**, then pick an activity. **Learn** has the full library and opens with intuition, followed by a rule, an explanation of why it works, an example and a potential mistake. Follow the links at the end to practise. **Intuition** opens a short verbal question. **Calculations** starts with a problem to solve. Both tabs have a searchable topic selector, paper support and an optional scratchpad.
+
+Each named skill keeps its own question in each practice tab. An explanation is self-assessed against a reason. A calculation has separate setup and execution ratings. The checker verifies a number, while the learner assesses reasoning and alternative valid solutions. Asking for help or missing a number limits the relevant credit. A named question can provide evidence of unaided work on that topic. Only an unlabelled attempt contributes to the independent method count. Exact repeats add no evidence.
+
+Home offers a [modelling decision](../math_trainer/modelling_cases.py), also available from Intuition. Choose a method and justify the first step, then compare or opt into a calculation with the same givens. Feedback or reading help marks a later continuation as guided. These six rotating cases have their own checkpoint and remain outside the delayed checks.
 
 ## Skill practice
 
 Practise a skill to switch between calculating, explaining, solving a changed problem and testing an argument. Prioritise the least recently seen problem type in the selected mode. Try fresh data before showing an exact repeat. **Practise another** stays in the same scope. **Same skill** narrows a mix. **Challenge me** selects an argument or contrast. **Redo this problem** reuses the saved data. Redos and recognisable exact repeats are identified and excluded from evidence.
 
-State the goal, choose a method and justify a first step before revealing help. Record **Method** and **Work** separately. Passing the first decision caps Method. A later hint or an incorrect first number caps Work. Opening the related reference or quiz during either step counts as help on that step. Solving on paper is always valid. Compare with the solution and accept a justified alternative. The software checks numbers, and the learner assesses reasoning.
+In mixed practice, state the goal, choose a method and justify a first step before revealing help. Record **Method** and **Work** separately. For a known skill, the first rating covers **Setup**. Passing the first decision caps its result. A later hint or an incorrect first number caps Work. Opening a related reference, quiz or worked comparison during either step counts as help on that step. Solving on paper is always valid. Compare with the solution and accept a justified alternative.
 
 A skill begins **Unexplored**. Starting it makes it **Introduced**. Two different forms solved independently give **Developing**. A latest assisted result gives **Needs review**. Revisit these skills after a day and others after a week, then prefer untouched skills and rotate the least recently practised. The [reference](skill-index.md) offers preparation links without enforcing an order.
 
@@ -22,7 +26,7 @@ After three different ordinary forms solved independently, wait three days after
 
 Choose **Mixed session** for unlabelled challenges. It offers **Start 10 minutes**, alternatives of 5 and 20 minutes, and an optional area filter. The default mixes all three [application areas](curriculum.md). Show one situation immediately after starting. No mandatory lecture, sign-in or topic selection.
 
-The Home reminder prioritises unfinished exercises, a mixed session with another available item, an unfinished quiz, a pending repair and a due review, in that order. Viewing a quiz title alone creates no checkpoint. Revealing options, opening help or acting on a question does. Mixed sessions offer unlabelled challenges even when a learner has never opened a topic. For guided work, use the [prerequisite routes](../math_trainer/paths.py) or skip straight to an application.
+Home shows the saved session and a review queue. Keep unseen ordinary cases out of the due counts. Hide automatic topic suggestions before a due or unfinished challenge. Unfinished named practice, modelling and quizzes have separate resume links. Viewing a quiz title alone creates no checkpoint. Revealing options, opening help or acting on a question does. Mixed sessions offer unlabelled challenges even when a learner has never opened a topic. For guided work, use the [prerequisite routes](../math_trainer/paths.py) or skip straight to an application.
 
 On-demand practice opens a single drill or bridge even when no review is due. Some bridges include an experiment such as a phase portrait. Keep cases, contrasts and transfers in the scheduled path.
 

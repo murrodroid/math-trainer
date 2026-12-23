@@ -1,6 +1,10 @@
 # Playable curriculum
 
-[Home](http://127.0.0.1:8080/) groups 144 skills into 34 subjects in nine fields. The [reference index](skill-index.md) lists every skill, including discrete maths prerequisites. Each has four rotating forms of practice and one reserved application. Five interactive experiments cover span, projection, stretching, eigenvectors and quadratic forms across 20 linear algebra skills.
+[Learn](http://127.0.0.1:8080/learn) groups 144 skills into 34 subjects in nine fields. The [reference index](skill-index.md) lists every skill, including discrete maths prerequisites. Each has four rotating forms of practice and one reserved application. Five interactive experiments cover span, projection, stretching, eigenvectors and quadratic forms across 20 linear algebra skills. The least-squares lesson also lets you move a fitted point and track squared error.
+
+[Intuition](http://127.0.0.1:8080/intuition) and [Calculations](http://127.0.0.1:8080/calculations) each have two forms per skill. The verbal bank includes 129 contrast pairs for 102 skills alongside the seeded prompts. Some skills have four distinct verbal prompts. Exact repeats rotate and add no new evidence.
+
+Six [modelling decisions](http://127.0.0.1:8080/modelling) cover combining noisy measurements, evaluating a classifier across sites, a feedback controller, downsampling, counting paths and allocating a constrained resource. Each can expand into a calculation with an interpretation.
 
 The following 16 guided application topics add a separate route through the material. Each has a lesson, a check with feedback, a concept scenario and a paper drill. The bank has **53 staged exercises**. Seven families fill all 35 scheduled slots, including the 14 drills and bridges you can repeat on demand. Nine more topics contribute 18 guided exercises.
 
@@ -30,7 +34,7 @@ Use one primary mode from `model`, `derive`, `calculate`, `prove` and `explore`.
 | `contrast` | 5 min | Change one decisive condition so a previous move needs revisiting | All four |
 | `transfer` | 5 min | Recognise the same decision in an unfamiliar setting without prompts naming the method | All four |
 
-The [review rules](learning-design.md#review-and-session-selection) reserve the last two challenges for later sessions. Drills and bridges may name methods and are also available through Paper trainer and Concepts. For a bridge, the work can be an argument about why a method fits. Keep the answer to the later transfer hidden.
+The [review rules](learning-design.md#review-and-session-selection) reserve the last two challenges for later sessions. Drills and bridges may name methods and are also available as guided drills and scenarios from application topics. For a bridge, the work can be an argument about why a method fits. Keep the answer to the later transfer hidden.
 
 ## The 35 scheduled slots
 
@@ -64,7 +68,7 @@ A useful optional connection after comparison is to put the same symmetric posit
 
 These pairs are available from Home without scheduling a case or consuming an unseen transfer. Links in this document use the default local port.
 
-| Topic and lesson | Concepts | Paper trainer |
+| Topic and lesson | Guided scenario | Guided drill |
 | --- | --- | --- |
 | [Backpropagation](http://127.0.0.1:8080/learn/backpropagation) | Combine signals from two outputs | Differentiate through a shared hidden unit |
 | [Gradient descent](http://127.0.0.1:8080/learn/gradient-descent) | Switch from mean loss to summed loss | Update a weight and recompute the loss |

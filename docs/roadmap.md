@@ -4,7 +4,7 @@ The [initial plan](superpowers/plans/2026-12-18-initial-app.md) covers a single 
 
 The [skill practice plan](superpowers/plans/2026-12-22-skill-practice.md) adds a navigable reference, problems that vary their demands and separate evidence for choosing and executing a method. In the pilot, compare repeated practice on a single skill with mixed practice across its subject. Check which assumptions learners can identify when the wording and data change. A skill has one reserved application. Revisit the size of that reserve when learners have used it.
 
-[Learn while solving](superpowers/plans/2026-12-23-learn-panel.md) lets the learner consult teaching material during an attempt. The [section map](section-map.md) proposes four distinct starting points for a usability pilot. The current navigation remains in place.
+[Learn while solving](superpowers/plans/2026-12-23-learn-panel.md) lets the learner consult teaching material during an attempt. The [four study tabs](superpowers/plans/2026-12-23-study-tabs.md) implement the [section map](section-map.md). The usability pilot and measurement of learning outcomes are still open.
 
 ## First decision after the pilot
 

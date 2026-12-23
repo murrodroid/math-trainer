@@ -1,6 +1,6 @@
-# Proposed section map
+# The four study tabs
 
-This is a proposal for a usability pilot. Today, Home, Learn, Concepts and Paper trainer share the same directory. The choice of tab changes what clicking a skill does. A learner looking up an idea in Concepts can start an exercise by accident. The [in-question Learn panel](learning-design.md#reading-while-solving) is already implemented.
+The [implementation plan](superpowers/plans/2026-12-23-study-tabs.md) separates choosing a topic from looking up a result, explaining a concept and carrying out a calculation. A learner can use the [in-question Learn panel](learning-design.md#reading-while-solving) without leaving the problem.
 
 ## What each section promises
 
@@ -11,7 +11,7 @@ This is a proposal for a usability pilot. Today, Home, Learn, Concepts and Paper
 | Intuition | One short question with a visible topic selector | Predict an effect, explain a constraint, give a counterexample or choose a method. Think on paper or type before revealing choices or reasoning. No calculation is required. | Compare the reason with explicit criteria. Vary an assumption or switch deliberately to a calculation. |
 | Calculations | Givens, a precise target and space to work | Set up the mathematics, derive or compute the answer and check it. Support paper, optional working and deterministic numerical checks where appropriate. No preliminary quiz is required. | Compare steps with a worked solution. Separate setup mistakes from arithmetic, then offer a changed problem. |
 
-Keep the selected topic when changing activities. Label every activity explicitly. A skill title in the library always opens its explanation. Retain the old quiz questions as guided checks, classified by the thinking each one requires. A choice of paper or keyboard belongs inside an activity.
+Changing activities keeps the selected skill. A skill title in the library always opens its explanation. Guided quizzes are optional mixed checks. A choice of paper or keyboard belongs inside an activity.
 
 ## Two routes through practice
 

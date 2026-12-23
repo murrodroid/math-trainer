@@ -12,10 +12,11 @@ def test_theme_keyboard_persistence_and_work(server, local_page):
     light = page.locator("body").evaluate("el => getComputedStyle(el).backgroundColor")
     switch.click()
     expect(switch).to_have_attribute("aria-checked", "true")
-    assert page.locator(".q-btn.bg-primary").first.evaluate("""el =>
-        getComputedStyle(el).backgroundColor === getComputedStyle(document.querySelector('.session-link')).backgroundColor
+    assert page.locator(".primary-link").first.evaluate("""el =>
+        getComputedStyle(el).backgroundColor === getComputedStyle(document.documentElement).getPropertyValue('--pine').trim().replace(
+            /^#(..)(..)(..)$/, (_,r,g,b) => 'rgb(' + [r,g,b].map(x => parseInt(x,16)).join(', ') + ')')
     """)
-    page.get_by_role("button", name="Practise", exact=True).click()
+    page.get_by_role("button", name="Mix question types", exact=True).click()
     expect(page.locator(".task-text")).to_be_visible()
     expect(switch).to_have_attribute("aria-checked", "true")
     assert page.locator("body").evaluate("el => getComputedStyle(el).backgroundColor") != light

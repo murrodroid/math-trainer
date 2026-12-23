@@ -70,10 +70,14 @@ The [study directory](../study/) contains one UTF-8 array per subject group. Eac
 
 | Form | Main reasoning demand | Availability |
 | --- | --- | --- |
-| 0 | Calculate from the givens | Practice and paper |
-| 1 | Explain, diagnose or predict | Practice, concepts and challenge |
-| 2 | Change the givens, apply in another setting or solve in reverse | Practice and paper |
-| 3 | Contrast cases, justify a claim or produce a counterexample | Practice, concepts and challenge |
+| 0 | Calculate from the givens | Mixed practice and Calculations |
+| 1 | Explain, diagnose or predict | Mixed practice, Intuition and challenges |
+| 2 | Change the givens, apply in another setting or solve in reverse | Mixed practice and Calculations |
+| 3 | Contrast cases, justify a claim or produce a counterexample | Mixed practice, Intuition and challenges |
 | 4 | Choose a method in a fresh application | One delayed check per skill |
 
 Persist a snapshot of the task with its seed, scope, mode, first outcome, help flags, ratings and timestamps. Use the saved snapshot for resume and redo. Reject stale actions by checking the active row and version in a write transaction. Store no scratch work or submitted values. Track the latest related reading separately. For quizzes, save the retry count so choice positions stay stable across a reload and each hint retains its original choice index.
+
+Direct [Intuition](../math_trainer/intuition.py) uses a verbal variant if the corresponding mixed form requires algebra, a numerical result or a long proof. For each contrasting pair, change an assumption, provide a question and a reasoned comparison for each version, and check both against the same concept. Each direct calculation needs a deterministic target. Run [the verbal checks](../tests/test_intuition.py) and [tab tests](../tests/test_study_tabs.py). Save each named prompt independently by skill and mode. Only a completed rating enters the shared history.
+
+For [modelling decisions](../math_trainer/modelling_cases.py), define an original situation, a short decision, feedback, a calculation on the same data, a numeric target and a worked solution with a practical check. Keep these cases separate from scheduled transfers. Change the revision if a stored turn would reproduce a different problem. Check the target independently in [the case tests](../tests/test_modelling.py).

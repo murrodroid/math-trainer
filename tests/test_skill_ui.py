@@ -4,15 +4,16 @@ from playwright.sync_api import expect
 def test_discover_and_learn(server, local_page):
     page = local_page
     page.goto(server)
+    page.get_by_role("link", name="All lessons").click()
     page.get_by_text("Matrix decompositions", exact=True).click()
     page.locator('a[href="/reference/svd"]').first.click()
-    expect(page.get_by_text("Why it works", exact=True)).to_be_visible()
+    expect(page.get_by_role("heading", name="Why it works", exact=True)).to_be_visible()
     expect(page.get_by_role("slider")).to_have_count(0)
     page.get_by_role("button", name="I have a prediction").click()
     expect(page.get_by_role("slider").first).to_be_visible()
     page.get_by_role("button", name="Show reasoning").click()
     expect(page.locator(".geometry-reason")).not_to_be_empty()
-    page.get_by_role("button", name="Practise", exact=True).click()
+    page.get_by_role("button", name="Mix question types", exact=True).click()
     expect(page).to_have_url(server + "/work")
     expect(page.locator(".task-text")).to_be_visible()
     assert "svd" not in page.title().lower()
@@ -28,7 +29,7 @@ def test_numeric_resume_and_rotate(tmp_path, local_page):
     page = local_page
     with running_server(store.path) as server:
         page.goto(server + "/reference/vectors")
-        page.get_by_role("button", name="Practise", exact=True).click()
+        page.get_by_role("button", name="Mix question types", exact=True).click()
         page.get_by_role("button", name="I have a method").click()
         first = log.current()
         page.get_by_label("Your answer").fill("abc")
@@ -66,7 +67,7 @@ def test_search_phone_field_and_subject(server, local_page):
     page.get_by_role("option", name="Sequential decisions", exact=True).click()
     expect(page.get_by_text("Dynamic programming", exact=True)).to_be_visible()
     assert page.evaluate("document.body.scrollWidth <= innerWidth")
-    page.get_by_role("button", name="Practise Dynamic programming", exact=True).click()
+    page.get_by_role("button", name="Mixed practice for Dynamic programming", exact=True).click()
     expect(page.locator(".task-text")).to_be_visible()
     assert page.evaluate("document.body.scrollWidth <= innerWidth")
 
@@ -123,7 +124,7 @@ def test_reference_during_work_then_deliberate_redo(server, local_page):
     page.get_by_role("searchbox").fill("Gram–Schmidt")
     entry = page.locator('a[href="/reference/qr"]')
     entry.click()
-    page.get_by_role("button", name="Practise", exact=True).click()
+    page.get_by_role("button", name="Mix question types", exact=True).click()
     page.get_by_role("button", name="I have a method").click()
     expect(page.get_by_role("button", name="Compare on paper")).to_be_visible()
     prompt = page.locator(".task-text").inner_text()
@@ -134,7 +135,7 @@ def test_reference_during_work_then_deliberate_redo(server, local_page):
     expect(page.get_by_text("Related material opened", exact=False)).to_be_visible()
     for _ in range(2):
         page.get_by_role("button", name="Yes", exact=True).click()
-    expect(page.get_by_text("Method · Independent Work · Needs review")).to_be_visible()
+    expect(page.get_by_text("Setup · Independent Work · Needs review")).to_be_visible()
     page.get_by_role("button", name="Redo this problem").click()
     expect(page.get_by_role("heading", name="Redo", exact=True)).to_be_visible()
     assert page.locator(".task-text").inner_text() == prompt

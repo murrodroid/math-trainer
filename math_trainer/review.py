@@ -122,6 +122,13 @@ def next_due(bank, history, area, now):
                 and (not area or item.area == area)), default=None)
 
 
+def due_count(bank, history, now):
+    """Unseen cases belong to free practice. Only returning work is due."""
+    return sum(1 for family, state in _replay(history).items()
+               if (state.repair or (state.due and state.due <= now))
+               and f"{family}.{state.repair or state.role}" in bank)
+
+
 def summary(history):
     return {family: state.score for family, state in _replay(history).items() if state.score}
 

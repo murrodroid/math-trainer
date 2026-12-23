@@ -19,7 +19,10 @@ def test_guest_progress_lasts_one_launch(tmp_path, local_page):
             expect(page.get_by_text("Guest session", exact=False)).to_be_visible()
             expect(page.get_by_role("heading", name="Choose a topic")).to_be_visible()
             expect(page.get_by_role("link", name="Resume practice")).to_have_count(0)
-            page.get_by_role("button", name="Practise Vectors and length", exact=True).click()
+            page.get_by_role("searchbox").fill("Vectors and length")
+            page.get_by_role("button", name="Vectors and length", exact=True).click()
+            page.get_by_role("link", name="Open lesson").click()
+            page.get_by_role("button", name="Mix question types", exact=True).click()
             expect(page.get_by_text("Guest session", exact=False)).to_be_visible()
             page.get_by_role("button", name="Save and leave").click()
             expect(page.get_by_role("link", name="Resume practice")).to_be_visible()
@@ -57,6 +60,7 @@ def test_quiz_and_lesson_across_interrupts(tmp_path, local_page):
     page = local_page
     with running_server(path) as server:
         page.goto(server + "/learn/backpropagation")
+        page.get_by_text("Check your understanding", exact=True).click()
         page.locator("button.choice").nth(1).click()
         expect(page.get_by_role("status")).to_contain_text("Correct.")
         page.goto(server + "/quizzes/event-dependence")

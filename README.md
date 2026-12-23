@@ -23,15 +23,18 @@ The theme follows your system setting until you choose one. Click or slide the s
 
 | Start from | What to do |
 | --- | --- |
-| [Learn](http://127.0.0.1:8080/learn) | Start from intuition, then read the rule, derivation, worked example and a common mistake. Follow connections between skills. |
-| [Concepts](http://127.0.0.1:8080/concepts) | Predict what happens in a scenario. Think it through, use paper or type in the scratchpad, then compare the argument. |
-| [Paper trainer](http://127.0.0.1:8080/trainer) | Calculate an update, projection or probability by hand. Check a number or compare on paper. |
-| [Quizzes](http://127.0.0.1:8080/quizzes) | Try a question from memory. Reveal the principle, example or choices when you want them. Retry or follow a related skill. |
-| [Mixed session](http://127.0.0.1:8080/session) | Mix skills across fields, return for a delayed check or spend 5, 10 or 20 minutes on staged applications. |
+| [Home](http://127.0.0.1:8080/) | Find a topic, pick an activity, resume work or see what is due for review. |
+| [Learn](http://127.0.0.1:8080/learn) | Browse the complete reference. Start with the idea, jump to a derivation or follow an example. Choose whether to practise at the end. |
+| [Intuition](http://127.0.0.1:8080/intuition) | Predict, explain or challenge a claim in words. Compare your reason with the explanation. |
+| [Calculations](http://127.0.0.1:8080/calculations) | Solve a mathematical problem directly. Check a number or compare on paper, then assess setup and calculation separately. |
+
+Try [least squares](http://127.0.0.1:8080/reference/orthogonal-fit). Move the prediction until the error is smallest, follow the derivation, then try the two practice tabs. Each tab keeps a separate question per topic. Switch topics with the searchable picker. Earlier bookmarks for Concepts and Paper trainer open the corresponding new tab.
+
+Start a [modelling decision](http://127.0.0.1:8080/modelling) from Home or Intuition. Pick a method and stop after feedback, or solve the full case with the same givens. [Guided quizzes](http://127.0.0.1:8080/quizzes) combine choices and a calculation. [Mixed sessions](http://127.0.0.1:8080/session) offer unlabelled challenges, skill history and 5, 10 or 20 minutes of staged practice.
 
 Use **Learn** inside a question to read the relevant explanation while you work. It opens beside the problem on wide screens and below the prompt on smaller screens. Open the full lesson in a new tab or close the panel with **Esc**. Your working stays in place. Opening Learn during a scored question [records help](docs/learning-design.md#reading-while-solving).
 
-**Practise another** rotates through four problem types per skill with changing data. **Redo this problem** repeats the exact task without adding evidence. **Challenge me** asks for a harder argument or comparison. Every skill has a fifth problem reserved for a delayed check. The [practice plan](docs/superpowers/plans/2026-12-22-skill-practice.md) lists acceptance checks.
+**Mix question types** rotates through four problem types per skill. **Redo this problem** repeats the exact task without adding evidence. **Challenge me** asks for a harder argument or comparison. Every skill has a fifth problem reserved for a delayed check. The [section map](docs/section-map.md) explains the learning choices.
 
 The [guided curriculum](docs/curriculum.md) also offers 16 lessons, 53 staged exercises, eight activities and 126 three-question quizzes. Retrying a quiz changes the position of the choices and keeps the questions for revision. Choose **Practise another** for fresh problems. Five additional interactive experiments appear across 20 linear algebra skills. Try [backpropagation](http://127.0.0.1:8080/?topic=backpropagation) to see how linear maps and the chain rule work together.
 
